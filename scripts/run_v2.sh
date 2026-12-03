@@ -67,12 +67,15 @@ join() {
 phase_check() { scripts/run_v1_K3.sh "$SERVER" check; }
 phase_serve() { scripts/run_v1_K3.sh "$SERVER" serve; }
 
-phase_stage0() {
-  [[ -f $WEB_DEMOS ]] || { say "MISSING $WEB_DEMOS: git pull (shared pool, scripts/collect_web_demos.sh)"; return 1; }
+phase_stage0() {  # a diagnostic on demonstrations; the trials themselves use none, so a missing pool only skips it
   bg stage0_alf "$PY" ver2/stage0.py --env alfworld --demos "$ALF_DEMOS" --groups "$ALF_CSV" --n_demos 10 \
      --port "${PORT[0]}" --out "$RUNS/stage0_alf" --report "stage0_${SERVER}.json"
-  bg stage0_web "$PYW" ver2/stage0.py --env webarena --demos "$WEB_DEMOS" --groups "$WEB_CSV" --n_demos 10 \
-     --port "${PORT[1]}" --out "$RUNS/stage0_web" --report "stage0_${SERVER}.json"
+  if [[ -f $WEB_DEMOS ]]; then
+    bg stage0_web "$PYW" ver2/stage0.py --env webarena --demos "$WEB_DEMOS" --groups "$WEB_CSV" --n_demos 10 \
+       --port "${PORT[1]}" --out "$RUNS/stage0_web" --report "stage0_${SERVER}.json"
+  else
+    say "skip stage0_web: no $WEB_DEMOS yet (run 'scripts/run_v2.sh $SERVER stage0' again after git pull)"
+  fi
   join
 }
 

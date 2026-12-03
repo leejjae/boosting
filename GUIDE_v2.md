@@ -10,13 +10,19 @@ ver2는 한 task를 여러 trial 풀면서, trial 사이에 world model을 boost
 
 - **arm:** none(π_θ, 학습 없음) / context / ens1 / ens. 한 task에 5 trial을 돌립니다(`TRIALS`).
 - **사이트 복원:** WebArena는 trial마다 사이트를 복원한 뒤 시작합니다. JitRL `--restore_each_trial`과 같은 방식이고, 앞 trial이 바꾼 상태로 다음 trial이 통과하는 일을 막습니다. 한 번에 약 50초가 걸립니다.
-- **시연:** stage0 진단에 `data/alfworld_demos.json`과 `data/webarena_demos.json`(공유 pool)의 앞 10개를 씁니다. 두 파일 모두 git에 있으니 **다시 만들지 마세요.**
+- **시연:** trial은 few-shot 없이 π_θ로 시작하므로 시연이 필요 없습니다. stage0 진단만 `data/alfworld_demos.json`과 `data/webarena_demos.json`의 앞 10개를 씁니다. WebArena 시연 파일이 아직 없으면 WebArena stage0만 건너뜁니다.
 
 ## 1. 준비
 
 설치, venv, 모델, 사이트 복원 연결은 [GUIDE_v1_K3.md](GUIDE_v1_K3.md) 1–5절과 같습니다. ver1을 돌린 서버라면 이미 끝난 상태입니다.
 
-- **ver1이 아직 돌고 있으면 `git pull` 하지 마세요.** 돌고 있는 스크립트 파일이 바뀌면 bash가 꼬일 수 있습니다. 끝난 뒤 pull 합니다.
+- **ver1이 아직 돌고 있으면 그 폴더에서 `git pull` 하지 마세요.** 돌고 있는 스크립트 파일이 바뀌면 bash가 꼬일 수 있습니다. ver2를 바로 시작하려면 새 폴더에 clone합니다.
+  ```bash
+  git clone git@github.com:leejjae/boosting.git /workspace/boosting_v2 && cd /workspace/boosting_v2
+  cp /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json \
+     third_party/jitrl/experiments/webarena_sd/host/      # git에 없는 접속 파일
+  ```
+  - 이 경우 ver1의 WebArena 수집 프로세스는 먼저 꺼 둡니다(`pkill -f "gen_demos_webarena.py collect"`). 컨테이너 세트를 ver2가 씁니다.
 - **WebArena는 ver1과 동시에 돌리지 않습니다.** ver2는 trial마다 같은 컨테이너 세트를 복원하므로, 같은 세트를 쓰는 ver1 WebArena 평가가 망가집니다.
 
 ## 2. smoke, 본 실행
