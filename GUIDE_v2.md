@@ -1,12 +1,12 @@
 # ver2 실행 가이드 (세 서버)
 
-ver2는 한 task를 여러 trial 풀면서, trial 사이에 world model을 boosting합니다(spec_ver2). 서버마다 맡는 group은 ver1과 같습니다.
+ver2는 한 task를 여러 trial 풀면서, trial 사이에 world model을 boosting합니다(spec_ver2). ALFWorld 분담은 ver1과 같습니다. WebArena는 **reddit을 s5090이 맡습니다**(2026-12-03 변경). ver2는 trial마다 학습해서 task당 시간이 ver1보다 몇 배 길기 때문입니다. 그대로 두면 b3090이 느린 GPU와 세트 2개로 49개 task를 맡게 됩니다.
 
 | server | WebArena | ALFWorld | 컨테이너 세트 |
 |---|---|---|---|
-| s5090 | shopping (45) | pick_clean (31), look_at_obj (18) | a b c |
+| s5090 | shopping (45), reddit (19) | pick_clean (31), look_at_obj (18) | a b c |
 | a3090 | shopping_admin (35) | simple (24), heat (23) | a b |
-| b3090 | gitlab (30), reddit (19) | cool (21), two_obj (17) | a b |
+| b3090 | gitlab (30) | cool (21), two_obj (17) | a b |
 
 - **arm:** none(π_θ, 학습 없음) / context / ens1 / ens. 한 task에 5 trial을 돌립니다(`TRIALS`).
 - **사이트 복원:** WebArena는 trial마다 사이트를 복원한 뒤 시작합니다. JitRL `--restore_each_trial`과 같은 방식이고, 앞 trial이 바꾼 상태로 다음 trial이 통과하는 일을 막습니다. 한 번에 약 50초가 걸립니다.

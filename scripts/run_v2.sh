@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# ver2 (one task, several trials, world-model boosting between trials) on one of the three servers. The groups of a
-# server are the same as in ver1 (scripts/run_v1_K3.sh), so ver1 and ver2 of a group run on the same hardware.
+# ver2 (one task, several trials, world-model boosting between trials) on one of the three servers. The ALFWorld groups
+# of a server are the same as in ver1 (scripts/run_v1_K3.sh). WebArena differs: reddit runs on s5090 (3 container sets)
+# instead of b3090, because the trial-time learning makes ver2 several times slower per task and b3090 would otherwise
+# hold 49 tasks on 2 sets of slower GPUs.
 #
 #   scripts/run_v2.sh <server> [phase ...]          (run it under tmux/nohup; every step is resumable)
 #
-#   server  s5090  2 x RTX 5090, container sets a b c   WebArena shopping         ALFWorld clean, look
+#   server  s5090  2 x RTX 5090, container sets a b c   WebArena shopping, reddit ALFWorld clean, look
 #           a3090  4 x RTX 3090, container sets a b     WebArena shopping_admin   ALFWorld simple, heat
-#           b3090  4 x RTX 3090, container sets a b     WebArena gitlab, reddit   ALFWorld cool, two_obj
+#           b3090  4 x RTX 3090, container sets a b     WebArena gitlab           ALFWorld cool, two_obj
 #   phase   check   = scripts/run_v1_K3.sh <server> check (endpoints, data, venvs, sites, restore connection)
 #           serve   = scripts/run_v1_K3.sh <server> serve
 #           stage0  spec_ver2 6.1 on the expert demonstrations (ALFWorld pool, shared WebArena pool); no episode
@@ -45,9 +47,9 @@ ALF_DEMOS=data/alfworld_demos.json
 WEB_DEMOS=data/webarena_demos.json
 
 case "$SERVER" in
-  s5090) SETS=(a b c); WEB_SITES=(shopping); ALF_GROUPS=(pick_clean_then_place_in_recep look_at_obj_in_light) ;;
+  s5090) SETS=(a b c); WEB_SITES=(shopping reddit); ALF_GROUPS=(pick_clean_then_place_in_recep look_at_obj_in_light) ;;
   a3090) SETS=(a b); WEB_SITES=(shopping_admin); ALF_GROUPS=(pick_and_place_simple pick_heat_then_place_in_recep) ;;
-  b3090) SETS=(a b); WEB_SITES=(gitlab reddit); ALF_GROUPS=(pick_cool_then_place_in_recep pick_two_obj_and_place) ;;
+  b3090) SETS=(a b); WEB_SITES=(gitlab); ALF_GROUPS=(pick_cool_then_place_in_recep pick_two_obj_and_place) ;;
   *) echo "unknown server: $SERVER (s5090 | a3090 | b3090)" >&2; exit 1 ;;
 esac
 ALF_CSV=$(IFS=,; echo "${ALF_GROUPS[*]}")
