@@ -25,27 +25,41 @@ ver2는 한 task를 여러 trial 풀면서, trial 사이에 world model을 boost
   - 이 경우 ver1의 WebArena 수집 프로세스는 먼저 꺼 둡니다(`pkill -f "gen_demos_webarena.py collect"`). 컨테이너 세트를 ver2가 씁니다.
 - **WebArena는 ver1과 동시에 돌리지 않습니다.** ver2는 trial마다 같은 컨테이너 세트를 복원하므로, 같은 세트를 쓰는 ver1 WebArena 평가가 망가집니다.
 
-## 지금 할 일 (2026-12-03): ver2 WebArena만 먼저
+## 지금 할 일 (2026-12-03): bf16으로 다시 띄우고 ver2 WebArena만 먼저
 
-ver2 WebArena 결과를 가장 먼저 봅니다. ALFWorld ver2, stage0, ver1 WebArena는 나중에 합니다. ver1 ALF는 그대로 둡니다.
+**fp16 문제와 대응**
+- fp16(AWQ의 기본값)에서는 긴 WebArena 페이지(약 4천 토큰 이상)를 넣으면 logprob이 inf/NaN이 됩니다. 그러면 vLLM이 HTTP 400을 돌려줍니다. 3090과 5090 모두에서 확인했습니다.
+- 그래서 vLLM을 **bf16으로 다시 띄웁니다.** `scripts/serve_vllm.sh`의 기본값이 이제 bf16입니다.
+- 서버를 다시 띄우면 지금 돌고 있는 ver1도 끊깁니다. fp16 결과는 다른 조건이므로 백업으로 옮기고, ver1은 나중에 bf16으로 처음부터 다시 합니다.
 
-```bash
-# 1) 이 서버의 WebArena 작업을 모두 끔 (ver1 시연 수집 등). ver1 ALF는 건드리지 않음
-pkill -f "gen_demos_webarena.py collect"
-ps aux | grep -E "env webarena|gen_demos_webarena" | grep -v grep     # 아무것도 없어야 함
+**순서**
+1. 이 서버의 실험을 모두 끕니다.
+   ```bash
+   pkill -f run_v1_K3.sh; pkill -f run_v2.sh; pkill -f "ver1/"; pkill -f "ver2/run.py"; pkill -f gen_demos_webarena.py; pkill -f vllm_serve_prompt_cache.py
+   ```
+2. 코드를 받습니다. 아무것도 돌지 않으므로 기존 폴더에서 pull 해도 됩니다.
+   ```bash
+   cd /workspace/boosting && git pull
+   ```
+3. fp16 결과를 백업 폴더로 옮깁니다.
+   ```bash
+   mkdir -p runs/_fp16_20261203 && mv runs/v1 runs/v2 runs/_fp16_20261203/ 2>/dev/null; mv logs/v1_K3 logs/v2 runs/_fp16_20261203/ 2>/dev/null
+   ```
+4. bf16으로 다시 띄우고 점검합니다. 서버 이름은 a3090 또는 b3090입니다.
+   ```bash
+   scripts/run_v2.sh a3090 serve
+   grep -o "dtype=torch\.[a-z0-9]*" vllm_pair*.log | sort -u     # bfloat16 이어야 함
+   scripts/run_v2.sh a3090 check                                 # "ok   vllm_pair0.log bfloat16", "check passed"
+   ```
+5. ver2 WebArena를 시작합니다.
+   ```bash
+   nohup scripts/run_v2.sh a3090 web > logs/a3090_v2_web.out 2>&1 &
+   scripts/run_v2.sh a3090 status
+   grep -c "HTTP 400" logs/v2/a3090/web_*.log                    # 0 이어야 함
+   ```
 
-# 2) ver1이 /workspace/boosting에서 돌고 있으므로 새 폴더에 clone (위 1절)
-git clone git@github.com:leejjae/boosting.git /workspace/boosting_v2 && cd /workspace/boosting_v2
-cp /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json \
-   third_party/jitrl/experiments/webarena_sd/host/
-
-# 3) 점검 후 WebArena만 실행 (a3090 / b3090)
-scripts/run_v2.sh a3090 check
-nohup scripts/run_v2.sh a3090 web > logs/a3090_v2_web.out 2>&1 &
-scripts/run_v2.sh a3090 status
-```
-
-- **arm을 도는 순서:** 첫 pass에서는 task마다 none과 ens를 번갈아 돌립니다. 그래서 중간에 멈춰 보더라도 같은 task 위에서 두 arm을 비교할 수 있습니다. context와 ens1은 두 번째 pass에서 돌립니다.
+**참고**
+- **arm 순서:** 첫 pass에서는 task마다 none과 ens를 번갈아 돌립니다. 그래서 중간에 멈춰 보더라도 같은 task 위에서 두 arm을 비교할 수 있습니다. context와 ens1은 두 번째 pass에서 돌립니다.
 - **결과 모으기:** `runs/v2/web/`를 s5090의 `/workspace/boosting/runs/v2/web/`로 rsync합니다.
 
 ## 2. smoke, 본 실행

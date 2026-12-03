@@ -101,6 +101,7 @@ cp third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.exampl
 ```bash
 scripts/run_v1_K3.sh a3090 serve     # vLLM 2개를 띄우고 :8000, :8002가 응답할 때까지 기다림 (이미 떠 있으면 건너뜀)
 grep "GPU KV cache size" vllm_*.log  # 서버마다 32,768 토큰 이상이어야 함 (3090 tp2: 대략 80k)
+grep -o "dtype=torch\.[a-z0-9]*" vllm_*.log | sort -u   # bfloat16 (fp16은 긴 WebArena 페이지에서 NaN → HTTP 400)
 scripts/run_v1_K3.sh a3090 check     # 아무것도 바꾸지 않는 점검. 마지막 줄이 "check passed"여야 함
 scripts/run_v1_K3.sh a3090 smoke     # 작은 end-to-end (runs/v1_smoke, 본 실행과 별도 폴더). 10–20분
 ```

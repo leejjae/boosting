@@ -93,6 +93,11 @@ phase_check() {
   for p in "${PORT[@]}"; do
     if curl -sf -m 5 "localhost:$p/v1/models" > /dev/null; then say "ok   vLLM :$p"; else say "MISSING vLLM :$p (phase serve)"; bad=1; fi
   done
+  for f in vllm_*.log; do  # the servers started by scripts/serve_vllm.sh from this folder
+    [[ -f $f ]] || continue
+    if grep -q "dtype=torch.float16" "$f"; then say "BROKEN $f: float16 server (overflows on long prompts); restart with scripts/serve_vllm.sh (bfloat16)"; bad=1
+    elif grep -q "dtype=torch.bfloat16" "$f"; then say "ok   $f bfloat16"; fi
+  done
   for f in "$ALF_DEMOS" data/alfworld_valid_unseen_134.json data/webarena_lite_129.json "$RESTORE" \
            "$JITRL_RELEASE/experiments/webarena_sd/host/host_restore_connection.json"; do
     if [[ -e $f ]]; then say "ok   $f"; else say "MISSING $f"; bad=1; fi
