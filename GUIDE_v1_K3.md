@@ -55,8 +55,9 @@ cd /workspace/boosting
 - **모델:** `Qwen/Qwen3-32B-AWQ`, snapshot `0499c3ac83fdef8810b907a23894ba91e95eddd8`.
   - HF 캐시에 없으면 vLLM이 처음 뜰 때 내려받습니다(약 19G).
   - 캐시를 다른 곳에 두면 `export HF_HOME=<경로>`를 설정합니다.
-- **demonstration:** `data/alfworld_demos.json`(ALFWorld)은 git에 들어 있습니다. **다시 생성하지 마세요.** 서버마다 다른 pool을 쓰면 결과를 합칠 수 없습니다.
-- **WebArena 시연 pool:** 스크립트가 서버마다 만들어 `data/webarena_demos_<server>.json`에 저장합니다.
+- **demonstration:** `data/alfworld_demos.json`(ALFWorld)과 `data/webarena_demos.json`(WebArena 네 site)은 git에 들어 있습니다. **다시 생성하지 마세요.** 서버마다 다른 pool을 쓰면 결과를 합칠 수 없습니다.
+  - WebArena pool은 s5090에서 한 번만 `scripts/collect_web_demos.sh`로 모았습니다. 시도마다 사이트를 복구한 뒤 모았으므로, 앞 시도가 남긴 상태 덕에 1 step 만에 통과하는 가짜 성공이 없습니다.
+  - 다른 서버는 WebArena 시연을 모으지 않습니다. `web_demos` 단계는 이 파일이 있는지와 site마다 개수만 확인합니다.
 
 ## 4. 가상환경 (한 번만)
 
@@ -133,14 +134,10 @@ nohup scripts/run_v1_K3.sh a3090 > logs/a3090_all.out 2>&1 &
 
 ```
 ALFWorld:  alf_boost (main + nofs, stage1)  →  alf_eval (8 arm × 2 shard)
-WebArena:  web_demos (세트마다 shard 하나)  →  web_boost (조립, main + nofs, stage1)  →  web_eval (round마다 복구 → arm)
+WebArena:  web_demos (공유 pool 확인)  →  web_boost (main + nofs, stage1)  →  web_eval (round마다 복구 → arm)
 ```
 
-- **WebArena 시연:**
-  - site마다 성공 궤적을 `MAX_SUCCESS`(기본 13 = D 3 + stage1 검증 10)개까지 모읍니다.
-  - 3개도 못 모으면 WebArena 줄만 boost 전에 멈추고, 로그에 이유가 남습니다.
-    - 수집이 오류로 끊긴 경우: `web_demos`를 다시 돌리면 남은 태스크부터 이어서 모읍니다.
-    - 모든 태스크를 다 시도하고도 부족한 경우: 다시 돌려도 늘지 않습니다. 이때는 실패한 태스크를 더 시도하도록 `ver1/gen_demos_webarena.py collect`의 `--tries`(기본 2)를 늘려 직접 돌려야 합니다.
+- **WebArena 시연:** `data/webarena_demos.json`이 없으면(`git pull` 전) WebArena 줄만 boost 전에 멈추고 로그에 이유가 남습니다. pull 한 뒤 다시 실행하면 됩니다.
 - **ablation 생략:** ablation을 빼고 본 실험만 하려면 `ABLATION=0`을 앞에 붙입니다. 나중에 `ABLATION=1`로 다시 돌리면 ablation만 이어서 돕니다.
 - **단계별 실행:** 단계를 골라 돌릴 수도 있습니다.
   ```bash
@@ -172,7 +169,12 @@ ls logs/v1_K3/a3090/                         # 작업별 로그 (실패하면 pr
   3. 같은 `nohup` 명령
 - **WebArena arm이 중간에 끊긴 경우:** 다시 시작하면 그 round의 세트를 다시 복구한 뒤 남은 task부터 돕니다. 그래서 그 arm의 뒷부분 task는 깨끗한 사이트에서 시작합니다(끊김이 없었다면 앞 task들이 바꾼 상태 위에서 돌았을 것). 끊긴 위치는 `progress.txt`에 남습니다.
 - **실행 중에는 `git pull`이나 코드 수정을 하지 마세요.** 단계 사이에 코드가 바뀌면 같은 group 안에서 arm 조건이 달라집니다. `progress.txt`의 각 phase 줄에 git commit이 찍히니, 끝난 뒤 세 서버의 commit이 같은지 확인하세요.
-- **복구 백업:** 사이트 복구는 바꾼 옛 컨테이너를 백업으로 남깁니다. round마다 복구하므로 Docker 호스트의 디스크(`docker ps -a`, `df -h`)를 가끔 확인하세요.
+- **2026-12-03 이전 commit으로 이미 돌리던 서버:** 예전 스크립트는 서버마다 시도 사이 복구 없이 시연을 모아, 가짜 성공이 섞였습니다. 또 WebArena 평가가 import 충돌(`ver1/common.py`)로 시작하자마자 죽습니다.
+  1. WebArena 수집만 멈춥니다: `pkill -f "gen_demos_webarena.py collect"`. ALFWorld 줄은 그대로 둡니다.
+  2. **ALFWorld 줄이 끝날 때까지 `git pull` 하지 않습니다**(돌고 있는 스크립트 파일이 바뀌면 bash가 꼬일 수 있음).
+  3. 끝나면 예전 WebArena 결과를 치우고(`mkdir -p runs/_old && mv runs/v1/web_demos runs/v1/web_K3* runs/_old/ 2>/dev/null`), `git pull` 한 뒤
+     `nohup scripts/run_v1_K3.sh <server> web_demos web_boost web_eval > logs/<server>_web.out 2>&1 &`
+- **복구 백업:** 평가 round의 사이트 복구는 바꾼 옛 컨테이너를 백업으로 남깁니다(시연 수집과 ver2의 시도별 복구는 남기지 않음). Docker 호스트의 디스크(`docker ps -a --filter name=before_restore`, `df -h`)를 가끔 확인하세요.
 
 ## 9. 끝난 뒤
 

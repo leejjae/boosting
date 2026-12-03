@@ -9,6 +9,8 @@ The success flag is written to the trial file for evaluation only; no role ever 
 
   ALFWorld (venvs/jitrl):    python ver2/run.py --env alfworld --arm ens --port 8000 --out runs/v2/alf --shard 0/4
   WebArena (venvs/webarena): python ver2/run.py --env webarena --arm ens --site reddit --port 8000 --out runs/v2/web
+WebArena trials start on a freshly restored site (--restore every): otherwise a later trial of a database-changing task
+could pass on the change an earlier trial made (as JitRL's --restore_each_trial).
 """
 import argparse
 import json
@@ -152,6 +154,9 @@ def webarena(args, envmod, policy, wm, log):
                 j, base_j = choose(scores, args.decode, rng), int(np.argmax(lp))
                 return cands[j], dict(candidates=cands, chosen=j, base_choice=base_j, changed=j != base_j, scores=list(scores))
 
+            restored = None
+            if args.restore == 'every' or (args.restore == 'state' and 'program_html' in rec['eval_types']):
+                restored = envmod.restore_site(args.site, args.site_set, log=log)
             started = time.time()
             res = runner.run('lite', tid, seed, act, max_steps=plan['max_steps'])
             transitions = [(s['state'], s['action'], s['next_text']) for s in res['steps']]
@@ -160,6 +165,7 @@ def webarena(args, envmod, policy, wm, log):
             steps = [dict({k: v for k, v in s.items() if k != 'state'}, url=s['state']['url']) for s in res['steps']]
             finish_trial(args, learner, task_dir, trial, transitions, dict(
                 version='ver2', env='webarena', task_id=tid, site=args.site, site_set=args.site_set, seed=seed,
+                restored_before=restored is not None, restore_seconds=restored,
                 decode=args.decode, success=res['success'], verdict=res['verdict'], stop_reason=res['stop_reason'],
                 final_message=res['final_message'], goal=res['goal'], steps=steps,
                 feedbacks_used=[dict(id=f['id'], kind=f['kind'], alpha=f['alpha']) for f in learner.feedbacks],
@@ -187,6 +193,9 @@ def main():
     p.add_argument('--site', choices=('shopping', 'shopping_admin', 'gitlab', 'reddit'))
     p.add_argument('--site_set', default='a')
     p.add_argument('--proposals', type=int, default=5)
+    p.add_argument('--restore', default='every', choices=('every', 'state', 'none'),
+                   help='WebArena: restore the site before every trial (no carry-over between trials or tasks) / before '
+                        'the trials of database-changing tasks only / never')
     p.add_argument('--limit', type=int, default=None)
     p.add_argument('--port', type=int, default=8000)
     p.add_argument('--workers', type=int, default=16)

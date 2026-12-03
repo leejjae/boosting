@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import build_positions, h_matrix, load_demos, problem, rows, select_D  # noqa: E402
+from v1common import build_positions, h_matrix, load_demos, problem, rows, select_D  # noqa: E402
 from boost import writer  # noqa: E402
 from boost.core import group_mask  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402

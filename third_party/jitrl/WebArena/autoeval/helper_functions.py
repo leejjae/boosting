@@ -21,7 +21,7 @@ MAP = os.getenv("WA_MAP", "http://localhost:3000")
 ACCOUNTS = {
     "shopping_site_admin": {
         "username": "admin",
-        "password": "admin123"
+        "password": "admin1234"  # boosting patch: WebArena's shopping admin password (admin123 got no token -> helper errors)
     }
 }
 

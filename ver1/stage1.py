@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_demos, select_D  # noqa: E402
+from v1common import load_demos, select_D  # noqa: E402
 from boost.core import ensemble_log_policy  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402

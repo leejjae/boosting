@@ -12,11 +12,13 @@
 #           serve      start vLLM (s5090: split, 3090: pairs) and wait until :8000 and :8002 answer
 #           alf_boost  ALFWorld boosting (+ --no_fewshot ablation) and stage 1
 #           alf_eval   ALFWorld evaluation: 4 arms (+ 4 ablation arms), --shard over ALF_SHARDS processes per arm
-#           web_demos  WebArena demonstrations of this server's sites, one shard per container set
-#           web_boost  assemble the pool, WebArena boosting (+ ablation) and stage 1
+#           web_demos  check the shared pool data/webarena_demos.json (collected once by scripts/collect_web_demos.sh
+#                      with a site restore before every attempt, committed; no server collects on its own)
+#           web_boost  WebArena boosting (+ ablation) and stage 1
 #           web_eval   WebArena evaluation: per site, rounds of (restore every set used, one arm per set)
 #           smoke      small end-to-end test in runs/v1_smoke: unit tests, ALFWorld boost (T=1, N=2) of one task
-#                      type + evaluation of 1 task, WebArena demonstration attempt of 1 read-only task; seconds/step
+#                      type + evaluation of 1 task, WebArena import path of the evaluation, demonstration attempt of 1
+#                      read-only task after a site restore; seconds/step
 #           status     completed / expected files of every step of this server
 #           summary    print the summaries of this server's results
 #           all        (default) check; (alf_boost -> alf_eval) in parallel with (web_demos -> web_boost -> web_eval)
@@ -46,7 +48,7 @@ ALF_SHARDS=${ALF_SHARDS:-2}
 SKIP_RESTORE=${SKIP_RESTORE:-0}
 PORT=(8000 8002)
 ALF_DEMOS=data/alfworld_demos.json
-WEB_DEMOS=data/webarena_demos_${SERVER}.json
+WEB_DEMOS=${WEB_DEMOS:-data/webarena_demos.json}
 RESTORE=$JITRL_RELEASE/experiments/webarena_sd/site_restore.py
 
 case "$SERVER" in
@@ -158,26 +160,20 @@ phase_alf_eval() {
   join
 }
 
-phase_web_demos() {
-  local site i n=${#SETS[@]}
+phase_web_demos() {  # the pool is shared and committed (scripts/collect_web_demos.sh); here it is only checked
+  [[ -f $WEB_DEMOS ]] || { say "MISSING $WEB_DEMOS: git pull (it is collected once by scripts/collect_web_demos.sh)"; return 1; }
+  local site n
   for site in "${WEB_SITES[@]}"; do
-    for i in "${!SETS[@]}"; do
-      bg "web_demos_${site}_${SETS[$i]}" "$PYW" ver1/gen_demos_webarena.py collect --site "$site" --site_set "${SETS[$i]}" \
-         --shard "$i/$n" --max_success "$MAX_SUCCESS" --port "${PORT[$((i % 2))]}" --work "$RUNS/web_demos"
-    done
+    n=$("$PYW" -c "import json,sys; print(len(json.load(open(sys.argv[1]))['groups'].get(sys.argv[2], [])))" "$WEB_DEMOS" "$site") || return 1
+    say "web demos $site: $n in $WEB_DEMOS"
+    (( n >= K )) || { say "$site has $n < K=$K demonstrations in $WEB_DEMOS"; return 1; }
+    (( n >= K + 10 )) || say "warning: $site has $n < K+10 demonstrations, stage 1 validates on $((n - K))"
   done
-  join
 }
 
 phase_web_boost() {
-  local v i site
-  "$PYW" ver1/gen_demos_webarena.py assemble --work "$RUNS/web_demos" --out "$WEB_DEMOS" > "$LOGS/web_assemble.log" 2>&1 || return 1
-  for site in "${WEB_SITES[@]}"; do
-    local n
-    n=$("$PYW" -c "import json,sys; print(len(json.load(open(sys.argv[1]))['groups'][sys.argv[2]]))" "$WEB_DEMOS" "$site") || return 1
-    say "web demos $site: $n"
-    (( n >= K )) || { say "$site has $n < K=$K demonstrations; collect more (MAX_SUCCESS, --tries) before boosting"; return 1; }
-  done
+  local v i
+  phase_web_demos || return 1
   for v in "${VARIANTS[@]}"; do
     for i in "${!WEB_SITES[@]}"; do
       local off=0; [[ $v == nofs ]] && off=1
@@ -254,6 +250,15 @@ phase_smoke() {
   say "unit tests ok"
   bg smoke_alf_boost "$PY" ver1/boost.py --env alfworld --demos "$ALF_DEMOS" --K "$K" --T 1 --N 2 --groups "$g" \
      --port "${PORT[0]}" --out "$out/alf"
+  "$PYW" - "$last" > "$LOGS/smoke_web_imports.log" 2>&1 <<'PYEOF' || { say "WebArena evaluation imports BROKEN (see $LOGS/smoke_web_imports.log)"; return 1; }
+import sys  # the import order of ver1/evaluate.py, then what the WebArena runner and the restore import
+sys.path.insert(0, 'ver1'); import v1common  # noqa: E401,F401
+sys.path.insert(0, '.'); from boost.envs import webarena as W
+W.setup(8000, sys.argv[1])
+import common, evaluate, site_restore  # noqa: E401,F401
+assert hasattr(common, 'load_env') and hasattr(evaluate, 'TaskEvaluator'), (common.__file__, evaluate.__file__)
+PYEOF
+  say "WebArena evaluation imports ok"
   bg smoke_web_demo "$PYW" ver1/gen_demos_webarena.py collect --site "$site" --site_set "$last" --limit 1 --tries 1 \
      --skip_state_change --port "${PORT[1]}" --work "$out/web_demos"
   join || return 1
@@ -295,9 +300,9 @@ def boosted(d, groups):
         f = f'{d}/{g}.json'
         st[g] = json.load(open(f))['status'] if os.path.exists(f) else '-'
     return ' '.join(f'{g}:{s}' for g, s in st.items())
+pool = json.load(open('data/webarena_demos.json'))['groups'] if os.path.exists('data/webarena_demos.json') else {}
 for site in web_sites:
-    ok = len(glob.glob(f'{runs}/web_demos/{site}/*_ok.json')); tried = len(glob.glob(f'{runs}/web_demos/{site}/*.json'))
-    print(f'web demos {site:15s} {ok} successes / {tried} attempts')
+    print(f'web demos {site:15s} {len(pool.get(site, []))} in data/webarena_demos.json')
 for v, suf in variants:
     a, w = f'{runs}/alf_K{K}{suf}', f'{runs}/web_K{K}{suf}'
     print(f'[{v}] alf boost  {boosted(a, alf_groups)}')

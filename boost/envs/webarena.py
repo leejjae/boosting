@@ -52,6 +52,21 @@ def setup(port, site_set='a'):
     return common.site_urls(site_set)
 
 
+def restore_site(site, site_set, tries=2, log=print):
+    """Restore one site of one container set from its baseline image on the Docker host (the replaced container is
+    dropped, no backup kept) and verify HTTP and login. Seconds taken; raises after `tries` failures. Needs setup()."""
+    import site_restore  # jitrl-release experiments/webarena_sd; connection: host/host_restore_connection.json
+    t0 = time.time()
+    for k in range(1, tries + 1):
+        try:
+            site_restore.restore(site, site_set, True, drop_backup=True, log=lambda m: None)
+            return round(time.time() - t0, 1)
+        except Exception as e:  # noqa: BLE001
+            log(f'[restore] {site}/{site_set} try {k} failed: {type(e).__name__}: {str(e)[:500]}')
+            if k == tries:
+                raise
+
+
 def action_set():
     global _ACTION_SET
     if _ACTION_SET is None:

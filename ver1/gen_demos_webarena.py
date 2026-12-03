@@ -6,12 +6,14 @@ The demonstrator is pi_theta itself (no demonstrations, no feedback): per step i
 A task is attempted up to --tries times (different seeds) until one attempt succeeds. Only the success verdict of the
 official evaluator decides what is kept; nothing of it is shown to the agent.
 
-State-changing tasks modify the site databases. Run this on a container set that is not used for the Lite evaluation
-(--site_set b) or restore the sites before the evaluation (third_party/jitrl/experiments/webarena_sd/site_restore.py).
+Every attempt starts on a freshly restored site (--restore every, the default): an attempt that changed the database
+(e.g. added a product to the wishlist) would otherwise let a later attempt of the same kind pass in one step without
+doing anything. --restore state restores only before database-changing (program_html) tasks; the replaced container is
+dropped (no backup is kept). Restoring needs host/host_restore_connection.json (see third_party/jitrl).
 
   1) collect (one stream per site and container set; resumable; --shard i/n splits a site over n container sets):
      /workspace/venvs/webarena/bin/python ver1/gen_demos_webarena.py collect --site reddit --site_set b --port 8000 --work runs/web_demos
-  2) assemble the pool file (successes in a seeded order per site):
+  2) assemble the pool file (successes in a seeded order per site; scripts/collect_web_demos.sh does 1 and 2):
      /workspace/venvs/webarena/bin/python ver1/gen_demos_webarena.py assemble --work runs/web_demos --out data/webarena_demos.json
 """
 import argparse
@@ -53,6 +55,10 @@ def collect(args):
                 if done[0].name.endswith('_ok.json'):
                     break
                 continue
+            state_change = 'program_html' in raw[tid]['eval']['eval_types']
+            restored = None
+            if args.restore == 'every' or (args.restore == 'state' and state_change):
+                restored = W.restore_site(args.site, args.site_set, log=lambda m: print(m, flush=True))
             seed = args.seed + tid * 101 + k
             random.seed(seed)
             ctr = {'t': 0}
@@ -74,7 +80,8 @@ def collect(args):
             tag = 'ok' if res['success'] else 'fail'
             atomic_json(args.work / args.site / f'task_{tid:04d}_try{k}_{tag}.json',
                         dict(task_id=tid, site=args.site, try_=k, seed=seed, intent_template_id=raw[tid]['intent_template_id'],
-                             eval_types=raw[tid]['eval']['eval_types'], elapsed_seconds=round(time.time() - t0, 1),
+                             eval_types=raw[tid]['eval']['eval_types'], restored_before=restored is not None,
+                             restore_seconds=restored, elapsed_seconds=round(time.time() - t0, 1),
                              completed_utc=now(), **res))
             print(f'task {tid} try {k}: success={res["success"]} steps={len(res["steps"])} stop={res["stop_reason"]}', flush=True)
             if res['success']:
@@ -117,6 +124,8 @@ def main():
     c.add_argument('--shard', default='0/1', help='i/n: this process takes every n-th task (one shard per container set, same --work)')
     c.add_argument('--exclude_lite_templates', action='store_true', help='skip tasks whose intent template is in Lite')
     c.add_argument('--skip_state_change', action='store_true', help='skip program_html (database-changing) tasks')
+    c.add_argument('--restore', default='every', choices=('every', 'state', 'none'),
+                   help='restore the site before every attempt / before database-changing tasks only / never')
     c.add_argument('--no_read_cache', action='store_true')
     a = sub.add_parser('assemble')
     a.add_argument('--work', type=Path, required=True)

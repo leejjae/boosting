@@ -114,7 +114,10 @@ def evaluate_on_live_page(
         # String match evaluation
         if "string_match" in eval_types:
             ref_answers = eval_config.get("reference_answers", {})
-            if ref_answers and last_message:
+            if ref_answers and not last_message:  # boosting patch: no answer yet cannot match (was skipped = pass)
+                print("✓ String Match: no message yet (score: 0.0)")
+                score = 0.0
+            elif ref_answers and last_message:
                 from autoeval.enhanced_evaluator import StringEvaluator
 
                 string_score = 1.0
@@ -144,10 +147,12 @@ def evaluate_on_live_page(
                 print(f"✓ HTML Content: score={html_score}")
                 score *= html_score
             except Exception as e:
-                print(f"✗ HTML evaluation error: {e}")
+                print(f"✗ HTML evaluation error: {type(e).__name__}: {e}")
                 import traceback
                 traceback.print_exc()
-                # Don't fail completely, just skip HTML checks
+                # boosting patch: fail closed. Skipping the check left score = 1.0, so any task whose check raised
+                # (e.g. a helper's failed REST call) counted as solved at the first write action.
+                score = 0.0
 
         print(f"\n{'='*80}")
         print(f"LIVE EVALUATION SCORE: {score}")
