@@ -74,6 +74,37 @@ class TestLearner(unittest.TestCase):
         self.assertEqual(L.feedbacks[0]['alpha'], 1.0)
         self.assertEqual(len(L.feedbacks[0]['A']), 2)
 
+    def test_records_are_one_term_and_never_repeated(self):
+        """Records enter the loss as ONE alpha-1 teacher (all record texts in one prompt, as at action time), and a
+        transition is recorded once: k identical records used to extrapolate the teacher k times (loss rose per round)."""
+        class OnlyBad(FakeLLM):
+            def chat(self, *a, **kw):
+                return [BAD]
+
+        class RecWM(FakeWM):
+            seen = []
+
+            def teacher_rows(self, s, a, target, cls, texts):
+                if any(t.startswith('Observed earlier') for t in texts):
+                    RecWM.seen.append(len(texts))
+                    return [list(np.log([0.7, 0.2, 0.1]))]
+                return super().teacher_rows(s, a, target, cls, texts)
+        pol = FakePolicy()
+        pol.llm = OnlyBad()
+        L = TaskLearner(env, pol, RecWM(), m=3, N=1, T=5, workers=1, log=lambda s: None)
+        log = L.after_trial(1, [(None, f'open drawer {i}', 'empty') for i in range(3)])
+        self.assertEqual([f['kind'] for f in L.feedbacks], ['record'])           # round 2 has nothing new to record
+        self.assertIn('already recorded', log['rounds'][1]['stop'])  # all 3 recorded in round 1
+        self.assertLess(log['token_loss_after'], log['token_loss_before'])
+        log2 = L.after_trial(2, [(None, f'open drawer {i}', 'empty') for i in range(3, 6)])
+        self.assertEqual([f['kind'] for f in L.feedbacks], ['record', 'record'])  # the new transitions, once
+        self.assertEqual(sorted(t for f in L.feedbacks for t in f['A']), list(range(6)))
+        self.assertIn(2, RecWM.seen)                                              # both records in one prompt
+        one = log['rounds'][0]['mean_token_loss_after']
+        self.assertAlmostEqual(log2['token_loss_after'], one, places=9)           # same teacher rows -> same loss as 1 record
+        sets, alphas = L.teacher_sets()
+        self.assertEqual((len(sets), alphas, len(sets[-1])), (1, [1.0], 2))
+
     def test_restore_and_second_trial(self):
         L = TaskLearner(env, FakePolicy(), FakeWM(), m=1, N=2, T=2, workers=1, log=lambda s: None)
         L.after_trial(1, [(None, f'open drawer {i}', 'empty') for i in range(3)])
