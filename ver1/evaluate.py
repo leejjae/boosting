@@ -1,0 +1,181 @@
+"""ver1 evaluation (spec_ver1 3.8, 6.3): solve each test task once with the fitted ensemble of its group.
+
+Arms (6.2 / 6.3):
+  fewshot  (i)  pi_0 = pi_theta(. | s, D)
+  context  (a)  pi_theta(. | s, D, f_1..f_k): every adopted feedback in one prompt
+  ens1     (b)  ensemble with every alpha = 1
+  ens      (c)  ensemble with the boosted alphas:  log pi_k = log pi_theta + sum_j alpha_j (log q_j - log pi_theta)
+--eval_demos all (default) puts D in every prompt; 'none' is K = 1 (가) and the no-few-shot ablation (6.4).
+The action is the argmax of the arm's policy over the state's class set (ALFWorld: admissible commands; WebArena:
+distinct valid proposals of pi_theta(. | s, D), n = --proposals, T = 0.7). No reward or success reaches the agent.
+
+  ALFWorld (venvs/jitrl):  python ver1/evaluate.py --env alfworld --boost runs/v1/alf_K3 --demos data/alfworld_demos.json \\
+                              --arm ens --port 8000 --out runs/v1/alf_K3/eval --shard 0/2
+  WebArena (venvs/webarena): python ver1/evaluate.py --env webarena --boost runs/v1/web_K3 --demos data/webarena_demos.json \\
+                              --arm ens --site reddit --port 8000 --out runs/v1/web_K3/eval
+"""
+import argparse
+import json
+import os
+import random
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ROOT, load_demos, select_D  # noqa: E402
+from boost.core import ensemble_log_policy  # noqa: E402
+from boost.envs import load as load_env  # noqa: E402
+from boost.llm import LLM  # noqa: E402
+from boost.models import Policy  # noqa: E402
+from boost.store import KV, atomic_json, now  # noqa: E402
+
+ARMS = ('fewshot', 'context', 'ens1', 'ens')
+
+
+def decide(policy, state, cands, demos, arm, feedbacks, log_base=True):
+    """(chosen index, base choice, scores) of one state."""
+    texts = [f['text'] for f in feedbacks if f['alpha'] > 0]
+    if arm == 'fewshot' or not texts:
+        lp = policy.log_probs(state, cands, demos, [[]])[0]
+        j = int(np.argmax(lp))
+        return j, j, list(lp)
+    if arm == 'context':
+        sets = ([[]] if log_base else []) + [texts]
+        lps = policy.log_probs(state, cands, demos, sets)
+        score = lps[-1]
+        base = int(np.argmax(lps[0])) if log_base else None
+        return int(np.argmax(score)), base, list(score)
+    alphas = [1.0 if arm == 'ens1' else f['alpha'] for f in feedbacks if f['alpha'] > 0]
+    lps = policy.log_probs(state, cands, demos, [[]] + [[t] for t in texts])
+    score = ensemble_log_policy(lps[0], lps[1:], alphas)
+    return int(np.argmax(score)), int(np.argmax(lps[0])), list(score)
+
+
+def alfworld(args, envmod, policy, ens, D_by_group):
+    plan = json.loads((ROOT / 'data/alfworld_valid_unseen_134.json').read_text())
+    tasks = plan['splits'][args.split]
+    i, n = map(int, args.shard.split('/'))
+    tasks = [t for k, t in enumerate(tasks) if k % n == i and t['task_type'] in ens]  # only boosted task types
+    if args.limit:
+        tasks = tasks[:args.limit]
+    fac = envmod.AlfFactory(split='eval_out_of_distribution')
+    for rec in tasks:
+        dest = args.out / args.arm / f"task_{rec['index']:04d}.json"
+        if dest.exists():
+            continue
+        group = rec['task_type']
+        feedbacks = ens[group]['feedbacks'] if args.arm != 'fewshot' else []
+        demos = D_by_group[group] if args.eval_demos == 'all' else []
+        seed = plan['seed'] + rec['index'] * 101 + 1
+        random.seed(seed)
+        env = fac.make(rec['gamefile'], step_limit=plan['max_steps'])
+        started = time.time()
+        try:
+            init_obs, adm = env.reset()
+            state = dict(init_obs=init_obs, steps=[], admissible=adm)
+            steps = []
+            while not env.done:
+                cands = envmod.candidates(state)
+                j, base_j, score = decide(policy, state, cands, demos, args.arm, feedbacks)
+                a = cands[j]
+                obs, adm = env.step(a)
+                steps.append(dict(action=a, observation=obs, n_cands=len(cands), chosen=j, base_choice=base_j,
+                                  changed=base_j is not None and j != base_j, top_scores=sorted(score, reverse=True)[:3]))
+                state = dict(init_obs=init_obs, steps=state['steps'] + [(a, obs)], admissible=adm)
+            won = env.won
+        finally:
+            env.close()
+        atomic_json(dest, dict(version='ver1', env='alfworld', arm=args.arm, K=ens_K(ens), eval_demos=args.eval_demos,
+                               index=rec['index'], gamefile=rec['gamefile'], task_type=group, seed=seed, goal=envmod.goal_of(init_obs),
+                               n_feedbacks=sum(f['alpha'] > 0 for f in feedbacks), success=bool(won), steps=steps,
+                               n_changed=sum(s['changed'] for s in steps), elapsed_seconds=round(time.time() - started, 1),
+                               completed_utc=now()))
+        print(f"task {rec['index']} {group} arm={args.arm} success={won} steps={len(steps)} "
+              f"changed={sum(s['changed'] for s in steps)}", flush=True)
+
+
+def webarena(args, envmod, policy, ens, D_by_group):
+    plan = json.loads((ROOT / 'data/webarena_lite_129.json').read_text())
+    rows = [r for r in plan['splits']['lite'] if r['site'] == args.site]
+    if args.limit:
+        rows = rows[:args.limit]
+    runner = envmod.Runner(args.port, args.site_set, out_dir=args.out)
+    feedbacks = ens[args.site]['feedbacks'] if args.arm != 'fewshot' else []
+    demos = D_by_group[args.site] if args.eval_demos == 'all' else []
+    for rec in rows:
+        tid = rec['task_id']
+        dest = args.out / args.arm / args.site / f'task_{tid:04d}.json'
+        if dest.exists():
+            continue
+        seed = plan['seed'] + tid * 101 + 1
+        random.seed(seed)
+        counter = {'t': 0}
+
+        def act(state):
+            counter['t'] += 1
+            cands, raw = envmod.propose(policy.llm, state, demos, n=args.proposals, temperature=plan['eval_temperature'],
+                                        seed=seed * 1000 + counter['t'])
+            j, base_j, score = decide(policy, state, cands, demos, args.arm, feedbacks)
+            return cands[j], dict(candidates=cands, chosen=j, base_choice=base_j, changed=base_j is not None and j != base_j,
+                                  scores=score, proposals_raw=raw)
+
+        started = time.time()
+        res = runner.run('lite', tid, seed, act, max_steps=plan['max_steps'])
+        for s in res['steps']:
+            s['state'] = dict(url=s['state']['url'], title=s['state']['title'])  # keep the log small
+        atomic_json(dest, dict(version='ver1', env='webarena', arm=args.arm, K=ens_K(ens), eval_demos=args.eval_demos,
+                               task_id=tid, site=args.site, site_set=args.site_set, seed=seed,
+                               n_feedbacks=sum(f['alpha'] > 0 for f in feedbacks), elapsed_seconds=round(time.time() - started, 1),
+                               completed_utc=now(), **res))
+        print(f"task {tid} {args.site} arm={args.arm} success={res['success']} steps={len(res['steps'])} stop={res['stop_reason']}", flush=True)
+
+
+def ens_K(ens):
+    return next(iter(ens.values()))['K'] if ens else None
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--env', required=True, choices=('alfworld', 'webarena'))
+    p.add_argument('--boost', type=Path, required=True, help='output folder of ver1/boost.py (one <group>.json per group)')
+    p.add_argument('--demos', type=Path, required=True)
+    p.add_argument('--arm', required=True, choices=ARMS)
+    p.add_argument('--eval_demos', default='all', choices=('all', 'none'))
+    p.add_argument('--split', default='valid_unseen_all', help='ALFWorld plan split')
+    p.add_argument('--shard', default='0/1', help='ALFWorld: i/n, this process takes tasks with index %% n == i')
+    p.add_argument('--site', choices=('shopping', 'shopping_admin', 'gitlab', 'reddit'), help='WebArena site (one stream per site)')
+    p.add_argument('--site_set', default='a')
+    p.add_argument('--proposals', type=int, default=5)
+    p.add_argument('--limit', type=int, default=None, help='pilot: first N tasks')
+    p.add_argument('--port', type=int, default=8000)
+    p.add_argument('--no_read_cache', action='store_true')
+    p.add_argument('--out', type=Path, required=True)
+    args = p.parse_args()
+
+    envmod = load_env(args.env)
+    data = load_demos(args.demos)
+    ens = {}
+    for f in sorted(args.boost.glob('*.json')):
+        r = json.loads(f.read_text())
+        if r.get('version') == 'ver1' and 'group' in r:  # skip stage1 reports
+            assert r['status'] == 'complete', f'{f} is not complete'
+            ens[r['group']] = r
+    assert ens, f'no ensembles in {args.boost}'
+    D_by_group = {g: select_D(data['groups'][g], r['K']) for g, r in ens.items()}
+    for g, r in ens.items():
+        assert [d['id'] for d in D_by_group[g]] == r['demos'], f'{g}: the demonstrations differ from the boosting run'
+    args.out = args.out.resolve()
+    args.out.mkdir(parents=True, exist_ok=True)
+    if args.env == 'webarena':  # the jitrl-release LLM helper (used by the judge) writes prompts.txt into the cwd
+        os.chdir(args.out)
+    stream = args.site if args.env == 'webarena' else args.shard.replace('/', 'of')
+    policy = Policy(LLM.from_port(args.port, read_cache=not args.no_read_cache), envmod,
+                    KV(args.out / f'cache_{args.arm}_{stream}.sqlite'))
+    (alfworld if args.env == 'alfworld' else webarena)(args, envmod, policy, ens, D_by_group)
+
+
+if __name__ == '__main__':
+    main()
