@@ -92,6 +92,8 @@ state-change 태스크를 돌린 뒤에는 `third_party/jitrl/experiments/webare
 
 ### 세 서버에 나눠 돌리기 (K = 3)
 
+서버별 준비부터 결과 취합까지의 순서는 [GUIDE_v1_K3.md](GUIDE_v1_K3.md)에 있다.
+
 `scripts/run_v1_K3.sh <server> [phase ...]`가 한 서버의 몫을 처음부터 끝까지 돌린다. group(task type, site) 단위로 서버를
 나누므로 한 group의 모든 arm은 같은 하드웨어에서 비교된다. 모든 단계는 이어서 돌릴 수 있다(끝난 파일은 건너뛰고,
 WebArena arm은 `.complete` 표시로 건너뛴다).

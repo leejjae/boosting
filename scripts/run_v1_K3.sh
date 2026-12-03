@@ -15,6 +15,9 @@
 #           web_demos  WebArena demonstrations of this server's sites, one shard per container set
 #           web_boost  assemble the pool, WebArena boosting (+ ablation) and stage 1
 #           web_eval   WebArena evaluation: per site, rounds of (restore every set used, one arm per set)
+#           smoke      small end-to-end test in runs/v1_smoke: unit tests, ALFWorld boost (T=1, N=2) of one task
+#                      type + evaluation of 1 task, WebArena demonstration attempt of 1 read-only task; seconds/step
+#           status     completed / expected files of every step of this server
 #           summary    print the summaries of this server's results
 #           all        (default) check; (alf_boost -> alf_eval) in parallel with (web_demos -> web_boost -> web_eval)
 #
@@ -245,6 +248,67 @@ phase_summary() {
   done
 }
 
+phase_smoke() {
+  local out=runs/v1_smoke g=${ALF_GROUPS[0]} site=${WEB_SITES[0]} last=${SETS[${#SETS[@]}-1]} f
+  for f in tests/test_*.py; do "$PY" "$f" > "$LOGS/smoke_$(basename "$f" .py).log" 2>&1 || { say "unit test $f FAILED"; return 1; }; done
+  say "unit tests ok"
+  bg smoke_alf_boost "$PY" ver1/boost.py --env alfworld --demos "$ALF_DEMOS" --K "$K" --T 1 --N 2 --groups "$g" \
+     --port "${PORT[0]}" --out "$out/alf"
+  bg smoke_web_demo "$PYW" ver1/gen_demos_webarena.py collect --site "$site" --site_set "$last" --limit 1 --tries 1 \
+     --skip_state_change --port "${PORT[1]}" --work "$out/web_demos"
+  join || return 1
+  bg smoke_alf_eval "$PY" ver1/evaluate.py --env alfworld --boost "$out/alf" --demos "$ALF_DEMOS" --arm ens --limit 1 \
+     --port "${PORT[0]}" --out "$out/alf/eval"
+  join || return 1
+  "$PY" - "$out" <<'PYEOF'
+import glob, json, sys
+out = sys.argv[1]
+for name, pat in (('ALFWorld boost', f'{out}/alf/*.json'), ('ALFWorld eval', f'{out}/alf/eval/*/task_*.json'),
+                  ('WebArena demo', f'{out}/web_demos/*/task_*.json')):
+    for f in sorted(glob.glob(pat)):
+        d = json.load(open(f))
+        if 'group' in d:
+            fin = d.get('final') or {}
+            print(f"{name}: {d['group']} status={d['status']} feedbacks={len(d['feedbacks'])} "
+                  f"loss {d['stage0']['mean_step_loss']:.3f} -> {fin.get('mean_step_loss', float('nan')):.3f}")
+        elif 'error' in d:
+            print(f'{name}: task {d["task_id"]} ERROR {d["error"][:200]}')
+        else:
+            n = max(1, len(d['steps']))
+            print(f"{name}: task {d.get('index', d.get('task_id'))} success={d['success']} steps={len(d['steps'])} "
+                  f"{d['elapsed_seconds'] / n:.1f} s/step")
+PYEOF
+  say "smoke done (outputs in $out, separate from the real run)"
+}
+
+phase_status() {
+  "$PY" - "$RUNS" "$K" "$ABLATION" "${ALF_GROUPS[*]}" "${WEB_SITES[*]}" <<'PYEOF'
+import collections, glob, json, os, sys
+runs, K, abl, alf_groups, web_sites = sys.argv[1], sys.argv[2], sys.argv[3] == '1', sys.argv[4].split(), sys.argv[5].split()
+variants = [('main', '')] + ([('nofs', '_nofs')] if abl else [])
+plan = json.load(open('data/alfworld_valid_unseen_134.json'))['splits']['valid_unseen_all']
+n_alf = sum(t['task_type'] in alf_groups for t in plan)
+lite = collections.Counter(r['site'] for r in json.load(open('data/webarena_lite_129.json'))['splits']['lite'])
+def boosted(d, groups):
+    st = {}
+    for g in groups:
+        f = f'{d}/{g}.json'
+        st[g] = json.load(open(f))['status'] if os.path.exists(f) else '-'
+    return ' '.join(f'{g}:{s}' for g, s in st.items())
+for site in web_sites:
+    ok = len(glob.glob(f'{runs}/web_demos/{site}/*_ok.json')); tried = len(glob.glob(f'{runs}/web_demos/{site}/*.json'))
+    print(f'web demos {site:15s} {ok} successes / {tried} attempts')
+for v, suf in variants:
+    a, w = f'{runs}/alf_K{K}{suf}', f'{runs}/web_K{K}{suf}'
+    print(f'[{v}] alf boost  {boosted(a, alf_groups)}')
+    print(f'[{v}] web boost  {boosted(w, web_sites)}')
+    for arm in ('fewshot', 'context', 'ens1', 'ens'):
+        n = len(glob.glob(f'{a}/eval/{arm}/task_*.json'))
+        web = ' '.join(f"{s} {len(glob.glob(f'{w}/eval/{arm}/{s}/task_*.json'))}/{lite[s]}" for s in web_sites)
+        print(f'[{v}] {arm:8s} alf {n}/{n_alf}   web {web}')
+PYEOF
+}
+
 phase_all() {
   phase_check || return 1
   ( phase_alf_boost && phase_alf_eval ) & local a=$!
@@ -257,6 +321,6 @@ phase_all() {
 
 for ph in "${PHASES[@]}"; do
   declare -F "phase_$ph" > /dev/null || { echo "unknown phase: $ph" >&2; exit 1; }
-  say "=== $SERVER phase $ph"
+  say "=== $SERVER phase $ph (git $(git rev-parse --short HEAD 2>/dev/null || echo none)$(git diff --quiet 2>/dev/null || echo ', uncommitted changes'))"
   "phase_$ph"
 done
