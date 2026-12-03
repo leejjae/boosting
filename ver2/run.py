@@ -134,6 +134,8 @@ def webarena(args, envmod, policy, wm, log):
     rows = [r for r in plan['splits']['lite'] if r['site'] == args.site]
     i, n = map(int, args.shard.split('/'))
     rows = [r for k, r in enumerate(rows) if k % n == i]
+    if args.task_ids:
+        rows = [r for r in rows if r['task_id'] in args.task_ids]
     if args.limit:
         rows = rows[:args.limit]
     runner = envmod.Runner(args.port, args.site_set, out_dir=args.out)
@@ -193,6 +195,7 @@ def main():
     p.add_argument('--split', default='valid_unseen_all')
     p.add_argument('--shard', default='0/1', help='i/n: this process takes every n-th task (ALFWorld and WebArena)')
     p.add_argument('--groups', default=None, help='ALFWorld: comma-separated task types (default: all)')
+    p.add_argument('--task_ids', default=None, help='WebArena: comma-separated Lite task ids (default: all of the site)')
     p.add_argument('--site', choices=('shopping', 'shopping_admin', 'gitlab', 'reddit'))
     p.add_argument('--site_set', default='a')
     p.add_argument('--proposals', type=int, default=5)
@@ -212,6 +215,7 @@ def main():
     if args.env == 'webarena':  # the jitrl-release LLM helper (used by the judge) writes prompts.txt into the cwd
         os.chdir(args.out)
     args.groups = sorted(args.groups.split(',')) if args.groups else None
+    args.task_ids = [int(t) for t in args.task_ids.split(',')] if args.task_ids else None
     shard = args.shard.replace('/', 'of')
     stream = (args.site if args.shard == '0/1' else f'{args.site}_{shard}') if args.env == 'webarena' else shard
     kv = KV(args.out / f'cache_{args.arm}_{stream}.sqlite')

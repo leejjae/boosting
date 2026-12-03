@@ -11,8 +11,10 @@
 #           serve   = scripts/run_v1_K3.sh <server> serve
 #           stage0  spec_ver2 6.1 on the expert demonstrations (ALFWorld pool, shared WebArena pool); no episode
 #           alf     ALFWorld: 4 arms x ALF_SHARDS processes, TRIALS trials per task
-#           web     WebArena: one stream per container set, each taking every n-th task of the site, arm after arm;
-#                   every trial starts on a freshly restored site (ver2/run.py --restore every)
+#           web     WebArena: one stream per container set, each taking every n-th task of the site; passes of arms
+#                   (WEB_PASSES, default "none,ens context,ens1": the main comparison first), within a pass task by
+#                   task with every arm of the pass, so partial results compare arms on the same tasks; every trial
+#                   starts on a freshly restored site (ver2/run.py --restore every)
 #           smoke   1 ALFWorld task and 1 WebArena task, 2 trials, T=1 N=2, arm ens, in runs/v2_smoke; seconds/trial
 #           status  trial files done / expected
 #           summary success rate per arm and trial
@@ -37,6 +39,7 @@ TRIALS=${TRIALS:-5}
 ALF_SHARDS=${ALF_SHARDS:-2}
 read -ra ARMS <<< "${ARMS:-none context ens1 ens}"
 read -ra EXTRA <<< "${V2_FLAGS:-}"
+read -ra WEB_PASSES <<< "${WEB_PASSES:-none,ens context,ens1}"  # WebArena: arms of each pass, run task by task
 PORT=(8000 8002)
 ALF_DEMOS=data/alfworld_demos.json
 WEB_DEMOS=data/webarena_demos.json
@@ -91,15 +94,22 @@ phase_alf() {
   join
 }
 
-web_stream() {  # set index: the sites in order, shard i/n of each, arm after arm
-  local i=$1 n=${#SETS[@]} site a
-  for site in "${WEB_SITES[@]}"; do
-    for a in "${ARMS[@]}"; do
-      say "start web $site $a set ${SETS[$i]} shard $i/$n"
-      "$PYW" ver2/run.py --env webarena --arm "$a" --trials "$TRIALS" --site "$site" --site_set "${SETS[$i]}" \
-        --shard "$i/$n" --port "${PORT[$((i % 2))]}" --out "$RUNS/web" "${EXTRA[@]}" \
-        >> "$LOGS/web_${site}_${SETS[$i]}.log" 2>&1 || { say "FAILED web $site $a set ${SETS[$i]} (see $LOGS/web_${site}_${SETS[$i]}.log)"; return 1; }
-      say "done  web $site $a set ${SETS[$i]}"
+web_stream() {  # set index: shard i/n of each site; per pass, task after task, every arm of the pass on the task
+  local i=$1 n=${#SETS[@]} site pass a tid
+  for pass in "${WEB_PASSES[@]}"; do
+    for site in "${WEB_SITES[@]}"; do
+      local tids
+      tids=$("$PY" -c "import json,sys; r=[x['task_id'] for x in json.load(open('data/webarena_lite_129.json'))['splits']['lite'] if x['site']==sys.argv[1]]; print(' '.join(str(t) for k,t in enumerate(r) if k%int(sys.argv[3])==int(sys.argv[2])))" "$site" "$i" "$n")
+      say "web pass $pass $site set ${SETS[$i]} shard $i/$n: $(wc -w <<< "$tids") tasks"
+      for tid in $tids; do
+        for a in ${pass//,/ }; do
+          [[ -f $RUNS/web/$a/$site/task_$(printf %04d "$tid")/trial_$(printf %02d "$TRIALS").json ]] && continue
+          "$PYW" ver2/run.py --env webarena --arm "$a" --trials "$TRIALS" --site "$site" --site_set "${SETS[$i]}" \
+            --shard "$i/$n" --task_ids "$tid" --port "${PORT[$((i % 2))]}" --out "$RUNS/web" "${EXTRA[@]}" \
+            >> "$LOGS/web_${site}_${SETS[$i]}.log" 2>&1 || { say "FAILED web $site task $tid $a set ${SETS[$i]} (see $LOGS/web_${site}_${SETS[$i]}.log)"; return 1; }
+        done
+      done
+      say "done  web pass $pass $site set ${SETS[$i]}"
     done
   done
 }
