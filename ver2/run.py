@@ -90,7 +90,7 @@ def alfworld(args, envmod, policy, wm, log):
     plan = json.loads((ROOT / 'data/alfworld_valid_unseen_134.json').read_text())
     tasks = plan['splits'][args.split]
     i, n = map(int, args.shard.split('/'))
-    tasks = [t for k, t in enumerate(tasks) if k % n == i]
+    tasks = [t for k, t in enumerate(tasks) if k % n == i and (not args.groups or t['task_type'] in args.groups)]
     if args.limit:
         tasks = tasks[:args.limit]
     fac = envmod.AlfFactory(split='eval_out_of_distribution')
@@ -132,6 +132,8 @@ def alfworld(args, envmod, policy, wm, log):
 def webarena(args, envmod, policy, wm, log):
     plan = json.loads((ROOT / 'data/webarena_lite_129.json').read_text())
     rows = [r for r in plan['splits']['lite'] if r['site'] == args.site]
+    i, n = map(int, args.shard.split('/'))
+    rows = [r for k, r in enumerate(rows) if k % n == i]
     if args.limit:
         rows = rows[:args.limit]
     runner = envmod.Runner(args.port, args.site_set, out_dir=args.out)
@@ -189,7 +191,8 @@ def main():
     p.add_argument('--decode', default='argmax', choices=('argmax', 'sample'))
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--split', default='valid_unseen_all')
-    p.add_argument('--shard', default='0/1')
+    p.add_argument('--shard', default='0/1', help='i/n: this process takes every n-th task (ALFWorld and WebArena)')
+    p.add_argument('--groups', default=None, help='ALFWorld: comma-separated task types (default: all)')
     p.add_argument('--site', choices=('shopping', 'shopping_admin', 'gitlab', 'reddit'))
     p.add_argument('--site_set', default='a')
     p.add_argument('--proposals', type=int, default=5)
@@ -208,7 +211,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     if args.env == 'webarena':  # the jitrl-release LLM helper (used by the judge) writes prompts.txt into the cwd
         os.chdir(args.out)
-    stream = args.site if args.env == 'webarena' else args.shard.replace('/', 'of')
+    args.groups = sorted(args.groups.split(',')) if args.groups else None
+    shard = args.shard.replace('/', 'of')
+    stream = (args.site if args.shard == '0/1' else f'{args.site}_{shard}') if args.env == 'webarena' else shard
     kv = KV(args.out / f'cache_{args.arm}_{stream}.sqlite')
     llm = LLM.from_port(args.port, read_cache=not args.no_read_cache)
     policy, wm = Policy(llm, envmod, kv), WorldModel(llm, envmod, kv, topk=args.topk)

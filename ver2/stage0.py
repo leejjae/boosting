@@ -54,6 +54,7 @@ def main():
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--no_read_cache', action='store_true')
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--report', default='stage0.json', help='report file name in --out (per server: stage0_<server>.json)')
     args = p.parse_args()
 
     envmod = load_env(args.env)
@@ -169,7 +170,7 @@ def main():
                        feedbacks=fbs)
         print(f"[{g}] (0-c) held-out loss/token {c_stats['held_loss_per_token']}", flush=True)
         report['groups'][g] = {'0-a': a_stats, '0-b': b_stats, '0-c': c_stats}
-        atomic_json(args.out / 'stage0.json', report)
+        atomic_json(args.out / args.report, report)
 
 
 if __name__ == '__main__':

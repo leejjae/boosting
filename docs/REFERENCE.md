@@ -39,7 +39,7 @@ boosting)의 구현. 벤치마크는 ALFWorld valid_unseen 전체(134 task)와 W
   `common.site_urls(site_set)`(호스트 `WA_HOST_ADDR`, 기본 172.17.0.1, 세트 b/c는 포트 +10000/+20000).
 - **다른 서버에 배포.** 이 저장소를 `git clone`/`git pull`하고, `alfworld_data`와 두 venv를 준비하고, 사이트 복구용
   `third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json`을 그 서버의 Docker 호스트로 만든다(git에 없음, `.example.json` 참고). 서버가 하나(tp)면 모든 명령의 `--port 8000`.
-  ver1과 ver2는 서로 아무것도 공유하지 않으므로 한 서버에 하나씩 돌리면 된다.
+  ver1과 ver2는 시연 pool만 공유한다. WebArena는 둘 다 사이트를 복구하므로 같은 컨테이너 세트에서 동시에 돌리지 않는다.
 
 ## ver1: K-shot expert demonstration → policy boosting
 
@@ -74,11 +74,8 @@ python analysis/summarize.py ver1 runs/v1/alf_K3/eval
 
 ```bash
 PYW=/workspace/venvs/webarena/bin/python
-# demonstration 수집: 비-Lite 단일 사이트 태스크(526개), 성공만. DB를 바꾸는 태스크가 있으므로 Lite 평가와 다른 컨테이너 세트(b)에서
-for site in shopping shopping_admin gitlab reddit; do
-  $PYW ver1/gen_demos_webarena.py collect --site $site --site_set b --port 8000 --work runs/web_demos > runs/web_demos_$site.log 2>&1 &
-done
-$PYW ver1/gen_demos_webarena.py assemble --work runs/web_demos --out data/webarena_demos.json
+# demonstration 수집: 비-Lite 단일 사이트 태스크(526개), 성공만, 시도마다 사이트 복구. 한 번만 모아 commit한 공유 pool
+scripts/collect_web_demos.sh            # 세트마다 stream 하나 → data/webarena_demos.json
 $PYW ver1/boost.py --env webarena --demos data/webarena_demos.json --K 3 --port 8000 --out runs/v1/web_K3
 for site in shopping shopping_admin gitlab reddit; do   # 사이트당 한 stream (DB 상태가 사이트 안에서 이어진다)
   $PYW ver1/evaluate.py --env webarena --boost runs/v1/web_K3 --demos data/webarena_demos.json --arm ens --site $site \
@@ -87,7 +84,13 @@ done
 ```
 
 `--exclude_lite_templates`를 주면 Lite와 intent template이 같은 태스크를 demonstration 후보에서 뺀다(누설 방지, 대신 수가 크게 준다).
-state-change 태스크를 돌린 뒤에는 `third_party/jitrl/experiments/webarena_sd/site_restore.py`로 사이트를 복구한다.
+수집(`gen_demos_webarena.py --restore`)과 ver2(`run.py --restore`)는 기본으로 시도·trial마다 사이트를 복구한다(바뀐 컨테이너는 지움).
+ver1 평가는 round마다 복구한다(`run_v1_K3.sh web_eval`).
+
+**evaluator 수정 (third_party/jitrl, 2026-12-03).** jitrl-release의 live 검사는 program_html 검사에서 예외가 나면 그 검사를
+건너뛰어 점수 1.0이 남았고(첫 write action에서 성공 처리), 쇼핑 관리자 비밀번호가 `admin123`이라 관리자 REST helper가 늘
+예외를 냈다. 예외는 0점, 메시지 없는 string_match는 0점, 비밀번호는 `admin1234`로 고쳤다. `analysis/audit_live_eval.py`는
+DB를 바꾸는 태스크 전부를 아무것도 하지 않은 agent로 채점해, 통과하거나 검사가 오류 나는 태스크를 찾는다.
 한 사이트의 수집을 컨테이너 세트 n개에 나누려면 같은 `--work`로 `--shard i/n --site_set <세트>`를 하나씩 띄운다.
 `--max_success`는 디스크의 성공 파일 수로 세므로 shard들이 합쳐서 그 수에 이르면 함께 멈춘다(마지막에 진행 중이던
 태스크가 성공하면 1–2개 넘을 수 있다).
@@ -128,9 +131,11 @@ for arm in none context ens1 ens; do for s in 0 1; do
   $PY ver2/run.py --env alfworld --arm $arm --port $((8000 + 2*s)) --shard $s/2 --out runs/v2/alf > runs/v2_alf_${arm}_$s.log 2>&1 &
 done; done
 python analysis/summarize.py ver2 runs/v2/alf
-# WebArena: 사이트당 한 stream
-$PYW ver2/run.py --env webarena --arm ens --site reddit --site_set a --port 8000 --out runs/v2/web
+# WebArena: 세트마다 한 stream (--shard i/n), trial마다 사이트 복구
+$PYW ver2/run.py --env webarena --arm ens --site reddit --site_set a --shard 0/2 --port 8000 --out runs/v2/web
 ```
+
+세 서버 분담과 단계는 `scripts/run_v2.sh <server> [phase ...]`와 [GUIDE_v2.md](../GUIDE_v2.md).
 
 ablation(6.3): `--no_check`, `--no_refit`, `--kinds descriptions|records`, `--T 1|3|5`.
 
