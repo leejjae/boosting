@@ -57,7 +57,7 @@ def audit(args):
 
 
 def report(args):
-    rows = [json.loads(f.read_text()) for f in sorted(args.out.glob('*/*.json'))]
+    rows = [json.loads((args.out / s / f.name).read_text()) for s in W.SITES if (args.out / s).is_dir() for f in sorted((args.out / s).glob('*_*.json'))]
     for site in W.SITES:
         r = [x for x in rows if x['site'] == site]
         if not r:

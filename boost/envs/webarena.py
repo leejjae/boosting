@@ -80,14 +80,22 @@ def configs(source):
     return {c['task_id']: c for c in json.loads(path.read_text())}
 
 
+# Non-Lite tasks whose state check passes on an untouched site (analysis/audit_live_eval.py, 2026-12-03): a do-nothing
+# agent "solves" them, so they never become demonstrations.
+#   772 (shopping_admin) "Delete all pending negative reviews for Circe fleece": the check page review/edit/id/999 already
+#       shows "Rating isn't Available"
+BROKEN_CHECK = {772}
+
+
 def nonlite_task_ids(site, exclude_lite_templates=False):
-    """Single-site tasks of the 812-task set that are not in WebArena-Lite (the demonstration pool of spec_ver1)."""
+    """Single-site tasks of the 812-task set that are not in WebArena-Lite (the demonstration pool of spec_ver1),
+    without BROKEN_CHECK."""
     lite = list(configs('lite').values())
     lite_old = {c['old_task_id'] for c in lite}
     lite_tpl = {c['intent_template_id'] for c in lite}
     out = []
     for tid, c in sorted(configs('full').items()):
-        if tid in lite_old or c['sites'] != [site]:
+        if tid in lite_old or tid in BROKEN_CHECK or c['sites'] != [site]:
             continue
         if exclude_lite_templates and c['intent_template_id'] in lite_tpl:
             continue
