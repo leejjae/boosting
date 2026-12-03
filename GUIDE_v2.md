@@ -25,6 +25,29 @@ ver2는 한 task를 여러 trial 풀면서, trial 사이에 world model을 boost
   - 이 경우 ver1의 WebArena 수집 프로세스는 먼저 꺼 둡니다(`pkill -f "gen_demos_webarena.py collect"`). 컨테이너 세트를 ver2가 씁니다.
 - **WebArena는 ver1과 동시에 돌리지 않습니다.** ver2는 trial마다 같은 컨테이너 세트를 복원하므로, 같은 세트를 쓰는 ver1 WebArena 평가가 망가집니다.
 
+## 지금 할 일 (2026-12-03): ver2 WebArena만 먼저
+
+ver2 WebArena 결과를 가장 먼저 봅니다. ALFWorld ver2, stage0, ver1 WebArena는 나중에 합니다. ver1 ALF는 그대로 둡니다.
+
+```bash
+# 1) 이 서버의 WebArena 작업을 모두 끔 (ver1 시연 수집 등). ver1 ALF는 건드리지 않음
+pkill -f "gen_demos_webarena.py collect"
+ps aux | grep -E "env webarena|gen_demos_webarena" | grep -v grep     # 아무것도 없어야 함
+
+# 2) ver1이 /workspace/boosting에서 돌고 있으므로 새 폴더에 clone (위 1절)
+git clone git@github.com:leejjae/boosting.git /workspace/boosting_v2 && cd /workspace/boosting_v2
+cp /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json \
+   third_party/jitrl/experiments/webarena_sd/host/
+
+# 3) 점검 후 WebArena만 실행 (a3090 / b3090)
+scripts/run_v2.sh a3090 check
+nohup scripts/run_v2.sh a3090 web > logs/a3090_v2_web.out 2>&1 &
+scripts/run_v2.sh a3090 status
+```
+
+- **arm을 도는 순서:** 첫 pass에서는 task마다 none과 ens를 번갈아 돌립니다. 그래서 중간에 멈춰 보더라도 같은 task 위에서 두 arm을 비교할 수 있습니다. context와 ens1은 두 번째 pass에서 돌립니다.
+- **결과 모으기:** `runs/v2/web/`를 s5090의 `/workspace/boosting/runs/v2/web/`로 rsync합니다.
+
 ## 2. smoke, 본 실행
 
 ```bash
