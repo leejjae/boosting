@@ -1,0 +1,19 @@
+Given web navigation tasks solved by an agent on a website, your task is to extract the common workflows used to solve these tasks. Each given task contains a natural language instruction and a series of actions with the pages they were taken on. You need to find the repetitive subsets of actions across tasks and extract each of them as a workflow. Each workflow should be a commonly reused sub-routine of the tasks (for example: searching for a product, opening an order's detail page, filtering a report by date, editing a project setting, posting in a forum). Do not generate similar or overlapping workflows. Each workflow should have at least two steps. Describe elements by their visible text or role, not by bid numbers (bids change between pages and episodes), and represent the non-fixed elements (names, dates, numbers, search terms) with descriptive variable names such as {product-name}, {start-date}, {username}.
+
+Current workflows (may be empty):
+<<<WORKFLOWS_START>>>
+{{workflows}}
+<<<WORKFLOWS_END>>>
+
+New solved task:
+Task: {{task}}
+Trajectory:
+{{trajectory}}
+
+Output the complete updated set of workflows: keep the useful current workflows, refine them with the new task, and add new ones only if they are not covered. Use this format for each workflow and output nothing else:
+
+Workflow: <short name>
+When to use: <condition>
+Steps:
+1. <action pattern> (<why>)
+2. ...

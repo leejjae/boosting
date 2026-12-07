@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from v1common import ROOT, load_demos, select_D  # noqa: E402
+from v1common import ROOT, group_key, load_demos, select_D  # noqa: E402
 from boost.core import ensemble_log_policy  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402
@@ -58,7 +58,8 @@ def alfworld(args, envmod, policy, ens, D_by_group):
     plan = json.loads((ROOT / 'data/alfworld_valid_unseen_134.json').read_text())
     tasks = plan['splits'][args.split]
     i, n = map(int, args.shard.split('/'))
-    tasks = [t for k, t in enumerate(tasks) if k % n == i and t['task_type'] in ens]  # only boosted task types
+    key = args.group_key  # room_type (GUIDE_DEMOS.md) or task_type (older pool)
+    tasks = [t for k, t in enumerate(tasks) if k % n == i and t[key] in ens]  # only boosted groups
     if args.limit:
         tasks = tasks[:args.limit]
     fac = envmod.AlfFactory(split='eval_out_of_distribution')
@@ -66,7 +67,7 @@ def alfworld(args, envmod, policy, ens, D_by_group):
         dest = args.out / args.arm / f"task_{rec['index']:04d}.json"
         if dest.exists():
             continue
-        group = rec['task_type']
+        group = rec[key]
         feedbacks = ens[group]['feedbacks'] if args.arm != 'fewshot' else []
         demos = D_by_group[group] if args.eval_demos == 'all' else []
         seed = plan['seed'] + rec['index'] * 101 + 1
@@ -89,7 +90,7 @@ def alfworld(args, envmod, policy, ens, D_by_group):
         finally:
             env.close()
         atomic_json(dest, dict(version='ver1', env='alfworld', arm=args.arm, K=ens_K(ens), eval_demos=args.eval_demos,
-                               index=rec['index'], gamefile=rec['gamefile'], task_type=group, seed=seed, goal=envmod.goal_of(init_obs),
+                               index=rec['index'], gamefile=rec['gamefile'], group=group, task_type=rec['task_type'], seed=seed, goal=envmod.goal_of(init_obs),
                                n_feedbacks=sum(f['alpha'] > 0 for f in feedbacks), success=bool(won), steps=steps,
                                n_changed=sum(s['changed'] for s in steps), elapsed_seconds=round(time.time() - started, 1),
                                completed_utc=now()))
@@ -157,6 +158,7 @@ def main():
 
     envmod = load_env(args.env)
     data = load_demos(args.demos)
+    args.group_key = group_key(data)
     ens = {}
     for f in sorted(args.boost.glob('*.json')):
         r = json.loads(f.read_text())

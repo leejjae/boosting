@@ -18,6 +18,7 @@ D가 하나라도 다르면 결과를 합치거나 비교할 수 없습니다. �
 - 시연과 평가 과제는 겹치지 않습니다.
 - ALFWorld 평가는 train에 없는 방에서 합니다. valid_unseen에는 방 종류마다 처음 보는 방이 하나씩 있습니다(kitchen 10, living_room 219, bedroom 308, bathroom 424).
 - 정책 모델 π_θ는 `Qwen/Qwen3-32B-AWQ`(thinking 끔)입니다. baseline도 같은 모델을 씁니다.
+  - **ver1 4서버 재실험(`scripts/run_v1_4s.sh`, GUIDE_v1_4s.md)은 예외입니다:** ALFWorld는 `Qwen/Qwen3-8B`(bf16)로 돌리고, ver1과 모든 baseline이 같은 8B를 씁니다. WebArena는 32B-AWQ 그대로입니다(2026-12-07 결정).
 
 ## 2. D 목록
 
@@ -78,6 +79,7 @@ expert는 의미 없는 `look`과 `inventory`를 섞어 넣는 경우가 있습�
 2. **검증용 시연(`pool[3:13]`)은 시연으로 쓰지 않습니다.** 프롬프트나 학습 데이터에 넣지 않습니다. 하이퍼파라미터나 설정을 고를 때만 쓸 수 있고, 그 경우 결과에 그렇게 썼다고 적습니다.
 3. **그 밖의 데이터는 쓰지 않습니다.** 다른 train 게임의 expert 궤적, valid_seen, 평가 과제의 정답이나 시연, 평가 중 expert 호출은 모두 금지입니다.
 4. **평가 조건이 같아야 합니다.** 평가 과제, 순서, seed, 최대 단계(30), temperature(0.7), 과제당 반복(5회)은 `data/alfworld_valid_unseen_134.json`과 `data/webarena_lite_129.json`에 적힌 값을 그대로 씁니다. 반복 t의 seed는 `seed + index*101 + t`입니다.
+   - **ver1 4서버 재실험은 예외입니다:** 과제당 1회(t = 1, seed `seed + index*101 + 1`)만 풉니다(2026-12-07 결정). 데이터 파일의 `eval_repeats`는 체크섬을 지키려고 고치지 않았습니다.
 5. **결과는 그룹별로 보고합니다.** ALFWorld는 방 종류별 평가 과제 수가 kitchen 77, living_room 11, bedroom 27, bathroom 19이고, WebArena-Lite는 shopping 45, shopping_admin 35, gitlab 30, reddit 19입니다.
 
 ## 4. 같은 파일인지 확인
@@ -100,6 +102,7 @@ for f in ('data/alfworld_room_demos.json', 'data/webarena_demos.json'):
 
 ## 5. 아직 코드에 반영되지 않은 것
 
-- **ALFWorld 실행 스크립트가 아직 옛 그룹을 씁니다.** `scripts/run_v1_K3.sh`, `scripts/run_v2.sh`, `ver1/evaluate.py`, `ver2/run.py`는 과제 유형별 그룹과 옛 풀 `data/alfworld_demos.json`을 씁니다.
+- **ver1 4서버 재실험에는 반영했습니다.** `scripts/run_v1_4s.sh`, `ver1/evaluate.py`, `baselines/run.py`는 시연 파일의 `grouping`(`room_type`)을 보고 평가 과제를 나누고, ALFWorld stage 1은 `--val_from 3 --n_val 10`(`pool[3:13]`)으로 돕니다(2026-12-07).
+- **아직 옛 그룹을 쓰는 것:** `scripts/run_v1_K3.sh`, `scripts/run_v2.sh`, `ver2/run.py`는 과제 유형별 그룹과 옛 풀 `data/alfworld_demos.json`을 씁니다.
 - **방 종류별로 돌리려면 고쳐야 할 곳:** 풀 경로, 평가 과제의 그룹(평가 계획 파일의 `room_type`), 서버별 `ALF_GROUPS`, 검증 구간(`ver1/stage1.py --val_from 3`)입니다.
 - **고치기 전에는 ALFWorld 결과를 이 규칙의 결과로 보지 않습니다.**

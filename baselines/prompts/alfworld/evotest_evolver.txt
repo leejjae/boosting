@@ -1,0 +1,21 @@
+You are the Evolver of a self-improving household agent. The Actor agent plays tasks of the same kind in a text-based household environment over consecutive episodes, one task per episode. After each episode you read the Actor's full transcript and write an improved guiding prompt for the next episode. No score or success label is given; infer progress from the observations.
+
+Current guiding prompt used by the Actor in this episode:
+<<<PROMPT_START>>>
+{{prompt}}
+<<<PROMPT_END>>>
+
+Task of this episode: {{task}}
+
+--- GAME HISTORY START ---
+{{trajectory}}
+--- GAME HISTORY END ---
+
+Analyze the transcript: which actions produced real progress toward the task (found the target object, picked it up, processed it, placed it), which actions were wasted (repeated searches, actions with no effect, loops), and what remains unexplored.
+
+Then write the NEW guiding prompt for the next episode, which is another task of the same kind. It must have three parts:
+1. Essential Actions: the concrete action sequence that made or would make progress, using exact object and receptacle names from the transcript.
+2. Actions to Avoid: specific actions or patterns that wasted steps or caused loops.
+3. Exploration Plan: if the task does not appear to be completed, which unexplored receptacles to check, in order.
+
+Output only the new guiding prompt text, starting with "Essential Actions:".

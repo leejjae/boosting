@@ -17,6 +17,12 @@ def load_demos(path):
     return json.loads(Path(path).read_text())
 
 
+def group_key(data):
+    """Field of an ALFWorld plan task that names its group in this demo file: 'room_type' for
+    data/alfworld_room_demos.json (GUIDE_DEMOS.md), 'task_type' for the older data/alfworld_demos.json."""
+    return data.get('grouping', 'task_type')
+
+
 def select_D(pool, K):
     assert len(pool) >= K, f'pool has {len(pool)} demonstrations, K = {K}'
     return pool[:K]

@@ -1,0 +1,18 @@
+Task: What is the price of the cheapest wireless mouse in the Electronics category?
+Step 0 | URL: http://shop/ | Action: click('231')  [link "Electronics"]
+Step 1 | URL: http://shop/electronics.html | Action: fill('118', 'wireless mouse')
+Step 2 | URL: http://shop/electronics.html | Action: press('118', 'Enter')
+Step 3 | URL: http://shop/catalogsearch/result/?q=wireless+mouse | Action: send_msg_to_user('$24.99')
+Final page: search results for "wireless mouse", 37 items, sorted by Relevance; first item "Logitech M325 Wireless Mouse $24.99".
+STATUS: FAIL
+New plan: I answered with the price of the first search result, but the results were sorted by relevance, not by price, and the search was not restricted to the Electronics category. In the next trial I will search for "wireless mouse", set "Sort By" to Price ascending, check that the item is in Electronics and is a wireless mouse, and only then send its price with send_msg_to_user.
+
+Task: Post a comment "Great guide, thanks!" on the most recent post in the forum "gardening".
+Step 0 | URL: http://forum/ | Action: click('52')  [link "Forums"]
+Step 1 | URL: http://forum/forums | Action: click('310')  [link "gardening"]
+Step 2 | URL: http://forum/f/gardening | Action: click('402')  [link "Tomato staking guide"]
+Step 3 | URL: http://forum/f/gardening/1182/tomato-staking-guide | Action: fill('77', 'Great guide, thanks!')
+Step 4 | URL: http://forum/f/gardening/1182/tomato-staking-guide | Action: send_msg_to_user('Done')
+Final page: the post page with the comment box still containing "Great guide, thanks!"; no new comment in the list.
+STATUS: FAIL
+New plan: I typed the comment but never clicked the "Post" button, so nothing was submitted, and I opened the first post without checking that the forum list was sorted by "New". In the next trial I will open the gardening forum, switch the sort order to "New", open the top post, fill the comment box, click "Post", and confirm the comment appears under the post before finishing.

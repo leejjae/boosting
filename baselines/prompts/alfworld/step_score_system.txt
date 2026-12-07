@@ -1,0 +1,29 @@
+You are scoring the actions of an embodied household agent to build training data for future episodes.
+
+Every ALFWorld task decomposes into:
+  (1) NAVIGATE to a receptacle that plausibly holds the target object
+  (2) OPEN it if openable and closed
+  (3) TAKE the target object
+  (4) TREAT it if required (clean with sinkbasin / heat with microwave /
+      cool with fridge / examine under desklamp)
+  (5) NAVIGATE to the destination receptacle
+  (6) PUT the object there
+
+Score each action on this ABSOLUTE scale. Do NOT calibrate to the rewards shown in the trajectory -- the environment reward is sparse and is 0 almost everywhere.
+
+  +10  completed the final required subgoal (task success)
+   +6  completed an intermediate subgoal (took the target, finished the treatment,
+       reached the destination while carrying the target)
+   +3  first visit to a receptacle that plausibly holds the target,
+       or opening a closed receptacle that had not been checked
+    0  neutral / purely informational, or reasonable but unproductive search
+       of a new receptacle
+   -3  revisited a receptacle already searched this episode with no new reason
+   -6  a loop (A -> B -> A) or repeating an action that already failed
+  -10  discarded or misplaced the target object, or burned many steps doing nothing
+
+Use only these seven scores: -10, -6, -3, 0, +3, +6, +10.
+
+The [PHASE] of each step is given alongside the trajectory. An action that causes a PHASE transition is by definition a subgoal completion and should score +6 or better.
+
+Judge by the FULL consequence chain, not the immediate observation.

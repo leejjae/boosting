@@ -6,6 +6,13 @@
 #   scripts/serve_vllm.sh tp      # one tensor-parallel server on :8000 over 2 GPUs (e.g. 2 x RTX 4090); use PORTS=8000
 #   scripts/serve_vllm.sh pairs   # two tensor-parallel servers over GPUs 0,1 (:8000) and 2,3 (:8002) (e.g. 4 x RTX 3090)
 #
+# ver1 on four servers (scripts/run_v1_4s.sh): WebArena keeps Qwen3-32B-AWQ, ALFWorld uses Qwen3-8B (bf16, served as
+# qwen3-8b, one server per 24 GB GPU) on its own ports, so an ALFWorld job can never reach the 32B server by accident.
+#   scripts/serve_vllm.sh wa2     # = split: 32B on GPU 0 (:8000) and GPU 1 (:8002)               (s5090: 2 x RTX 5090)
+#   scripts/serve_vllm.sh wa_alf  # 32B tp2 on GPUs 0,1 (:8000); 8B on GPU 2 (:8004) and GPU 3 (:8006) (4 x RTX 3090)
+#   scripts/serve_vllm.sh alf2    # 8B on GPU 0 (:8004) and GPU 1 (:8006)                          (r4090: 2 x RTX 4090)
+#   ALF_TP=2 with wa_alf / alf2: one 8B tp2 server on :8004 instead (if one GPU leaves < 32,768 KV tokens)
+#
 # --dtype bfloat16 (DTYPE): in float16 (vLLM's default for AWQ) Qwen3's activations overflow on long contexts (WebArena
 # pages of ~4k+ tokens): the logprobs become inf/NaN and vLLM answers HTTP 400 "Out of range float values" (seen on
 # RTX 3090 and RTX 5090, 2026-12-03). bfloat16 has the range of float32.
@@ -20,7 +27,23 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 PY=${VLLM_PYTHON:-/workspace/venvs/vllm/bin/python}
 ACTOR=(--model Qwen/Qwen3-32B-AWQ --served-model-name qwen3-32b --max-logprobs "$TOPK" --dtype "$DTYPE" --enable-prefix-caching
        --enable-prompt-tokens-details --max-model-len 32768)
+ALF_REVISION=${ALF_REVISION:-b968826d9c46dd6066d109eabc6255188de91218}   # Qwen/Qwen3-8B main on 2026-12-07
+ALF=(--model Qwen/Qwen3-8B --revision "$ALF_REVISION" --served-model-name qwen3-8b --max-logprobs "$TOPK" --dtype "$DTYPE"
+     --enable-prefix-caching --enable-prompt-tokens-details --max-model-len 32768)
+ALF_TP=${ALF_TP:-1}
 export VLLM_USE_FLASHINFER_SAMPLER=0
+alf_servers() {  # alf_servers <first GPU>: 8B on GPU g (:8004) and g+1 (:8006), or one tp2 server on :8004
+  local g0=$1 g
+  if [[ $ALF_TP == 2 ]]; then
+    CUDA_VISIBLE_DEVICES=$g0,$((g0 + 1)) nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ALF[@]}" \
+      --tensor-parallel-size 2 --gpu-memory-utilization 0.92 --max-num-seqs 32 --port 8004 > vllm_alf_tp.log 2>&1 &
+    return
+  fi
+  for g in 0 1; do
+    CUDA_VISIBLE_DEVICES=$((g0 + g)) nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ALF[@]}" \
+      --gpu-memory-utilization 0.94 --max-num-seqs 16 --port $((8004 + 2 * g)) > vllm_alf$g.log 2>&1 &
+  done
+}
 case "$MODE" in
   split)
     for g in 0 1; do
@@ -35,5 +58,16 @@ case "$MODE" in
       CUDA_VISIBLE_DEVICES=$((2 * g)),$((2 * g + 1)) nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
         --tensor-parallel-size 2 --gpu-memory-utilization 0.92 --max-num-seqs 16 --port $((8000 + 2 * g)) > vllm_pair$g.log 2>&1 &
     done ;;
-  *) echo "usage: $0 split|tp|pairs" >&2; exit 1 ;;
+  wa2)
+    for g in 0 1; do
+      CUDA_VISIBLE_DEVICES=$g nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
+        --gpu-memory-utilization 0.94 --max-num-seqs 16 --port $((8000 + 2 * g)) > vllm_wa$g.log 2>&1 &
+    done ;;
+  wa_alf)
+    CUDA_VISIBLE_DEVICES=0,1 nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
+      --tensor-parallel-size 2 --gpu-memory-utilization 0.92 --max-num-seqs 16 --port 8000 > vllm_wa0.log 2>&1 &
+    alf_servers 2 ;;
+  alf2)
+    alf_servers 0 ;;
+  *) echo "usage: $0 split|tp|pairs|wa2|wa_alf|alf2" >&2; exit 1 ;;
 esac

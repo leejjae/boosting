@@ -15,7 +15,7 @@ def ver1(root):
         by = defaultdict(list)
         for f in arm_dir.rglob('task_*.json'):
             r = json.loads(f.read_text())
-            by[r.get('task_type') or r.get('site')].append(r['success'])
+            by[r.get('group') or r.get('task_type') or r.get('site')].append(r['success'])
         tot = [x for v in by.values() for x in v]
         if not tot:
             continue
