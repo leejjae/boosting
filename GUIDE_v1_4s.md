@@ -24,7 +24,7 @@ baseline 구현은 [docs/BASELINES.md](docs/BASELINES.md)에 정리했습니다.
 | `s5090` | 5090 × 2, `wa2`: 32B :8000, :8002 | a b c | shopping, reddit | shopping: jitrl, ace, react / reddit: 5개 전부 | 없음 |
 | `a3090` | 3090 × 4, `wa_pairs`: 32B tp2 :8000(GPU0,1), :8002(GPU2,3) | a b | shopping_admin | gitlab: 5개 전부 / shopping: awm | 없음 |
 | `b3090` | 3090 × 4, `wa_pairs` | a b | gitlab | shopping_admin: 5개 전부 / shopping: reasoningbank | 없음 |
-| `r4090` | 4090 × 2, `alf2`: 8B :8004, :8006 | 없음 | (ALFWorld) 방 4개 전부 | (ALFWorld) 방 4개 전부 | kitchen 77, bedroom 27, bathroom 19, living_room 11 |
+| `r4090` | 4090 × 2. 1단계 `alf2`: 8B :8004, :8006. 2단계 `wa_tp`: 32B tp2 :8000 | a b (2단계만) | (ALFWorld) 방 4개 전부 | (ALFWorld) 방 4개 전부. 2단계: 다른 서버가 넘긴 WebArena baseline | kitchen 77, bedroom 27, bathroom 19, living_room 11 |
 
 - **group:** [GUIDE_DEMOS.md](GUIDE_DEMOS.md)를 따릅니다. ALFWorld는 방 종류 4개(`data/alfworld_room_demos.json`, D = `pool[:3]`, 검증 = `pool[3:13]`), WebArena는 site 4개(`data/webarena_demos.json`)입니다.
 - **GUIDE_DEMOS.md와 다른 점(2026-12-07 결정):** ALFWorld 모델은 Qwen3-8B이고, 반복은 task당 1회(seed = `seed + index*101 + 1`, 가이드의 t = 1)입니다. 데이터 파일은 체크섬이 바뀌지 않도록 고치지 않았습니다.
@@ -40,7 +40,8 @@ baseline 구현은 [docs/BASELINES.md](docs/BASELINES.md)에 정리했습니다.
 | JitRL (judge = actor 모델) | 13.3분 | 16.5분 | 15.0분 | 15.4분 | **약 5** |
 | ver1 arm (ver2 `none`/`ens`로 잰 값) | | 2.5분 | | | 약 1 |
 
-- **r4090은 WebArena 컨테이너가 없어서 ALFWorld를 전부 맡습니다.** 그 덕분에 3090 두 대는 GPU 4장을 모두 32B에 씁니다(세트마다 tp2 서버 하나). 위 시간은 모두 이 구성에서 잰 값입니다. 3090에서 8B와 32B를 같이 띄우면 세트 2개가 32B 서버 하나를 나눠 써서 더 느려집니다.
+- **r4090이 ALFWorld를 전부 맡습니다.** r4090의 GPU 2장에는 8B 두 개 또는 32B tp2 하나만 올라가서, ALFWorld와 WebArena를 동시에 돌릴 수 없습니다. ALFWorld를 r4090에 몰면 3090 두 대는 GPU 4장을 모두 32B에 씁니다(세트마다 tp2 서버 하나). 위 시간은 모두 이 구성에서 잰 값입니다. 3090에서 8B와 32B를 같이 띄우면 세트 2개가 32B 서버 하나를 나눠 써서 더 느려집니다.
+- **r4090은 ALFWorld가 끝난 뒤 WebArena를 돕습니다(2단계, 아래).** r4090에도 컨테이너 세트 a, b가 있습니다. ALFWorld는 4–7h, WebArena는 10–13h로 예상하므로 남는 시간이 생깁니다.
 - **ver1은 site마다 한 서버에서 돕니다.** arm은 그 서버의 boosting 결과가 있어야 하기 때문입니다.
 - **baseline은 site의 컨테이너만 있으면 되므로 다른 서버로 보냈습니다.** 그래서 3090 서버가 site 2–3개를 동시에 돌립니다(동시 episode 4–5개). site 하나만 맡으면 세트가 2개라 동시 episode가 2개뿐이고, 32B 서버의 batch 여유가 남습니다.
 - **JitRL은 site마다 가장 긴 job입니다**(예전 구현 기준 ReAct의 약 5배). 그래서 job을 세트에 미리 나눠 두지 않습니다. site마다 빈 세트가 다음 job을 가져가고, JitRL을 가장 먼저 시작합니다. JitRL이 세트 하나를 오래 잡고 있는 동안 다른 세트가 나머지 job을 처리합니다.
@@ -48,6 +49,23 @@ baseline 구현은 [docs/BASELINES.md](docs/BASELINES.md)에 정리했습니다.
 - **서버별 일의 양**(ReAct 1 task를 1로 본 시간 합, JitRL 5배 가정)은 s5090 2,720분, a3090 2,120분, b3090 2,110분입니다. s5090은 GPU가 더 빠르고 세트가 3개라 조금 더 맡았습니다.
 - **한계:** ACE와 ReasoningBank는 잰 값이 없어 각각 1.5배, 1.3배로 가정했습니다. 이번 JitRL 구현은 예전과 달라서 5배보다 가벼울 수 있습니다. 시작 후 30–60분 동안 잰 속도로 다시 계산합니다.
 - **같은 site의 baseline과 ver1이 다른 GPU에서 돕니다.** seed가 같아도 GPU 종류가 다르면 샘플링 결과가 조금 달라질 수 있습니다. 치우침이 아니라 노이즈입니다.
+
+### r4090의 2단계: 남은 WebArena baseline 넘겨받기 (선택)
+
+r4090의 ALFWorld가 끝났을 때(`COMPLETE r4090`) WebArena 서버에 아직 시작하지 않은 가벼운 baseline이 남아 있으면 r4090이 가져갑니다. 넘길 수 있는 것은 site마다 맨 뒤에 도는 ReasoningBank와 ReAct입니다(스크립트의 `TAIL`).
+
+```bash
+# 1) WebArena 서버 3대에서 각각 (실행 중이어도 됩니다):
+scripts/run_v1_4s.sh <server> give          # 마지막 줄: TAKE="site:baseline ..."  (이미 시작한 job은 넘기지 않음)
+# 2) r4090에서: 8B vLLM 두 개를 PID로 내린 뒤, 세 서버의 TAKE 목록을 이어 붙여서
+TAKE="gitlab:reasoningbank gitlab:react shopping_admin:react ..." scripts/run_v1_4s.sh r4090 serve check web
+```
+
+- **넘긴 job은 원래 서버에서 돌지 않습니다.** `logs/v1_4s/<server>/web_given`에 기록이 남고, 그 서버를 다시 시작해도 건너뜁니다. 그래서 **`give`가 출력한 목록은 반드시 r4090에서 돌려야 합니다.** 돌리지 않을 거면 `web_given` 안의 해당 폴더를 지웁니다.
+- **r4090이 `TAKE`에 없는 job을 돌리면 안 됩니다.** 같은 job이 두 서버에서 돕니다.
+- r4090의 ALFWorld가 늦게 끝나면 넘길 job이 남아 있지 않고 `TAKE=""`가 나옵니다. 그때는 2단계를 하지 않습니다.
+- 2단계를 하지 않아도 모든 job은 원래 서버에서 끝까지 돕니다. 2단계는 끝나는 시간을 1–2h 줄이는 정도입니다. site마다 가장 긴 JitRL job(약 10h)이 전체 시간을 정하기 때문입니다.
+- r4090 2단계에 필요한 것: `webarena` venv, 사이트 복원 연결, Qwen3-32B-AWQ(약 20G 내려받기), 세트 a, b의 site 컨테이너.
 
 ### 실행 방식
 
@@ -60,7 +78,7 @@ baseline 구현은 [docs/BASELINES.md](docs/BASELINES.md)에 정리했습니다.
   - baseline 스트림 20개(방법 5개 × 방 4개)는 boosting과 동시에 처음부터 돕니다.
 - **예상 시간(대략, 측정 전):**
   - WebArena는 서버마다 **약 10–13h**입니다(JitRL이 5배일 때). JitRL이 2배 정도면 8–9h입니다. 예전 배치(3090에서 32B 서버 하나를 나눠 씀)는 17–22h였습니다.
-  - ALFWorld는 8B 실측이 없습니다. r4090 한 대에서 5–10h로 봅니다.
+  - ALFWorld는 8B 실측이 없습니다. 32B에서 step당 약 10초였던 것을 기준으로 r4090 한 대에서 4–7h로 봅니다.
 
 ## 2. 준비 (서버마다 한 번)
 
@@ -69,7 +87,7 @@ baseline 구현은 [docs/BASELINES.md](docs/BASELINES.md)에 정리했습니다.
 - **다른 실험과 겹치지 않게:**
   - 지금 이 저장소 폴더에서 다른 작업(ver1 K3, ver2)이 돌고 있으면 그 폴더에서 pull하지 말고 새 폴더에 clone합니다(GUIDE_v2 1절).
   - **다른 실험이 GPU나 같은 컨테이너 세트를 쓰는 동안에는 `serve`, `check`, `smoke`, `all`을 실행하지 않습니다.** `smoke_offline`은 GPU, vLLM, 사이트를 쓰지 않으므로 언제든 돌려도 됩니다.
-- **r4090:** ALFWorld만 돌립니다. 필요한 것은 `jitrl`, `vllm` venv와 alfworld_data뿐이고, webarena venv와 사이트 복원 연결은 필요 없습니다.
+- **r4090:** 1단계는 ALFWorld만 돌립니다. 필요한 것은 `jitrl`, `vllm` venv와 alfworld_data입니다. 2단계(1절)를 하려면 webarena venv와 사이트 복원 연결도 필요합니다.
 - **s5090, a3090, b3090:** WebArena만 돌립니다. alfworld_data와 Qwen3-8B는 필요 없습니다.
 - **필요한 컨테이너(세트마다):** s5090은 shopping, reddit. a3090은 shopping_admin, gitlab, shopping. b3090은 gitlab, shopping_admin, shopping. `check`가 site 주소를 모두 확인합니다.
 - **모델:**

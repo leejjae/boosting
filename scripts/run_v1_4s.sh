@@ -20,7 +20,15 @@
 #   on another server (WEB_BASE_JOBS): each 3090 server then drives two or three sites at once (4-5 concurrent episodes
 #   on its two 32B servers, instead of 2).
 # - Per site, a free container set takes the site's next unclaimed job (JitRL first: it is the longest), restoring the
-#   site before each job; ver1's arms become ready when the site's boosting is complete.
+#   site before each job; ver1's arms become ready when the site's boosting is complete. The two lightest baselines
+#   (TAIL: reasoningbank, react) come last in every queue.
+# - r4090 after its ALFWorld (its two GPUs hold either two 8B servers or one 32B tp2 server, so it cannot do both at
+#   once; it has container sets a b): each WebArena server hands over the TAIL jobs it has not started,
+#       scripts/run_v1_4s.sh <server> give        -> prints TAKE="site:baseline ..."
+#   and r4090, with its 8B servers stopped, runs them on one 32B tp2 server (serve mode wa_tp):
+#       TAKE="<the three lists joined>" scripts/run_v1_4s.sh r4090 serve check web
+#   A job handed over is never started by its first server (logs/.../web_given), also after a restart. The handover
+#   is optional: without it every job still runs on its first server.
 #   phase   check      endpoints (served model, bf16, KV cache), embedding server, data, venvs, site URLs, restore
 #                      connection (changes nothing)
 #           serve      start this server's vLLM and the CPU embedding server (ReasoningBank), wait until all answer
@@ -32,6 +40,7 @@
 #           web_eval   WebArena jobs of this server (baselines of WEB_BASE_JOBS, ver1's arms of WEB_SITES): per site,
 #                      a free container set takes the next unclaimed job and restores the site before it
 #           web        web_demos, then web_boost in parallel with web_eval
+#           give       hand this server's unstarted TAIL baselines (or GIVE="site:baseline ...") over to r4090
 #           smoke_offline  no GPU, no vLLM, no site: unit tests, script syntax, baselines end to end on a fake LLM
 #                      (ALFWorld on real games, WebArena on a fake runner)
 #           smoke      small end-to-end test against this server's vLLM (runs/v1_4s_smoke): ALFWorld boost T=1 N=2 +
@@ -91,8 +100,13 @@ case "$SERVER" in  # WEB_SITES: sites whose ver1 runs here; WEB_BASE_JOBS: site:
          WEB_BASE_JOBS=(shopping_admin:jitrl shopping_admin:ace shopping_admin:awm shopping_admin:reasoningbank
                         shopping_admin:react shopping:reasoningbank)
          WA_PORTS=(8000 8002); ALF_PORTS=(); SERVE=wa_pairs ;;
-  r4090) SETS=(); WEB_SITES=(); WEB_BASE_JOBS=(); ALF_GROUPS=("${ROOMS[@]}"); ALF_BASE_GROUPS=("${ROOMS[@]}")
-         WA_PORTS=(); ALF_PORTS=(8004 8006); SERVE=alf2 ;;
+  r4090) if [[ -n ${TAKE:-} ]]; then  # second phase, after ALFWorld: the WebArena baselines handed over by `give`
+           SETS=(a b); WEB_SITES=(); read -r -a WEB_BASE_JOBS <<< "$TAKE"; ALF_GROUPS=(); ALF_BASE_GROUPS=()
+           WA_PORTS=(8000); ALF_PORTS=(); SERVE=wa_tp
+         else
+           SETS=(); WEB_SITES=(); WEB_BASE_JOBS=(); ALF_GROUPS=("${ROOMS[@]}"); ALF_BASE_GROUPS=("${ROOMS[@]}")
+           WA_PORTS=(); ALF_PORTS=(8004 8006); SERVE=alf2
+         fi ;;
   *) echo "unknown server: $SERVER (s5090 | a3090 | b3090 | r4090)" >&2; exit 1 ;;
 esac
 WEB_JOBS=(); WEB_ALL=("${WEB_SITES[@]}")  # WEB_JOBS: the baseline jobs in BASELINES; WEB_ALL: every site driven here
@@ -102,6 +116,8 @@ for _j in "${WEB_BASE_JOBS[@]}"; do
   [[ " ${WEB_ALL[*]:-} " == *" ${_j%%:*} "* ]] || WEB_ALL+=("${_j%%:*}")
 done
 CLAIMS_DIR=web_claims
+GIVEN_DIR=web_given
+TAIL=(reasoningbank react)  # the lightest baselines: last in a site's queue, so r4090 can take them after ALFWorld
 [[ $ALF_TP == 2 && ${#ALF_PORTS[@]} -gt 0 ]] && ALF_PORTS=(8004)
 
 VARIANTS=(main)
@@ -332,13 +348,35 @@ web_job() {  # web_job <kind:name> <site> <set> <port>: one baseline or one ver1
   fi
 }
 
-site_jobs() {  # site_jobs <site>: this server's jobs of the site: its baselines (longest first), then ver1's arms
+site_jobs() {  # site_jobs <site>: this server's jobs of the site: baselines (longest first), ver1's arms, TAIL baselines
   local site=$1 j v arm
-  for j in "${WEB_JOBS[@]}"; do [[ ${j%%:*} == "$site" ]] && echo "base:${j#*:}"; done
+  for j in "${WEB_JOBS[@]}"; do
+    [[ ${j%%:*} == "$site" && " ${TAIL[*]} " != *" ${j#*:} "* ]] && echo "base:${j#*:}"
+  done
   if [[ " ${WEB_SITES[*]:-} " == *" $site "* ]]; then
     for v in "${VARIANTS[@]}"; do for arm in fewshot ens context ens1; do echo "$v:$arm"; done; done
   fi
+  for j in "${WEB_JOBS[@]}"; do
+    [[ ${j%%:*} == "$site" && " ${TAIL[*]} " == *" ${j#*:} "* ]] && echo "base:${j#*:}"
+  done
   return 0
+}
+
+phase_give() {  # hand unstarted TAIL baselines (or GIVE="site:baseline ...") over to r4090; prints TAKE="..."
+  local j site m list=() given=()
+  if [[ -n ${GIVE:-} ]]; then read -r -a list <<< "$GIVE"
+  else for j in "${WEB_JOBS[@]}"; do [[ " ${TAIL[*]} " == *" ${j#*:} "* ]] && list+=("$j"); done; fi
+  for j in "${list[@]}"; do
+    site=${j%%:*}; m=${j#*:}
+    [[ " ${WEB_JOBS[*]:-} " == *" $j "* ]] || { say "give: $j is not a job of $SERVER"; continue; }
+    if [[ -d "$LOGS/$GIVEN_DIR/$site/base_$m" ]]; then given+=("$j"); say "give: $j was handed over before"; continue; fi
+    if compgen -G "$WEB_BASE/$m/$site/*" > /dev/null; then say "give: $j has started here (kept)"; continue; fi
+    mkdir -p "$LOGS/$CLAIMS_DIR/$site"
+    if mkdir "$LOGS/$CLAIMS_DIR/$site/base_$m" 2> /dev/null; then  # the same atomic claim the container sets use
+      mkdir -p "$LOGS/$GIVEN_DIR/$site/base_$m"; given+=("$j"); say "give: $j handed over"
+    else say "give: $j has started here (kept)"; fi
+  done
+  say "TAKE=\"${given[*]:-}\""
 }
 
 web_set_worker() {  # web_set_worker <site> <site index> <set index>: this set takes the site's next unclaimed job
@@ -349,6 +387,7 @@ web_set_worker() {  # web_set_worker <site> <site index> <set index>: this set t
     waiting=0; claim=
     for job in "${jobs[@]}"; do
       job_done "$job" "$site" && continue
+      [[ -d "$LOGS/$GIVEN_DIR/$site/${job/:/_}" ]] && continue  # handed over to r4090 (phase give)
       [[ -d "$LOGS/$CLAIMS_DIR/$site/${job/:/_}" ]] && continue
       kind=${job%%:*}
       if [[ $kind != base ]] && ! boost_complete "$kind" "$site"; then waiting=1; continue; fi  # arms need the boosting

@@ -13,6 +13,7 @@
 #   scripts/serve_vllm.sh wa_alf  # 32B tp2 on GPUs 0,1 (:8000); 8B on GPU 2 (:8004) and GPU 3 (:8006) (4 x RTX 3090; not used
 #                                 # by the current layout)
 #   scripts/serve_vllm.sh alf2    # 8B on GPU 0 (:8004) and GPU 1 (:8006)                          (r4090: 2 x RTX 4090)
+#   scripts/serve_vllm.sh wa_tp   # = tp: 32B tp2 on GPUs 0,1 (:8000)          (r4090 after ALFWorld, with the 8B stopped)
 #   ALF_TP=2 with wa_alf / alf2: one 8B tp2 server on :8004 instead (if one GPU leaves < 32,768 KV tokens)
 #
 # --dtype bfloat16 (DTYPE): in float16 (vLLM's default for AWQ) Qwen3's activations overflow on long contexts (WebArena
@@ -70,11 +71,14 @@ case "$MODE" in
       CUDA_VISIBLE_DEVICES=$((2 * g)),$((2 * g + 1)) nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
         --tensor-parallel-size 2 --gpu-memory-utilization 0.92 --max-num-seqs 16 --port $((8000 + 2 * g)) > vllm_wa$g.log 2>&1 &
     done ;;
+  wa_tp)
+    CUDA_VISIBLE_DEVICES=0,1 nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
+      --tensor-parallel-size 2 --gpu-memory-utilization 0.94 --max-num-seqs 32 --port 8000 > vllm_wa0.log 2>&1 & ;;
   wa_alf)
     CUDA_VISIBLE_DEVICES=0,1 nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
       --tensor-parallel-size 2 --gpu-memory-utilization 0.92 --max-num-seqs 16 --port 8000 > vllm_wa0.log 2>&1 &
     alf_servers 2 ;;
   alf2)
     alf_servers 0 ;;
-  *) echo "usage: $0 split|tp|pairs|wa2|wa_pairs|wa_alf|alf2" >&2; exit 1 ;;
+  *) echo "usage: $0 split|tp|pairs|wa2|wa_pairs|wa_tp|wa_alf|alf2" >&2; exit 1 ;;
 esac

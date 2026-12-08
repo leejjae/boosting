@@ -31,11 +31,11 @@
 | `s5090` | 5090 × 2, `wa2`: 32B :8000, :8002 | a b c | shopping, reddit | shopping: jitrl, ace, react / reddit: 5개 전부 | 세트마다 shopping, reddit 컨테이너 |
 | `a3090` | 3090 × 4, `wa_pairs`: 32B tp2 :8000(GPU0,1), :8002(GPU2,3) | a b | shopping_admin | gitlab: 5개 전부 / shopping: awm | 세트마다 shopping_admin, gitlab, shopping 컨테이너 |
 | `b3090` | 3090 × 4, `wa_pairs` | a b | gitlab | shopping_admin: 5개 전부 / shopping: reasoningbank | 세트마다 gitlab, shopping_admin, shopping 컨테이너 |
-| `r4090` | 4090 × 2, `alf2`: 8B :8004, :8006 | 없음 | ALFWorld 방 4개 전부 | ALFWorld 방 4개 전부 | alfworld_data, Qwen3-8B |
+| `r4090` | 4090 × 2. 1단계 `alf2`: 8B :8004, :8006. 2단계 `wa_tp`: 32B tp2 :8000 | a b (2단계만) | ALFWorld 방 4개 전부 | ALFWorld 방 4개 전부. 2단계: 넘겨받은 WebArena baseline | alfworld_data, Qwen3-8B. 2단계: webarena venv, 복원 연결, 32B, site 컨테이너 |
 
 - 이 분담은 `scripts/run_v1_4s.sh`의 `case "$SERVER"`에 들어 있습니다. 서버 인자만 맞게 주면 됩니다.
-- **WebArena 서버 3대는 ALFWorld를 돌리지 않고, r4090은 WebArena를 돌리지 않습니다.**
-- 분담의 근거(방법별 실측 시간, JitRL이 ReAct의 약 5배)는 [GUIDE_v1_4s.md](GUIDE_v1_4s.md) 1절에 있습니다. 서버 사이의 job 배치는 고정입니다. 한 서버가 크게 늦어도 다른 서버에서 같은 job을 돌리지 말고 사용자에게 보고합니다(같은 job이 두 번 돌면 결과가 겹칩니다).
+- **WebArena 서버 3대는 ALFWorld를 돌리지 않습니다. r4090은 ALFWorld가 끝난 뒤에만 WebArena를 돕습니다(3.1절).** r4090의 GPU 2장에는 8B 두 개 또는 32B tp2 하나만 올라갑니다.
+- 분담의 근거(방법별 실측 시간, JitRL이 ReAct의 약 5배)는 [GUIDE_v1_4s.md](GUIDE_v1_4s.md) 1절에 있습니다. 서버 사이에 job을 옮기는 방법은 3.1절의 `give`/`TAKE` 하나뿐입니다. 한 서버가 크게 늦어도 다른 서버에서 같은 job을 임의로 돌리지 말고 사용자에게 보고합니다(같은 job이 두 번 돌면 결과가 겹칩니다).
 
 ## 2. 시작 전 점검 (아무것도 바꾸지 않음)
 
@@ -98,6 +98,20 @@ tmux new -d -s v1_4s "scripts/run_v1_4s.sh <server> all 2>&1 | tee logs/<server>
   - **`web_eval`(또는 `web`, `all`)은 서버에서 한 번에 하나만 실행합니다.** 시작할 때 이전 실행의 job 점유 기록(`logs/v1_4s/<server>/web_claims`)을 지우기 때문에, 두 개를 동시에 돌리면 같은 job이 두 번 돕니다.
   - **재시작:** 모든 단계는 끝난 파일을 건너뜁니다. 그래서 같은 명령을 다시 실행하면 이어서 돕니다.
 
+### 3.1 r4090의 2단계: WebArena baseline 넘겨받기 (선택)
+
+서버끼리는 직접 연락할 수 없으므로 **사용자가 목록을 옮겨 줍니다.** 각 서버의 Claude Code는 자기 몫만 합니다.
+
+- **r4090의 Claude Code:**
+  1. `progress.txt`에 `COMPLETE r4090`이 찍히면 사용자에게 "ALFWorld가 끝났습니다. 다른 서버에서 `give`를 실행해 TAKE 목록을 주시면 2단계를 시작합니다"라고 보고합니다.
+  2. 사용자가 TAKE 목록을 주면 8B vLLM 두 개를 PID로 내립니다(`kill -TERM <pid>`). 임베딩 서버(:8010)는 그대로 둡니다.
+  3. `TAKE="<목록>" scripts/run_v1_4s.sh r4090 serve check web`을 tmux에서 실행합니다. 이후 `status`, `summary`에도 같은 `TAKE`를 붙입니다.
+  4. `TAKE`에 없는 job은 돌리지 않습니다. 목록이 비어 있으면 2단계를 하지 않습니다.
+- **WebArena 서버(s5090, a3090, b3090)의 Claude Code:**
+  1. 사용자가 요청하면 `scripts/run_v1_4s.sh <server> give`를 실행합니다. 본 실험이 돌고 있어도 됩니다.
+  2. 마지막 줄의 `TAKE="..."`를 그대로 사용자에게 전합니다. 이 목록의 job은 이제 이 서버에서 돌지 않습니다.
+  3. 사용자가 요청하지 않았는데 `give`를 실행하지 않습니다. 넘긴 job을 r4090이 돌리지 않으면 그 결과가 빠집니다.
+
 ## 4. 지켜보기와 보고
 
 ```bash
@@ -111,7 +125,7 @@ scripts/run_v1_4s.sh <server> summary       # 지금까지의 성공률 표
   - 단계별 진행 수(`status` 그대로)
   - 지난 보고 이후의 처리 속도(task/시간)
   - 그 속도로 계산한 남은 시간과 끝날 예상 시각(KST)
-- **처음 30–60분에는 `s/step`과 task당 시간을 재서** 처음 예상(WebArena 서버당 약 10–13h, ALFWorld는 r4090에서 5–10h)을 다시 계산해 보고합니다. 특히 JitRL의 task당 시간이 ReAct의 몇 배인지 꼭 적습니다(배치의 가정은 약 5배).
+- **처음 30–60분에는 `s/step`과 task당 시간을 재서** 처음 예상(WebArena 서버당 약 10–13h, ALFWorld는 r4090에서 4–7h)을 다시 계산해 보고합니다. 특히 JitRL의 task당 시간이 ReAct의 몇 배인지 꼭 적습니다(배치의 가정은 약 5배).
 - **결과 해석:** 성공률은 다른 서버 결과와 합쳐야 의미가 있습니다. 중간 결과로 결론을 내리지 않습니다.
 
 ## 5. 실패했을 때
