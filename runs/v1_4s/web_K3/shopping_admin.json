@@ -1,0 +1,603 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "env": "webarena",
+ "group": "shopping_admin",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping_admin:185",
+  "shopping_admin:677",
+  "shopping_admin:203"
+ ],
+ "params": {
+  "m": 3,
+  "N": 5,
+  "T": 5,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "show_model_choice": false,
+  "refit": false
+ },
+ "stage0": {
+  "mean_step_loss": 5.940390647667673,
+  "top1_rate": 0.7333333333333333,
+  "n_steps": 15,
+  "per_demo": {
+   "shopping_admin:185": {
+    "mean_loss": 9.671575919754092,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.00012749139941806959,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 3.918628207200622e-05,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 2,
+      "loss": 0.008825331010679224,
+      "top1": true,
+      "n_cands": 4
+     },
+     {
+      "t": 3,
+      "loss": 9.879242451933127,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 5,
+      "loss": 0.07211675184976374,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 6,
+      "loss": 57.74068022580359,
+      "top1": false,
+      "n_cands": 6
+     }
+    ]
+   },
+   "shopping_admin:677": {
+    "mean_loss": 0.6001753839129836,
+    "top1_rate": 0.8,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 6.116728517282929e-06,
+      "top1": true,
+      "n_cands": 6
+     },
+     {
+      "t": 3,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 4,
+      "loss": 3.000870802836401,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   },
+   "shopping_admin:203": {
+    "mean_loss": 6.134650452390514,
+    "top1_rate": 0.6666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.00022220629101973375,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 0.6920839327740246,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 17.711645218106497,
+      "top1": false,
+      "n_cands": 4
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "To filter products by inventory quantity, use the \"from\" textbox in the filters section and input the desired quantity, then apply the filter. After applying the filter, the model should observe the results directly on the page and extract the relevant product information such as brand or product name. If the task requires returning this data to the user, the model can use `send_msg_to_user()` with the identified details.",
+   "alpha": 1.0,
+   "round": 1,
+   "held_out": [
+    "0"
+   ],
+   "d_star": "shopping_admin:185"
+  },
+  {
+   "text": "To filter products by stock quantity, navigate to the Filters section, enter the desired quantity in the \"from\" textbox, and apply the filters. After applying the filters, the resulting product list will display items matching the criteria, allowing you to extract relevant details like brand names. The model should always ensure filters are applied correctly before attempting to gather results.",
+   "alpha": 1.0,
+   "round": 2,
+   "held_out": [
+    "0"
+   ],
+   "d_star": "shopping_admin:185"
+  },
+  {
+   "text": "To filter products by stock quantity, click the \"Filters\" button and set the \"from\" textbox to the desired quantity before applying the filters. The brands of the filtered products can then be identified directly from the displayed results. Always ensure to apply the filters after setting the desired criteria.",
+   "alpha": 1.0,
+   "round": 3,
+   "held_out": [
+    "0"
+   ],
+   "d_star": "shopping_admin:185"
+  },
+  {
+   "text": "To find products with specific inventory levels, navigate to the 'CATALOG' section and then to 'Products' to access filtering options. Use the 'from' textbox in the filters to specify the inventory quantity and apply the filters to narrow down results. Once filtered, extract the relevant product brand information from the displayed results.",
+   "alpha": 0.8211464881896973,
+   "round": 4,
+   "held_out": [
+    "0"
+   ],
+   "d_star": "shopping_admin:185"
+  },
+  {
+   "text": "To find products with specific inventory levels, navigate to the Products section under the Catalog and apply filters using the 'from' textbox to set the desired quantity. The expert systematically uses filtering to narrow down the product list before identifying relevant information like brand names. Always use the 'Filters' button to access and apply inventory criteria.",
+   "alpha": 1.0,
+   "round": 5,
+   "held_out": [
+    "0"
+   ],
+   "d_star": "shopping_admin:185"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "d_star": "shopping_admin:185",
+   "A": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "loss": 57.74068022580359,
+     "action": "send_msg_to_user('Based on the filtered results showing products with 3 units, I can identify the following brands:\\n\\n1. Eos (Eos V-Neck Hoodie-S-Blue)\\n2. Minerva LumaTech™ (Minerva LumaTech™ V-Tee-XS-Blue)\\n3. Troy (Troy Yoga Short-36-Black)')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "loss": 9.879242451933127,
+     "action": "click('952')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "loss": 0.07211675184976374,
+     "action": "click('1375')"
+    }
+   ],
+   "mean_loss": 5.940390647667673,
+   "per_demo_loss": {
+    "shopping_admin:185": 9.671575919754092,
+    "shopping_admin:677": 0.6001753839129836,
+    "shopping_admin:203": 6.134650452390514
+   },
+   "writer_prompt_chars": 7005,
+   "candidates": [
+    {
+     "text": "To filter products by stock quantity, adjust the \"from\" field in the inventory filters and apply the changes. After applying the filter, the results will display products matching the specified quantity. The expert identifies relevant information from these filtered results to answer the task.",
+     "check": 11.882882500356269,
+     "alpha": 1.0,
+     "loss_before": 21.40482827673646,
+     "loss_after": 11.364189480167411,
+     "reduction": 10.040638796569048,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by stock quantity, enter the desired number (e.g., 3) in the \"from\" textbox and apply the filters. After applying the filters, the page will display the matching products, from which you can extract the required information such as brand names. The expert identifies brands directly from the product names listed in the filtered results.",
+     "check": 6.622090641286749,
+     "alpha": 1.0,
+     "loss_before": 21.40482827673646,
+     "loss_after": 15.270957842593427,
+     "reduction": 6.133870434143033,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by inventory quantity, use the \"from\" textbox in the filters section and input the desired quantity, then apply the filter. After applying the filter, the model should observe the results directly on the page and extract the relevant product information such as brand or product name. If the task requires returning this data to the user, the model can use `send_msg_to_user()` with the identified details.",
+     "check": 14.245799006429925,
+     "alpha": 1.0,
+     "loss_before": 21.40482827673646,
+     "loss_after": 9.307104247052177,
+     "reduction": 12.097724029684283,
+     "adopted": true
+    },
+    {
+     "text": "To filter products by inventory, use the 'from' textbox in the filters section to specify the number of units. After setting the filter value, click the 'Apply Filters' button to update the product list. The filtered results can then be used to identify specific product details, such as brands.",
+     "check": 7.15671259044092,
+     "alpha": 1.0,
+     "loss_before": 21.40482827673646,
+     "loss_after": 14.84976392389363,
+     "reduction": 6.55506435284283,
+     "adopted": false
+    },
+    {
+     "text": "To find products with specific inventory levels, use the 'from' filter in the product listing and apply it to narrow results. After entering the desired quantity, click 'Apply Filters' to update the displayed products. Brands can then be identified directly from the filtered list.",
+     "check": 7.597617834871231,
+     "alpha": 1.0,
+     "loss_before": 21.40482827673646,
+     "loss_after": 14.22359702528569,
+     "reduction": 7.18123125145077,
+     "adopted": false
+    }
+   ],
+   "mean_loss_after": 4.900595547586595
+  },
+  {
+   "round": 2,
+   "d_star": "shopping_admin:185",
+   "A": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "loss": 57.23892258891401,
+     "action": "send_msg_to_user('Based on the filtered results showing products with 3 units, I can identify the following brands:\\n\\n1. Eos (Eos V-Neck Hoodie-S-Blue)\\n2. Minerva LumaTech™ (Minerva LumaTech™ V-Tee-XS-Blue)\\n3. Troy (Troy Yoga Short-36-Black)')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "loss": 6.95015338215433,
+     "action": "click('952')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "loss": 0.011851935183111598,
+     "action": "click('890')"
+    }
+   ],
+   "mean_loss": 4.900595547586595,
+   "per_demo_loss": {
+    "shopping_admin:185": 9.171689852392392,
+    "shopping_admin:677": 0.02073685122711192,
+    "shopping_admin:203": 3.0678066636388723
+   },
+   "writer_prompt_chars": 6803,
+   "candidates": [
+    {
+     "text": "When asked to find products with specific inventory levels, the expert navigates to the product filtering section and applies a numeric filter to the \"from\" field to narrow down the results. After applying the filter, they extract the relevant information (such as brand names) directly from the displayed results. The expert consistently uses the filtering functionality in the product management interface to efficiently locate and identify products meeting specific criteria.",
+     "check": 3.581745325925748,
+     "alpha": 1.0,
+     "loss_before": 9.307104247052177,
+     "loss_after": 6.098255745522016,
+     "reduction": 3.208848501530161,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by stock quantity, navigate to the Filters section, enter the desired quantity in the \"from\" textbox, and apply the filters. After applying the filters, the resulting product list will display items matching the criteria, allowing you to extract relevant details like brand names. The model should always ensure filters are applied correctly before attempting to gather results.",
+     "check": 7.332239106542877,
+     "alpha": 1.0,
+     "loss_before": 9.307104247052177,
+     "loss_after": 2.2760044229790437,
+     "reduction": 7.031099824073133,
+     "adopted": true
+    },
+    {
+     "text": "To find products with specific inventory levels, navigate to the 'Products' section under the 'CATALOG' menu, open the filters, and set the 'from' field to the desired unit count. The expert systematically applies filters and retrieves results based on inventory criteria. The 'Filters' button is consistently used to set such conditions in the product catalog.",
+     "check": 4.757989342759358,
+     "alpha": 1.0,
+     "loss_before": 9.307104247052177,
+     "loss_after": 4.657369801592466,
+     "reduction": 4.6497344454597105,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by stock quantity, first open the filters panel, set the desired quantity in the 'from' textbox, then apply the filters. The 'Apply Filters' button is necessary to view the results. Brand information can then be extracted from the filtered product list.",
+     "check": 6.357406584058949,
+     "alpha": 1.0,
+     "loss_before": 9.307104247052177,
+     "loss_after": 3.3160285823019495,
+     "reduction": 5.991075664750227,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by inventory quantity, click the 'Filters' button, then set the 'from' field to the desired unit count and apply the filters. The results will display the relevant products, from which brand information can be extracted. Always ensure filters are applied after entering the desired values.",
+     "check": 6.258489251843603,
+     "alpha": 1.0,
+     "loss_before": 9.307104247052177,
+     "loss_after": 3.5217288751710725,
+     "reduction": 5.785375371881104,
+     "adopted": false
+    }
+   ],
+   "mean_loss_after": 4.216902035561123
+  },
+  {
+   "round": 3,
+   "d_star": "shopping_admin:185",
+   "A": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "loss": 59.8236143432719,
+     "action": "send_msg_to_user('Based on the filtered results showing products with 3 units, I can identify the following brands:\\n\\n1. Eos (Eos V-Neck Hoodie-S-Blue)\\n2. Minerva LumaTech™ (Minerva LumaTech™ V-Tee-XS-Blue)\\n3. Troy (Troy Yoga Short-36-Black)')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "loss": 1.152165450295202,
+     "action": "click('952')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "loss": 0.0013880182780083104,
+     "action": "click('890')"
+    }
+   ],
+   "mean_loss": 4.216902035561123,
+   "per_demo_loss": {
+    "shopping_admin:185": 8.711075158633973,
+    "shopping_admin:677": 0.00219581050546697,
+    "shopping_admin:203": 0.7550084568172362
+   },
+   "writer_prompt_chars": 6803,
+   "candidates": [
+    {
+     "text": "To filter products by inventory levels, navigate to the Filters section (usually under the product listing interface) and set the 'from' field to the desired unit count before applying the filters. The expert looks for product listing interfaces and applies filtering to narrow down results based on criteria such as stock levels. When identifying product brands, pay attention to the product names displayed in the filtered results.",
+     "check": 3.8433142061908327,
+     "alpha": 0.8801941871643066,
+     "loss_before": 2.2760044229790437,
+     "loss_after": 0.6911712534805252,
+     "reduction": 1.5848331694985185,
+     "adopted": false
+    },
+    {
+     "text": "When the task is to find products with specific inventory levels, navigate to the 'Filters' button to set quantity parameters and apply them. The 'from' textbox is used to specify the minimum quantity. After applying the filters, the results will display the relevant products, and their brand information can be extracted from the product names.",
+     "check": 3.6945242783004355,
+     "alpha": 1.0,
+     "loss_before": 2.2760044229790437,
+     "loss_after": 0.2221057026239179,
+     "reduction": 2.053898720355126,
+     "adopted": false
+    },
+    {
+     "text": "To find products with specific inventory levels, use the filters option to set quantity constraints. After applying the filters, identify the relevant products and extract their brand information. In this environment, brands are often included in the product name or attributes.",
+     "check": 5.387191200211131,
+     "alpha": 1.0,
+     "loss_before": 2.2760044229790437,
+     "loss_after": 0.39122800886916137,
+     "reduction": 1.8847764141098824,
+     "adopted": false
+    },
+    {
+     "text": "To find products with specific inventory levels, navigate to the 'Filters' button in the product management section, use the 'from' textbox to set the quantity filter, and apply the filters to view matching products. The expert identifies relevant product brands based on the filtered results. The 'Filters' option is usually located in the main product interface under the catalog section.",
+     "check": 3.941001754708766,
+     "alpha": 1.0,
+     "loss_before": 2.2760044229790437,
+     "loss_after": 0.38298416258355095,
+     "reduction": 1.8930202603954926,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by stock quantity, click the \"Filters\" button and set the \"from\" textbox to the desired quantity before applying the filters. The brands of the filtered products can then be identified directly from the displayed results. Always ensure to apply the filters after setting the desired criteria.",
+     "check": 4.9112951778181015,
+     "alpha": 1.0,
+     "loss_before": 2.2760044229790437,
+     "loss_after": 0.1712043226061616,
+     "reduction": 2.104800100372882,
+     "adopted": true
+    }
+   ],
+   "mean_loss_after": 4.035124012250502
+  },
+  {
+   "round": 4,
+   "d_star": "shopping_admin:185",
+   "A": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "loss": 60.145317857714865,
+     "action": "send_msg_to_user('Based on the filtered results showing products with 3 units, I can identify the following brands:\\n\\n1. Eos (Eos V-Neck Hoodie-S-Blue)\\n2. Minerva LumaTech™ (Minerva LumaTech™ V-Tee-XS-Blue)\\n3. Troy (Troy Yoga Short-36-Black)')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "loss": 0.20800917363695492,
+     "action": "click('952')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "loss": 0.0015721992906300504,
+     "action": "click('189')"
+    }
+   ],
+   "mean_loss": 4.035124012250502,
+   "per_demo_loss": {
+    "shopping_admin:185": 8.622236551593053,
+    "shopping_admin:677": 9.621571201261494e-05,
+    "shopping_admin:203": 0.05690774801536618
+   },
+   "writer_prompt_chars": 6661,
+   "candidates": [
+    {
+     "text": "To identify products with specific inventory levels, the expert navigates to the Catalog > Products section and uses the filters to set quantity criteria. When filtering by inventory, the expert fills in the \"from\" field with the desired unit count and applies the filter to narrow down the results. After applying the filter, the expert inspects the displayed product names to extract the associated brands.",
+     "check": 0.08245408960171743,
+     "alpha": 0.23613882064819336,
+     "loss_before": 0.1712043226061616,
+     "loss_after": 0.16254204512399653,
+     "reduction": 0.008662277482165082,
+     "adopted": false
+    },
+    {
+     "text": "To find products with specific inventory levels, navigate to the Catalog > Products section, apply filters using the \"from\" textbox to set the quantity, then use the filter results to identify the relevant brands. The expert uses the product name in the results to infer the brand when it's not explicitly listed. Always ensure filters are applied correctly to narrow down the product list.",
+     "check": 0.06250906574952207,
+     "alpha": 0.1369032859802246,
+     "loss_before": 0.1712043226061616,
+     "loss_after": 0.16711273710485805,
+     "reduction": 0.004091585501303563,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by stock quantity, navigate to the 'CATALOG' > 'Products' section and use the 'Filters' button to set a quantity range. When identifying brands of products with specific stock levels, ensure the filters are applied and review the resulting list for the required details. The expert often provides answers directly after confirming the relevant information is displayed.",
+     "check": -0.16913513198873525,
+     "alpha": 0.0,
+     "loss_before": 0.1712043226061616,
+     "loss_after": 0.1712043226061616,
+     "reduction": 0.0,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by inventory levels, navigate to the 'CATALOG' menu, then 'Products', apply the appropriate quantity filters, and use the results to identify relevant product brands. The expert uses the filters to narrow down the list and then extracts brand information from the displayed product names. The 'CATALOG' section is the main area for managing and querying product data.",
+     "check": 0.011502682823344665,
+     "alpha": 0.005381107330322266,
+     "loss_before": 0.1712043226061616,
+     "loss_after": 0.1711735370629561,
+     "reduction": 3.0785543205513743e-05,
+     "adopted": false
+    },
+    {
+     "text": "To find products with specific inventory levels, navigate to the 'CATALOG' section and then to 'Products' to access filtering options. Use the 'from' textbox in the filters to specify the inventory quantity and apply the filters to narrow down results. Once filtered, extract the relevant product brand information from the displayed results.",
+     "check": 0.35199746757046535,
+     "alpha": 0.8211464881896973,
+     "loss_before": 0.1712043226061616,
+     "loss_after": 0.07259900270482832,
+     "reduction": 0.0986053199013333,
+     "adopted": true
+    }
+   ],
+   "mean_loss_after": 4.030061914602404
+  },
+  {
+   "round": 5,
+   "d_star": "shopping_admin:185",
+   "A": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "loss": 60.36649260074803,
+     "action": "send_msg_to_user('Based on the filtered results showing products with 3 units, I can identify the following brands:\\n\\n1. Eos (Eos V-Neck Hoodie-S-Blue)\\n2. Minerva LumaTech™ (Minerva LumaTech™ V-Tee-XS-Blue)\\n3. Troy (Troy Yoga Short-36-Black)')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "loss": 0.011248901592413318,
+     "action": "click('952')"
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "loss": 0.0005052848808285308,
+     "action": "click('201')"
+    }
+   ],
+   "mean_loss": 4.030061914602404,
+   "per_demo_loss": {
+    "shopping_admin:185": 8.625475673761605,
+    "shopping_admin:677": 1.2719991858478516e-05,
+    "shopping_admin:203": 0.024178467581845307
+   },
+   "writer_prompt_chars": 6721,
+   "candidates": [
+    {
+     "text": "To filter products by stock quantity, navigate to the 'Products' section under the 'CATALOG' menu, then use the filters to set the 'from' quantity to 3 and apply the filter. The expert typically identifies relevant fields (like quantity or brand) directly from the filtered product listings. After filtering, the expert summarizes the results and communicates the brand names of the displayed products.",
+     "check": -0.03310930285836969,
+     "alpha": 0.0,
+     "loss_before": 0.07259900270482832,
+     "loss_after": 0.07259900270482832,
+     "reduction": 0.0,
+     "adopted": false
+    },
+    {
+     "text": "To filter products by quantity and retrieve brand information, navigate to the 'Products' section under the 'CATALOG' menu, apply filters using the 'from' textbox, and then use the filtered results to identify the brands. The expert relies on the filtered inventory view to extract relevant product details like brand names. Always ensure that the correct filters are applied and that the results are examined for the required information.",
+     "check": 0.036577427324627584,
+     "alpha": 0.10019826889038086,
+     "loss_before": 0.07259900270482832,
+     "loss_after": 0.07082275137447668,
+     "reduction": 0.0017762513303516414,
+     "adopted": false
+    },
+    {
+     "text": "To find products with specific inventory levels, navigate to the Products section under the Catalog and apply filters using the 'from' textbox to set the desired quantity. The expert systematically uses filtering to narrow down the product list before identifying relevant information like brand names. Always use the 'Filters' button to access and apply inventory criteria.",
+     "check": 0.046436528866339144,
+     "alpha": 1.0,
+     "loss_before": 0.07259900270482832,
+     "loss_after": 0.04513249494971829,
+     "reduction": 0.027466507755110024,
+     "adopted": true
+    },
+    {
+     "text": "To find products with specific inventory quantities, navigate to the 'Products' section under 'Catalog' and use the filters to specify the quantity. The 'from' textbox allows setting a minimum stock level, and applying the filter will display matching products. The brand can then be identified from the product names in the filtered results.",
+     "check": 0.05008519710215757,
+     "alpha": 0.3511214256286621,
+     "loss_before": 0.07259900270482832,
+     "loss_after": 0.06479532748888543,
+     "reduction": 0.007803675215942885,
+     "adopted": false
+    },
+    {
+     "text": "To find products with specific inventory levels, navigate to the \"Products\" section under \"Catalog,\" apply filters using the \"Filters\" button, and set the quantity range. After applying the filters, the resulting list will show the relevant products, from which you can extract details such as brand. Always ensure you apply filters before attempting to retrieve specific product information.",
+     "check": 0.004521802249804014,
+     "alpha": 0.13872003555297852,
+     "loss_before": 0.07259900270482832,
+     "loss_after": 0.0722935333737818,
+     "reduction": 0.0003054693310465123,
+     "adopted": false
+    }
+   ],
+   "mean_loss_after": 4.136819764887661
+  }
+ ],
+ "started_utc": "2026-12-08T01:13:36.459355+00:00",
+ "completed_utc": "2026-12-08T01:21:04.493101+00:00",
+ "final": {
+  "mean_step_loss": 4.136819764887661,
+  "top1_rate": 0.9333333333333333,
+  "n_feedbacks": 5,
+  "alpha_at_1": 0.8,
+  "alpha_between": 0.2
+ },
+ "llm_stats": {
+  "requests": 896,
+  "sequences": 614,
+  "prompt_tokens": 3985400,
+  "tokenize_calls": 1228,
+  "cached_tokens": 3971360,
+  "cache_fallbacks": 32,
+  "warmups": 250,
+  "reused_positions": 865,
+  "chat_calls": 5,
+  "chat_prompt_tokens": 12450,
+  "chat_completion_tokens": 1711
+ }
+}
