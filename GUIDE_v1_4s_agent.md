@@ -88,6 +88,7 @@ tmux new -d -s v1_4s "scripts/run_v1_4s.sh <server> all 2>&1 | tee logs/<server>
 - **`check`가 `SMALL ... KV cache`를 내면(r4090):** 8B 서버 하나에 KV가 32,768 token보다 적게 잡힌 것입니다.
   - 8B 서버를 PID로 내린 뒤 `ALF_TP=2 scripts/run_v1_4s.sh r4090 serve`로 다시 띄웁니다(GPU 2장에 8B 하나, :8004).
   - **그 뒤 모든 명령에 `ALF_TP=2`를 붙입니다.** 이미 시작한 그룹을 다른 구성으로 이어 돌리지 않습니다.
+- **vLLM 로그(`vllm_wa*.log`, `vllm_alf*.log`)에 `CUDA out of memory`가 있고 포트가 응답하지 않으면:** prompt logprob 요청이 logits를 너무 많이 잡은 것입니다. `serve_vllm.sh`는 `--max-num-batched-tokens 2048`, 24GB GPU는 `--gpu-memory-utilization 0.88`로 띄웁니다(2026-12-08, a3090에서 0.92로 죽은 뒤 고침). `ps`로 서버 인자에 이 두 값이 있는지 확인하고, 없으면 `git pull`이 안 된 것이니 사용자에게 보고합니다. 값이 있는데도 죽으면 `UTIL24=0.85`로 다시 띄우고 보고합니다. 죽은 서버를 쓰던 job은 `FAILED`가 되니, 서버를 다시 띄운 뒤 같은 명령을 다시 실행합니다.
 - **`check`가 bf16이 아니라고 하면:** 멈추고 보고합니다. float16 AWQ는 긴 WebArena 페이지에서 inf/NaN logprob(HTTP 400)을 냅니다.
 - **WebArena 사이트가 `DOWN`이면:** 컨테이너 상태를 보고하고 사용자 지시를 기다립니다.
   - `all`은 job마다 사이트를 복원합니다(`site_restore.py --execute`). 그래서 같은 세트를 다른 실험이 쓰고 있지 않은지 반드시 먼저 확인합니다.
