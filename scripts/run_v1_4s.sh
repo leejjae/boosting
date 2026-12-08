@@ -1,30 +1,36 @@
 #!/usr/bin/env bash
 # ver1 (K = 3) and its K-shot baselines on four servers. WebArena-Lite: Qwen3-32B-AWQ (bf16). ALFWorld: Qwen3-8B (bf16).
-# Groups (GUIDE_DEMOS.md: ALFWorld room types, WebArena sites) are pinned to servers. A WebArena site runs every method
-# (ver1's 4 arms, the no-few-shot ablation, the 5 baselines) on the server that owns it. ALFWorld is split by load
-# (kitchen 77, bedroom 27, bathroom 19, living_room 11 test tasks): kitchen's ver1 runs on r4090 and its baselines on
-# a3090; the other rooms run every method on one server. ALF_GROUPS = rooms whose ver1 (boost, stage 1, arms) runs here,
-# ALF_BASE_GROUPS = rooms whose baselines run here.
-# Every test task is solved once (no repeated trials). See GUIDE_v1_4s.md.
+# Groups (GUIDE_DEMOS.md): ALFWorld room types, WebArena sites. Every test task is solved once. See GUIDE_v1_4s.md.
 #
 #   scripts/run_v1_4s.sh <server> [phase ...]          (run under tmux/nohup; every step resumes where it stopped)
 #
-#   server  GPUs / vLLM (scripts/serve_vllm.sh)                     sets   WebArena (32B)     ALFWorld (8B)
-#           s5090  2 x 5090, wa2: 32B :8000, :8002                  a b c  shopping, reddit   -
-#           a3090  4 x 3090, wa_alf: 32B tp2 :8000, 8B :8004 :8006  a b    shopping_admin     living_room; kitchen baselines
-#           b3090  4 x 3090, wa_alf                                 a b    gitlab             bedroom, bathroom
-#           r4090  2 x 4090, alf2: 8B :8004, :8006                  -      -                  kitchen ver1 (no baselines)
-#           (ALFWorld task runs per server, ver1 8 arms + 5 baselines: r4090 616, a3090 528, b3090 598)
+# Layout (2026-12-08; costs measured on earlier runs: a WebArena JitRL task takes ~5x a ReAct task, a ver1 arm ~1x):
+#   server  GPUs / vLLM (scripts/serve_vllm.sh)             sets   WebArena (32B)                                  ALFWorld (8B)
+#   s5090   2 x 5090, wa2: 32B :8000, :8002                 a b c  shopping: ver1 + jitrl, ace, react              -
+#                                                                  reddit: everything
+#   a3090   4 x 3090, wa_pairs: 32B tp2 :8000, :8002        a b    shopping_admin: ver1                            -
+#                                                                  gitlab: 5 baselines; shopping: awm
+#   b3090   4 x 3090, wa_pairs                              a b    gitlab: ver1                                    -
+#                                                                  shopping_admin: 5 baselines; shopping: reasoningbank
+#   r4090   2 x 4090, alf2: 8B :8004, :8006                 -      -                                               all 4 rooms
+# - r4090 has no WebArena containers, so it takes all of ALFWorld; the 3090 servers then give all four GPUs to the 32B
+#   model (one tp2 server per container set, as in every earlier timing) and run no ALFWorld.
+# - ver1 of a site (boosting, stage 1, the 4 arms and the 4 no-few-shot arms) runs on one server (WEB_SITES): the arms
+#   need that server's boosting result. A baseline needs only the site's containers, so the baselines of a site run
+#   on another server (WEB_BASE_JOBS): each 3090 server then drives two or three sites at once (4-5 concurrent episodes
+#   on its two 32B servers, instead of 2).
+# - Per site, a free container set takes the site's next unclaimed job (JitRL first: it is the longest), restoring the
+#   site before each job; ver1's arms become ready when the site's boosting is complete.
 #   phase   check      endpoints (served model, bf16, KV cache), embedding server, data, venvs, site URLs, restore
 #                      connection (changes nothing)
 #           serve      start this server's vLLM and the CPU embedding server (ReasoningBank), wait until all answer
 #           alf_boost  ALFWorld boosting (+ --no_fewshot ablation) and stage 1
 #           alf_eval   ALFWorld evaluation of ver1's 4 arms (+ 4 ablation arms), --shard over ALF_SHARDS processes
-#           alf_base   ALFWorld baselines: one stream per (method, task type); no dependency on boosting
+#           alf_base   ALFWorld baselines: one stream per (method, room); no dependency on boosting
 #           web_demos  check the shared pool data/webarena_demos.json
 #           web_boost  WebArena boosting (+ ablation) and stage 1
-#           web_eval   WebArena jobs (5 baselines first, then ver1's arms once the site's boosting is complete):
-#                      per site, container set i takes jobs i, i+n, ... and restores the site before each job
+#           web_eval   WebArena jobs of this server (baselines of WEB_BASE_JOBS, ver1's arms of WEB_SITES): per site,
+#                      a free container set takes the next unclaimed job and restores the site before it
 #           web        web_demos, then web_boost in parallel with web_eval
 #           smoke_offline  no GPU, no vLLM, no site: unit tests, script syntax, baselines end to end on a fake LLM
 #                      (ALFWorld on real games, WebArena on a fake runner)
@@ -72,17 +78,30 @@ WEB_DEMOS=${WEB_DEMOS:-data/webarena_demos.json}
 RESTORE=$JITRL_RELEASE/experiments/webarena_sd/site_restore.py
 MIN_KV=32768
 
-case "$SERVER" in
+ROOMS=(kitchen living_room bedroom bathroom)
+case "$SERVER" in  # WEB_SITES: sites whose ver1 runs here; WEB_BASE_JOBS: site:baseline, longest first within a site
   s5090) SETS=(a b c); WEB_SITES=(shopping reddit); ALF_GROUPS=(); ALF_BASE_GROUPS=()
+         WEB_BASE_JOBS=(shopping:jitrl shopping:ace shopping:react
+                        reddit:jitrl reddit:ace reddit:awm reddit:reasoningbank reddit:react)
          WA_PORTS=(8000 8002); ALF_PORTS=(); SERVE=wa2 ;;
-  a3090) SETS=(a b); WEB_SITES=(shopping_admin); ALF_GROUPS=(living_room); ALF_BASE_GROUPS=(kitchen living_room)
-         WA_PORTS=(8000); ALF_PORTS=(8004 8006); SERVE=wa_alf ;;
-  b3090) SETS=(a b); WEB_SITES=(gitlab); ALF_GROUPS=(bedroom bathroom); ALF_BASE_GROUPS=(bedroom bathroom)
-         WA_PORTS=(8000); ALF_PORTS=(8004 8006); SERVE=wa_alf ;;
-  r4090) SETS=(); WEB_SITES=(); ALF_GROUPS=(kitchen); ALF_BASE_GROUPS=()
+  a3090) SETS=(a b); WEB_SITES=(shopping_admin); ALF_GROUPS=(); ALF_BASE_GROUPS=()
+         WEB_BASE_JOBS=(gitlab:jitrl gitlab:ace gitlab:awm gitlab:reasoningbank gitlab:react shopping:awm)
+         WA_PORTS=(8000 8002); ALF_PORTS=(); SERVE=wa_pairs ;;
+  b3090) SETS=(a b); WEB_SITES=(gitlab); ALF_GROUPS=(); ALF_BASE_GROUPS=()
+         WEB_BASE_JOBS=(shopping_admin:jitrl shopping_admin:ace shopping_admin:awm shopping_admin:reasoningbank
+                        shopping_admin:react shopping:reasoningbank)
+         WA_PORTS=(8000 8002); ALF_PORTS=(); SERVE=wa_pairs ;;
+  r4090) SETS=(); WEB_SITES=(); WEB_BASE_JOBS=(); ALF_GROUPS=("${ROOMS[@]}"); ALF_BASE_GROUPS=("${ROOMS[@]}")
          WA_PORTS=(); ALF_PORTS=(8004 8006); SERVE=alf2 ;;
   *) echo "unknown server: $SERVER (s5090 | a3090 | b3090 | r4090)" >&2; exit 1 ;;
 esac
+WEB_JOBS=(); WEB_ALL=("${WEB_SITES[@]}")  # WEB_JOBS: the baseline jobs in BASELINES; WEB_ALL: every site driven here
+for _j in "${WEB_BASE_JOBS[@]}"; do
+  [[ " ${BASELINES[*]} " == *" ${_j#*:} "* ]] || continue
+  WEB_JOBS+=("$_j")
+  [[ " ${WEB_ALL[*]:-} " == *" ${_j%%:*} "* ]] || WEB_ALL+=("${_j%%:*}")
+done
+CLAIMS_DIR=web_claims
 [[ $ALF_TP == 2 && ${#ALF_PORTS[@]} -gt 0 ]] && ALF_PORTS=(8004)
 
 VARIANTS=(main)
@@ -151,17 +170,17 @@ phase_check() {
     [[ -d ${ALFWORLD_DATA:-/workspace/alfworld_data} ]] && say "ok   ALFWORLD_DATA" || { say "MISSING ${ALFWORLD_DATA:-/workspace/alfworld_data}"; bad=1; }
     "$PY" -c 'import alfworld, numpy' 2>/dev/null && say "ok   $PY (alfworld)" || { say "BROKEN $PY (import alfworld)"; bad=1; }
   fi
-  if (( ${#WEB_SITES[@]} )); then
+  if (( ${#WEB_ALL[@]} )); then
     for f in "$RESTORE" "$JITRL_RELEASE/experiments/webarena_sd/host/host_restore_connection.json"; do
       [[ -e $f ]] && say "ok   $f" || { say "MISSING $f"; bad=1; }
     done
     "$PYW" -c 'import browsergym.core, numpy' 2>/dev/null && say "ok   $PYW (browsergym)" || { say "BROKEN $PYW (import browsergym)"; bad=1; }
-    for set in "${SETS[@]}"; do for site in "${WEB_SITES[@]}"; do
+    for set in "${SETS[@]}"; do for site in "${WEB_ALL[@]}"; do
       code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$(site_url "$site" "$set")" || true)
       if [[ $code == 200 || $code == 302 ]]; then say "ok   $site set $set ($code)"; else say "DOWN $site set $set ($(site_url "$site" "$set") -> $code)"; bad=1; fi
     done; done
     if [[ $SKIP_RESTORE != 1 ]]; then
-      if "$PYW" "$RESTORE" "${WEB_SITES[0]}" --set "${SETS[0]}" > "$LOGS/check_restore.log" 2>&1; then say "ok   restore connection (plan only)"
+      if "$PYW" "$RESTORE" "${WEB_ALL[0]}" --set "${SETS[0]}" > "$LOGS/check_restore.log" 2>&1; then say "ok   restore connection (plan only)"
       else say "BROKEN restore connection (see $LOGS/check_restore.log)"; bad=1; fi
     fi
   fi
@@ -254,10 +273,10 @@ phase_alf() {
 
 # ---- WebArena (Qwen3-32B-AWQ) ----------------------------------------------------------------------------------------
 phase_web_demos() {
-  (( ${#WEB_SITES[@]} )) || return 0
-  [[ -f $WEB_DEMOS ]] || { say "MISSING $WEB_DEMOS: git pull (collected once on s5090 by scripts/collect_web_demos.sh)"; return 1; }
+  (( ${#WEB_ALL[@]} )) || return 0
+  [[ -f $WEB_DEMOS ]] || { say "MISSING $WEB_DEMOS: git pull (GUIDE_DEMOS.md)"; return 1; }
   local site n
-  for site in "${WEB_SITES[@]}"; do
+  for site in "${WEB_ALL[@]}"; do
     n=$("$PYW" -c "import json,sys; print(len(json.load(open(sys.argv[1]))['groups'].get(sys.argv[2], [])))" "$WEB_DEMOS" "$site") || return 1
     say "web demos $site: $n in $WEB_DEMOS"
     (( n >= K )) || { say "$site has $n < K=$K demonstrations in $WEB_DEMOS"; return 1; }
@@ -313,41 +332,56 @@ web_job() {  # web_job <kind:name> <site> <set> <port>: one baseline or one ver1
   fi
 }
 
-web_set_worker() {  # web_set_worker <site> <set index> <job ...>: this set runs its jobs in order, restoring before each
-  local site=$1 i=$2; shift 2
-  local set=${SETS[$i]} p job kind
-  p=$(wa_port "$i")
-  for job in "$@"; do
-    job_done "$job" "$site" && continue
-    kind=${job%%:*}
-    if [[ $kind != base ]]; then  # ver1 arms need the site's boosting
-      until boost_complete "$kind" "$site"; do
-        [[ -f "$LOGS/web_boost.failed" ]] && { say "web $site set $set: boosting failed, $job not run"; return 1; }
-        sleep 60
-      done
+site_jobs() {  # site_jobs <site>: this server's jobs of the site: its baselines (longest first), then ver1's arms
+  local site=$1 j v arm
+  for j in "${WEB_JOBS[@]}"; do [[ ${j%%:*} == "$site" ]] && echo "base:${j#*:}"; done
+  if [[ " ${WEB_SITES[*]:-} " == *" $site "* ]]; then
+    for v in "${VARIANTS[@]}"; do for arm in fewshot ens context ens1; do echo "$v:$arm"; done; done
+  fi
+  return 0
+}
+
+web_set_worker() {  # web_set_worker <site> <site index> <set index>: this set takes the site's next unclaimed job
+  local site=$1 set=${SETS[$3]} p job kind waiting claim jobs
+  p=$(wa_port $(($2 + $3)))
+  mapfile -t jobs < <(site_jobs "$site")
+  while :; do
+    waiting=0; claim=
+    for job in "${jobs[@]}"; do
+      job_done "$job" "$site" && continue
+      [[ -d "$LOGS/$CLAIMS_DIR/$site/${job/:/_}" ]] && continue
+      kind=${job%%:*}
+      if [[ $kind != base ]] && ! boost_complete "$kind" "$site"; then waiting=1; continue; fi  # arms need the boosting
+      mkdir "$LOGS/$CLAIMS_DIR/$site/${job/:/_}" 2> /dev/null || continue  # another set took it
+      claim=$job
+      break
+    done
+    if [[ -z $claim ]]; then
+      (( waiting )) || return 0
+      [[ -f "$LOGS/web_boost.failed" ]] && { say "web $site set $set: boosting failed, ver1's arms not run"; return 1; }
+      sleep "${POLL_SECONDS:-60}"
+      continue
     fi
     if [[ $SKIP_RESTORE != 1 ]]; then
-      say "restore $site set $set before $job"
+      say "restore $site set $set before $claim"
       "$PYW" "$RESTORE" "$site" --set "$set" --execute > "$LOGS/restore_${site}_${set}.log" 2>&1 \
         || { say "FAILED restore $site set $set (see $LOGS/restore_${site}_${set}.log)"; return 1; }
     fi
-    say "start web $job $site set $set :$p"
-    if web_job "$job" "$site" "$set" "$p" >> "$LOGS/web_${job/:/_}_${site}.log" 2>&1; then say "done  web $job $site"
-    else say "FAILED web $job $site (see $LOGS/web_${job/:/_}_${site}.log)"; return 1; fi
+    say "start web $claim $site set $set :$p"
+    if web_job "$claim" "$site" "$set" "$p" >> "$LOGS/web_${claim/:/_}_${site}.log" 2>&1; then say "done  web $claim $site"
+    else say "FAILED web $claim $site (see $LOGS/web_${claim/:/_}_${site}.log)"; return 1; fi
   done
 }
 
-phase_web_eval() {
-  (( ${#WEB_SITES[@]} )) || return 0
+phase_web_eval() {  # one invocation per server at a time: the claims of an earlier invocation are dropped
+  (( ${#WEB_ALL[@]} )) || return 0
   phase_web_demos || return 1
-  local jobs=() m v arm site i j n=${#SETS[@]} pids=() fail=0 p
-  for m in "${BASELINES[@]}"; do jobs+=("base:$m"); done
-  for v in "${VARIANTS[@]}"; do for arm in fewshot ens context ens1; do jobs+=("$v:$arm"); done; done
-  for site in "${WEB_SITES[@]}"; do
-    for i in $(seq 0 $((n - 1))); do
-      local mine=()
-      for j in "${!jobs[@]}"; do (( j % n == i )) && mine+=("${jobs[$j]}"); done
-      ( web_set_worker "$site" "$i" "${mine[@]}" ) & pids+=($!)
+  rm -rf "${LOGS:?}/$CLAIMS_DIR"
+  local s i pids=() fail=0 p
+  for s in "${!WEB_ALL[@]}"; do
+    mkdir -p "$LOGS/$CLAIMS_DIR/${WEB_ALL[$s]}"
+    for i in "${!SETS[@]}"; do
+      ( web_set_worker "${WEB_ALL[$s]}" "$s" "$i" ) & pids+=($!)
     done
   done
   for p in "${pids[@]}"; do wait "$p" || fail=1; done
@@ -355,7 +389,7 @@ phase_web_eval() {
 }
 
 phase_web() {
-  (( ${#WEB_SITES[@]} )) || return 0
+  (( ${#WEB_ALL[@]} )) || return 0
   phase_web_demos || return 1
   ( phase_web_boost ) & local b=$!
   ( phase_web_eval ) & local e=$!
@@ -437,10 +471,11 @@ PYEOF
 }
 
 phase_status() {
-  "$PY" - "$RUNS" "$K" "$ABLATION" "${ALF_GROUPS[*]:-}" "${WEB_SITES[*]:-}" "${BASELINES[*]}" "${ALF_BASE_GROUPS[*]:-}" <<'PYEOF'
+  "$PY" - "$RUNS" "$K" "$ABLATION" "${ALF_GROUPS[*]:-}" "${WEB_SITES[*]:-}" "${BASELINES[*]}" "${ALF_BASE_GROUPS[*]:-}" "${WEB_JOBS[*]:-}" <<'PYEOF'
 import collections, glob, json, os, sys
 runs, K, abl = sys.argv[1], sys.argv[2], sys.argv[3] == '1'
 alf_groups, web_sites, bases, alf_base = sys.argv[4].split(), sys.argv[5].split(), sys.argv[6].split(), sys.argv[7].split()
+web_jobs = [j.split(':') for j in sys.argv[8].split()]  # (site, baseline) run on this server
 variants = [('main', '')] + ([('nofs', '_nofs')] if abl else [])
 plan = json.load(open('data/alfworld_valid_unseen_134.json'))['splits']['valid_unseen_all']
 n_alf = collections.Counter(t['room_type'] for t in plan)
@@ -473,9 +508,11 @@ for m in bases:
     if alf_base:
         cells.append('alf ' + ' '.join(f"{g} {len(glob.glob(f'{runs}/alf_base_K{K}/{m}/{g}/task_*.json'))}/{n_alf[g]}"
                                        for g in alf_base))
-    if web_sites:
-        cells.append('web ' + ' '.join(f"{s} {len(glob.glob(f'{runs}/web_base_K{K}/{m}/{s}/task_*.json'))}/{lite[s]}" for s in web_sites))
-    print(f'[base] {m:9s} ' + '   '.join(cells))
+    mine = [s for s, b in web_jobs if b == m]
+    if mine:
+        cells.append('web ' + ' '.join(f"{s} {len(glob.glob(f'{runs}/web_base_K{K}/{m}/{s}/task_*.json'))}/{lite[s]}" for s in mine))
+    if cells:
+        print(f'[base] {m:13s} ' + '   '.join(cells))
 PYEOF
 }
 

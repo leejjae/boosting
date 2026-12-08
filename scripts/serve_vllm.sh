@@ -9,7 +9,9 @@
 # ver1 on four servers (scripts/run_v1_4s.sh): WebArena keeps Qwen3-32B-AWQ, ALFWorld uses Qwen3-8B (bf16, served as
 # qwen3-8b, one server per 24 GB GPU) on its own ports, so an ALFWorld job can never reach the 32B server by accident.
 #   scripts/serve_vllm.sh wa2     # = split: 32B on GPU 0 (:8000) and GPU 1 (:8002)               (s5090: 2 x RTX 5090)
-#   scripts/serve_vllm.sh wa_alf  # 32B tp2 on GPUs 0,1 (:8000); 8B on GPU 2 (:8004) and GPU 3 (:8006) (4 x RTX 3090)
+#   scripts/serve_vllm.sh wa_pairs  # = pairs: 32B tp2 on GPUs 0,1 (:8000) and GPUs 2,3 (:8002)    (a3090, b3090: 4 x RTX 3090)
+#   scripts/serve_vllm.sh wa_alf  # 32B tp2 on GPUs 0,1 (:8000); 8B on GPU 2 (:8004) and GPU 3 (:8006) (4 x RTX 3090; not used
+#                                 # by the current layout)
 #   scripts/serve_vllm.sh alf2    # 8B on GPU 0 (:8004) and GPU 1 (:8006)                          (r4090: 2 x RTX 4090)
 #   ALF_TP=2 with wa_alf / alf2: one 8B tp2 server on :8004 instead (if one GPU leaves < 32,768 KV tokens)
 #
@@ -63,11 +65,16 @@ case "$MODE" in
       CUDA_VISIBLE_DEVICES=$g nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
         --gpu-memory-utilization 0.94 --max-num-seqs 16 --port $((8000 + 2 * g)) > vllm_wa$g.log 2>&1 &
     done ;;
+  wa_pairs)
+    for g in 0 1; do
+      CUDA_VISIBLE_DEVICES=$((2 * g)),$((2 * g + 1)) nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
+        --tensor-parallel-size 2 --gpu-memory-utilization 0.92 --max-num-seqs 16 --port $((8000 + 2 * g)) > vllm_wa$g.log 2>&1 &
+    done ;;
   wa_alf)
     CUDA_VISIBLE_DEVICES=0,1 nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ACTOR[@]}" \
       --tensor-parallel-size 2 --gpu-memory-utilization 0.92 --max-num-seqs 16 --port 8000 > vllm_wa0.log 2>&1 &
     alf_servers 2 ;;
   alf2)
     alf_servers 0 ;;
-  *) echo "usage: $0 split|tp|pairs|wa2|wa_alf|alf2" >&2; exit 1 ;;
+  *) echo "usage: $0 split|tp|pairs|wa2|wa_pairs|wa_alf|alf2" >&2; exit 1 ;;
 esac
