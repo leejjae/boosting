@@ -138,6 +138,32 @@ scripts/run_v1x_alf.sh <server> export    # data/v1x_boost/<config>/ 와 docs/re
 - **함께 보고할 것:** `summary` 결과, 실패했다가 다시 돌린 job, `progress.txt`에 찍힌 git commit, 시작과 끝 시각(KST).
 - 일부만 끝난 상태에서 사용자가 중간 결과를 요청하면 `export`를 그대로 실행해도 됩니다. 끝나지 않은 case는 `complete: false`로 표시됩니다.
 
+## 10. 추가 단계 (2026-12-10)
+
+16가지를 읽는 데 필요한 것 두 가지를 더합니다. 코드가 추가됐으므로 **`all`이 끝난 뒤에 `git pull`을 하고** 실행합니다. `all`이 도는 중에는 `git pull`을 하지 않습니다.
+
+**왜 필요한가.** s5090에서 같은 base를 두 번 돌렸더니 성공 수는 75개와 78개였는데, 성공 여부가 엇갈린 task가 19개였습니다. 한 번 돌린 성공률로는 2~4개 차이를 가릴 수 없습니다.
+
+| 서버 | 할 일 | 명령 |
+|---|---|---|
+| `r4090` | few-shot을 뺀 base 1번, few-shot 넣은 base 2번 더, 그 뒤 held-out 확인 | `scripts/run_v1x_alf.sh r4090 extra` |
+| `a3090`, `b3090` | `all`이 끝난 뒤 held-out 확인 | `scripts/run_v1x_alf.sh <server> heldout` |
+| `s5090` | 기준 줄 두 개(`fs_b0c0_d0`, `fs_b0c0_d1`)와 held-out 확인 | 이미 돌고 있음 |
+
+- **held-out 확인(`heldout`)이 재는 것:** 방마다 부스팅에 쓰지 않은 demonstration 10개의 step에서 전문가 action이 1위인 step 수입니다. 노트 없음, 노트를 한 프롬프트에 넣음, `ens1`, `ens`, Σα ≤ 1인 `ens` 다섯 가지를 같은 step에서 잽니다.
+  - 환경을 돌리지 않으므로, 초반 한 step이 갈려 결과가 뒤집히는 일이 없습니다.
+  - 이 서버가 부스팅한 config마다 한 번씩 돕니다. 결과는 `runs/v1x/heldout/<config>/stage1.json`입니다.
+  - config 하나에 수십 분으로 봅니다(어림값). 처음 것의 시간을 재서 보고합니다.
+- **`extra`는 `check`부터 다시 합니다.** `all`과 같은 방식으로 `setsid nohup`으로 띄웁니다. `all`과 동시에 돌리지 않습니다.
+  ```bash
+  setsid nohup scripts/run_v1x_alf.sh r4090 extra > logs/r4090_v1x_extra.out 2>&1 &
+  ```
+- **s5090에서는 `extra`를 실행하지 않습니다.** 기준 줄 두 개를 손으로 이미 띄웠기 때문에, `extra`를 실행하면 같은 job이 두 번 돕니다.
+- **끝나면 9절의 `export`를 다시 실행합니다.** held-out 결과와 추가 job이 `docs/results/v1x_<server>.json`에 함께 들어갑니다. 이미 커밋한 파일이 있으면 덮어쓴 것을 다시 커밋할지 사용자에게 묻습니다.
+- `status`와 `summary`는 추가 job과 held-out 결과도 보여 줍니다.
+
+## 11. 기록에 대한 참고
+
 s5090의 `progress.txt`에는 `9173ed4, uncommitted changes`가 찍혀 있습니다. 이 실험의 코드를 커밋하기 전에 시작했기 때문입니다. 그 코드가 그대로 커밋됐으므로 다른 서버의 commit과 같은 코드로 봅니다.
 
 네 서버의 파일이 모이면 s5090에서 16가지를 한 표로 만듭니다.

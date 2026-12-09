@@ -84,6 +84,16 @@ def main():
             print(f"{tag:22s} all={100 * sum(won.values()) / n:.2f} ({sum(won.values())}/{n}) | {rooms} | changed steps {100 * changed / max(steps, 1):.1f}%"
                   + ('' if os.path.exists(f'{e}/.complete') else '  (running)'))
             seen.add(tag)
+    print('== held-out demonstrations (10 per room, not in D): steps where the expert action is the first choice')
+    print('   (i) no notes  (a) all notes in one prompt  (b) ensemble alpha = 1  (c) ensemble  (d) ensemble, sum(alpha) <= 1')
+    for d in dirs:
+        for f in sorted(glob.glob(f'{d}/heldout/*/stage1.json')):
+            g = json.load(open(f))['groups']
+            n = sum(v['n_steps'] for v in g.values())
+            tot = {k: sum(sum(v['steps_top1'][k]) for v in g.values()) for k in 'iabcd'}
+            rooms = ' '.join(f"{room}: " + '/'.join(str(sum(g[room]['steps_top1'][k])) for k in 'iabcd') + f" of {g[room]['n_steps']}"
+                             for room in ROOMS if room in g)
+            print(f"{f.split('/')[-2]:11s} " + ' '.join(f"({k}) {tot[k]:3d}" for k in 'iabcd') + f" of {n} | {rooms}" + ('' if d == runs else f' [{d}]'))
 
 
 if __name__ == '__main__':

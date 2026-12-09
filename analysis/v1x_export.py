@@ -1,6 +1,7 @@
 """Compact results of one server's ver1 variant runs (scripts/run_v1x_alf.sh), small enough for git:
   data/v1x_boost/<config>/<room>.json   the boosting group files (notes, coefficients, per-round candidates)
-  docs/results/v1x_<server>.json        per case and task: success, steps, changed steps, first changed step
+  docs/results/v1x_<server>.json        per case and task: success, steps, changed steps, first changed step;
+                                        per config: the held-out report (ver1/stage1.py), per step first-choice flags
 
   python analysis/v1x_export.py <server> runs/v1x
 """
@@ -37,8 +38,14 @@ for e in sorted(glob.glob(f'{runs}/eval/*/*')):
                           actions=[s['action'] for s in t['steps']]))
     out['cases'][f'{case}/{arm}'] = dict(complete=os.path.exists(f'{e}/.complete'), n=len(tasks), success=sum(t['success'] for t in tasks),
                                          tasks=tasks)
+out['heldout'] = {}
+for f in sorted(glob.glob(f'{runs}/heldout/*/stage1.json')):
+    r = json.load(open(f))
+    out['heldout'][f.split('/')[-2]] = {g: {k: v[k] for k in ('n_steps', 'n_feedbacks', 'alphas', 'prompt_demos', 'smooth', 'mean_logprob',
+                                                             'top1', 'steps_top1')} for g, v in r['groups'].items()}
 os.makedirs('docs/results', exist_ok=True)
 dest = f'docs/results/v1x_{server}.json'
 with open(dest, 'w') as f:
     json.dump(out, f, indent=1)
-print(f"wrote {dest} ({os.path.getsize(dest) // 1024} KB): {len(out['cases'])} cases, {len(out['boost'])} boosting configs -> data/v1x_boost/")
+print(f"wrote {dest} ({os.path.getsize(dest) // 1024} KB): {len(out['cases'])} cases, {len(out['boost'])} boosting configs -> data/v1x_boost/, "
+      f"{len(out['heldout'])} held-out reports")

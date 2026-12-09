@@ -35,6 +35,9 @@
 #   smoke          one task of fewshot with and without D on the live server (runs/v1x_smoke)
 #   all            check, then the queue
 #   status         progress of this server's jobs
+#   heldout        every finished boosting of this server on the 10 demonstrations of each room that are not in D
+#                  (ver1/stage1.py): how often the expert action is the first choice, without and with the notes
+#   extra          the queue added on 2026-12-10 for the idle servers (EXTRA below), then heldout
 #   summary        success rates and boosting results of this server
 #   export         write the compact results for git (data/v1x_boost/<config>/, docs/results/v1x_<server>.json)
 # env: RUNS=runs/v1x  SHARDS (s5090 8, others 6)  EPS=0.05  ALF_MODEL=qwen3-8b
@@ -67,6 +70,15 @@ case "$SERVER" in
   r4090) PORTS=(8004 8006); SERVE=alf2; SHARDS=${SHARDS:-6}
          QUEUE=(boost:nofs_b1c1 eval:fs_b0c0_d1 base:base_fs eval:nofs_b1c1_d0 eval:nofs_b1c1_d1) ;;
   *) echo "unknown server: $SERVER (s5090 | a3090 | b3090 | r4090)" >&2; exit 1 ;;
+esac
+# EXTRA (phase extra): the same-server reference of s5090's configs (fs_b0c0 was evaluated on r4090 only), the base
+# without D on r4090 (its nofs config had none on its own server), and repeats of base_fs (the run-to-run spread).
+# HELD: the configs whose held-out report this server writes (its own boostings; s5090 also the published fs_b0c0).
+EXTRA=(); HELD=()
+for _j in "${QUEUE[@]}"; do [[ $_j == boost:* ]] && HELD+=("${_j#boost:}"); done
+case "$SERVER" in
+  s5090) EXTRA=(eval:fs_b0c0_d0 eval:fs_b0c0_d1); HELD=(fs_b0c0 "${HELD[@]}") ;;
+  r4090) EXTRA=(base:base_nofs base:base_fs_r2 base:base_fs_r3) ;;
 esac
 
 LOGS=${LOGS:-logs/v1x/$SERVER}
@@ -268,7 +280,7 @@ phase_smoke() {  # live: stage 0 of one room without D, then one fewshot task wi
 
 # ---- status, summary -------------------------------------------------------------------------------------------------
 phase_status() {
-  "$PY" - "$RUNS" "$PUB_FS" "${QUEUE[@]}" <<'PYEOF'
+  "$PY" - "$RUNS" "$PUB_FS" "${QUEUE[@]}" "${EXTRA[@]}" <<'PYEOF'
 import glob, json, os, sys
 runs, pub, queue = sys.argv[1], sys.argv[2], sys.argv[3:]
 rooms = ['kitchen', 'living_room', 'bedroom', 'bathroom']
@@ -294,6 +306,27 @@ PYEOF
 
 phase_summary() {
   "$PY" analysis/v1x_report.py "$RUNS" "$PUB_FS"
+}
+
+phase_heldout() {  # one config after another; a config whose report exists is skipped
+  local cfg out
+  for cfg in "${HELD[@]}"; do
+    out=$RUNS/heldout/$cfg
+    [[ -f $out/stage1.json ]] && { say "heldout $cfg: done already"; continue; }
+    boosted "$cfg" || { say "heldout $cfg: its boosting is not complete; skipped"; continue; }
+    say "start heldout $cfg :${PORTS[0]}"
+    if "${ENV[@]}" "$PY" ver1/stage1.py --env alfworld --boost "$(boost_dir "$cfg")" --demos "$DEMOS" --val_from "$K" --n_val 10 \
+         --policy think --port "${PORTS[0]}" --out "$out" > "$LOGS/heldout_$cfg.log" 2>&1; then say "done  heldout $cfg"
+    else say "FAILED heldout $cfg (see $LOGS/heldout_$cfg.log)"; return 1; fi
+  done
+}
+
+phase_extra() {  # one invocation of `all` or `extra` per server at a time (the claims are shared)
+  (( ${#EXTRA[@]} )) || { say "no extra jobs on $SERVER"; phase_heldout; return; }
+  phase_check || return 1
+  QUEUE=("${EXTRA[@]}")
+  if phase_queue; then say "COMPLETE $SERVER extra"; else say "extra queue FAILED"; return 1; fi
+  phase_heldout
 }
 
 phase_export() {  # the compact, git-sized results of this server: data/v1x_boost/<config>/, docs/results/v1x_<server>.json
