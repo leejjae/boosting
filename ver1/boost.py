@@ -16,6 +16,12 @@ Per group (ALFWorld task type / WebArena site), with D = the first K demonstrati
 Output: <out>/<group>.json (feedbacks + coefficients, per-round logs of 6.5, stage-0 diagnostics). Resumable: forward
 results are cached in <out>/cache.sqlite and a group file with status 'complete' is skipped.
 
+--policy think (ReAct form, boost/think.py): pi_theta and every teacher write a thought first (T = 0) and the action's
+probability is read after it; the rounds are the same. On WebArena the class set of a step is pi_theta's own action
+after its thought + the distinct valid actions among --proposals samples + the expert action, and it also takes the
+own action of each teacher of the ensemble: a candidate is checked on the class sets that hold its action, and the
+class sets of an adopted candidate are kept (pi_theta and the earlier teachers are scored again on the new actions).
+
   python ver1/boost.py --env alfworld --demos data/alfworld_demos.json --K 3 --port 8000 --out runs/v1/alf_K3
 """
 import argparse
@@ -27,12 +33,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from v1common import build_positions, h_matrix, load_demos, problem, rows, select_D  # noqa: E402
+from v1common import View, build_positions, greedy_moves, h_matrix, load_demos, rows, select_D, think_positions  # noqa: E402
 from boost import writer  # noqa: E402
 from boost.core import group_mask  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402
-from boost.models import Policy  # noqa: E402
+from boost.models import make_policy  # noqa: E402
 from boost.store import KV, atomic_json, now  # noqa: E402
 
 
@@ -57,22 +63,30 @@ def run_group(args, envmod, group, pool, policy, log):
             return prev
     D = select_D(pool, args.K)
     mode = 'none' if (args.K == 1 or args.no_fewshot) else 'loo'
-    positions = build_positions(envmod, D, mode)
+    think = policy.form == 'think'
+    grows = think and args.env == 'webarena'  # a class set also takes each teacher's own action (boost/think.py)
+    t0 = time.time()
+    positions = (think_positions(policy, envmod, D, mode, args.proposals, args.proposal_temperature, args.workers) if think
+                 else build_positions(envmod, D, mode))
     n = len(positions)
     log(f'[{group}] K={args.K} mode={mode} steps={n} mean classes={np.mean([len(p["cands"]) for p in positions]):.1f}')
-    t0 = time.time()
-    base_rows = rows(policy, positions, range(n), [], args.workers)
-    P = problem(positions, base_rows)
+    positions0 = list(positions)
+    view = View(positions, rows(policy, positions, range(n), [], args.workers))
+    P = view.P
     log(f'[{group}] base forwards done in {time.time() - t0:.0f}s')
     record = dict(status='running', version='ver1', env=args.env, group=group, K=args.K, prompt_mode=mode, demos=[d['id'] for d in D],
                   params=dict(m=args.m, N=args.N, T=args.T, seed=args.seed, writer_temperature=args.writer_temperature,
                               show_model_choice=args.show_model_choice, refit=args.refit),
                   stage0=stage0(P, P.scores(), positions), feedbacks=[], rounds=[], started_utc=now())
+    if think:
+        record.update(policy='think')
+        record['params'].update(proposals=args.proposals, proposal_temperature=args.proposal_temperature)
     atomic_json(out_path, record)
     log(f"[{group}] stage0: mean step loss {record['stage0']['mean_step_loss']:.3f}, expert top-1 {record['stage0']['top1_rate']:.3f}")
 
-    hs, alphas, sels = [], [], []
+    texts, alphas, sels = [], [], []
     for k in range(1, args.T + 1):
+        P, hs, positions = view.P, view.hs, view.positions
         F = P.scores(hs, alphas)
         losses = P.losses(F)
         if args.K >= 2:
@@ -101,11 +115,16 @@ def run_group(args, envmod, group, pool, policy, log):
                                                  seed=random.Random(f'{args.seed}:{group}:{k}').randrange(2 ** 31))
         evals = []
         for c in cands:
-            q_rows = rows(policy, positions, outside, [c], args.workers)
-            h = h_matrix(P, base_rows, q_rows)
-            ev = P.evaluate_candidate(F, h, sel)
-            evals.append(dict(text=c, h=h, q_rows=q_rows, **ev))
-            log(f"[{group}] round {k} cand check={ev['check']:+.3f} alpha={ev['alpha']:.3f} reduction={ev['reduction']:.4f} | {c[:100]!r}")
+            v, q_rows, grown = view.with_teacher(policy, c, texts, outside, args.workers, grows)
+            ev = v.P.evaluate_candidate(v.P.scores(v.hs, alphas), h_matrix(v.P, v.base_rows, q_rows), sel)
+            extra = {}
+            if think:  # how the note changes the action written after the thought, on the steps outside d*
+                extra = dict(greedy=greedy_moves(policy, v.positions, outside, c, args.workers))
+                if grows:
+                    extra['grown_class_sets'] = grown
+            evals.append(dict(text=c, view=v, q_rows=q_rows, extra=extra, **ev))
+            log(f"[{group}] round {k} cand check={ev['check']:+.3f} alpha={ev['alpha']:.3f} reduction={ev['reduction']:.4f} "
+                + (f"greedy +{extra['greedy']['fixed']}/-{extra['greedy']['broke']} " if think else '') + f"| {c[:100]!r}")
         passing = [e for e in evals if e['check'] > 0 and e['alpha'] > 0]
         best = max(passing, key=lambda e: e['reduction']) if passing else None
         rnd = dict(round=k, d_star=None if d_star is None else D[d_star]['id'], A=[dict(demo=positions[j]['demo_id'], t=positions[j]['t'],
@@ -113,7 +132,8 @@ def run_group(args, envmod, group, pool, policy, log):
                    mean_loss=float(losses.mean()), per_demo_loss={D[i]['id'] if args.K >= 2 else 'all': float(v) for i, v in per_demo.items()},
                    writer_prompt_chars=len(wprompt),
                    candidates=[dict(text=e['text'], check=e['check'], alpha=e['alpha'], loss_before=e['loss_before'],
-                                    loss_after=e['loss_after'], reduction=e['reduction'], adopted=e is best) for e in evals])
+                                    loss_after=e['loss_after'], reduction=e['reduction'], adopted=e is best, **e['extra'])
+                               for e in evals])
         if best is None:
             rnd['stop'] = 'no candidate passed the check'
             record['rounds'].append(rnd)
@@ -121,9 +141,10 @@ def run_group(args, envmod, group, pool, policy, log):
             log(f'[{group}] round {k}: no candidate passed; stop')
             break
         rest = [j for j in range(n) if not sel[j]]
-        q_rest = rows(policy, positions, rest, [best['text']], args.workers)
-        h = h_matrix(P, base_rows, {**best['q_rows'], **q_rest})
-        hs.append(h)
+        view, q_rest, _ = best['view'].with_teacher(policy, best['text'], texts, rest, args.workers, grows)
+        view.adopt({**best['q_rows'], **q_rest})
+        P, hs = view.P, view.hs
+        texts.append(best['text'])
         alphas.append(best['alpha'])
         sels.append(sel)
         record['feedbacks'].append(dict(text=best['text'], alpha=best['alpha'], round=k, held_out=sorted(map(str, held)),
@@ -139,8 +160,12 @@ def run_group(args, envmod, group, pool, policy, log):
         atomic_json(out_path, record)
         log(f"[{group}] round {k}: adopted alpha={best['alpha']:.3f}, mean loss {rnd['mean_loss']:.4f} -> {rnd['mean_loss_after']:.4f}")
 
-    F = P.scores(hs, alphas)
+    P = view.P
+    F = P.scores(view.hs, alphas)
     a = np.array(alphas) if alphas else np.zeros(0)
+    if grows:
+        record['class_sets'] = dict(mean_start=float(np.mean([len(p['cands']) for p in positions0])),
+                                    mean_final=float(np.mean([len(p['cands']) for p in view.positions])))
     record.update(status='complete', completed_utc=now(), final=dict(
         mean_step_loss=float(P.losses(F).mean()), top1_rate=float(P.top1(F).mean()), n_feedbacks=len(alphas),
         alpha_at_1=float(np.mean(a >= 1.0 - 1e-6)) if len(a) else None,
@@ -164,6 +189,10 @@ def main():
     p.add_argument('--show_model_choice', action='store_true', help='show the writer the action the model preferred (7)')
     p.add_argument('--refit', action='store_true', help='re-line-search earlier coefficients after each round (3.7)')
     p.add_argument('--no_fewshot', action='store_true', help='ablation 6.4: no demonstrations in any prompt')
+    p.add_argument('--policy', default='score', choices=('score', 'think'),
+                   help='score: the action right after the prompt (spec_ver1 3.1); think: ReAct form, a thought first (boost/think.py)')
+    p.add_argument('--proposals', type=int, default=5, help='--policy think, WebArena: samples of the action after the thought')
+    p.add_argument('--proposal_temperature', type=float, default=0.7)
     p.add_argument('--port', type=int, default=8000)
     p.add_argument('--workers', type=int, default=16)
     p.add_argument('--no_read_cache', action='store_true', help='plain vLLM server (no prefix-cache reading)')
@@ -176,7 +205,7 @@ def main():
     groups = args.groups.split(',') if args.groups else list(data['groups'])
     args.out.mkdir(parents=True, exist_ok=True)
     llm = LLM.from_port(args.port, read_cache=not args.no_read_cache)
-    policy = Policy(llm, envmod, KV(args.out / 'cache.sqlite'))
+    policy = make_policy(args.policy, llm, envmod, KV(args.out / 'cache.sqlite'))
 
     def log(msg):
         print(msg, flush=True)

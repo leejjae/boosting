@@ -25,8 +25,18 @@ OTHER_FLOOR = 1e-6
 
 
 class Policy:
+    form = 'score'  # the action is scored right after the prompt (no thought); boost/think.py holds the ReAct form
+
     def __init__(self, llm, envmod, kv=None):
         self.llm, self.env, self.kv = llm, envmod, kv
+
+    def propose(self, state, demos=(), n=5, temperature=0.7, seed=None):
+        """WebArena class set of a non-demonstration state: (distinct valid proposals of pi_theta, raw samples)."""
+        return self.env.propose(self.llm, state, demos, n=n, temperature=temperature, seed=seed)
+
+    def extend(self, state, cands, demos=(), feedback_sets=((),)):
+        """Score form: the class set does not depend on the feedback sets."""
+        return list(cands)
 
     def raw(self, state, cands, demos, feedback_sets):
         """[[sequence log-prob of a for a in cands] for each feedback set] (cached)."""
@@ -52,6 +62,15 @@ class Policy:
     def log_probs(self, state, cands, demos=(), feedback_sets=((),)):
         """[normalized log pi(. | s, D, fs) over cands for fs in feedback_sets]."""
         return [normalize(r) for r in self.raw(state, cands, demos, feedback_sets)]
+
+
+def make_policy(form, llm, envmod, kv=None):
+    """'score' (spec_ver1 3.1: the action right after the prompt) or 'think' (ReAct form: boost/think.py)."""
+    if form == 'think':
+        from .think import ThinkPolicy
+        return ThinkPolicy(llm, envmod, kv)
+    assert form == 'score', form
+    return Policy(llm, envmod, kv)
 
 
 def lump(dist, class_ids, margin=IMPUTE_MARGIN):

@@ -5,6 +5,8 @@ Qwen3 chat template for [system, user] with the generation prompt; the scored te
 by <|im_end|>.
 
   score_many(sys, users, actions)   [[log pi(a + <|im_end|> | prompt_b) for a in actions] for b]   (policy, spec 3.1)
+  score_after(sys, user, lead, answers)   the same after an assistant text `lead` (the thought of a ReAct-form
+                                    policy, boost/think.py)
   token_dists(sys, users, target)   per position of target + <|im_end|>: the observed token's log-prob and the
                                     top-k of the next-token distribution                          (world model, ver2 3.3)
 
@@ -70,7 +72,8 @@ class LLM:
         self.model, self.timeout, self.retries, self.retry_sleep = model, timeout, retries, retry_sleep
         self.read_cache = read_cache
         self.stats = dict(requests=0, sequences=0, prompt_tokens=0, tokenize_calls=0, cached_tokens=0, cache_fallbacks=0,
-                          warmups=0, reused_positions=0, chat_calls=0, chat_prompt_tokens=0, chat_completion_tokens=0)
+                          warmups=0, reused_positions=0, chat_calls=0, chat_prompt_tokens=0, chat_completion_tokens=0,
+                          complete_calls=0, boundary_moved=0)
         self._tok_cache = {}
         self._pool = ThreadPoolExecutor(max_workers=workers)
         self._lock = threading.Lock()
@@ -120,6 +123,19 @@ class LLM:
         choices = sorted(res['choices'], key=lambda c: c['index'])
         return [(c['message'].get('content') or '') for c in choices]
 
+    def complete(self, prefix_text, n=1, temperature=0.0, max_tokens=200, seed=None, stop=None):
+        """[text] of n continuations of a raw prompt: the chat prefix plus the assistant text written so far (thinking
+        off, as chat). Used to sample the action that follows a thought (boost/think.py)."""
+        body = dict(model=self.model, prompt=[self.tokenize(prefix_text)], n=n, temperature=temperature, max_tokens=max_tokens)
+        if seed is not None:
+            body['seed'] = int(seed)
+        if stop:
+            body['stop'] = stop
+        res = self._post('/v1/completions', body)
+        self._count(complete_calls=1)
+        choices = sorted(res['choices'], key=lambda c: c['index'])
+        return [(c.get('text') or '') for c in choices]
+
     # ---- tokenization ----------------------------------------------------------------------------------------
     def tokenize(self, text):
         with self._lock:
@@ -164,6 +180,32 @@ class LLM:
         self._count(sequences=len(seqs), prompt_tokens=sum(len(s) for s, _ in seqs))
         n = len(actions)
         return [scores[b * n:(b + 1) * n] for b in range(len(user_prompts))]
+
+    def sequence_after(self, sys_prompt, user_prompt, lead, answer):
+        """(ids of prefix + lead + answer + <|im_end|>, index of the first answer token): the answer continues an
+        assistant message that already holds `lead`. If the tokenizer merges across the lead/answer boundary, scoring
+        starts at the first token that differs (counted in stats['boundary_moved'])."""
+        prefix_text = render_chat_prefix(sys_prompt, user_prompt) + lead
+        prefix = self.tokenize(prefix_text)
+        full = self.tokenize(prefix_text + answer + END_TOKEN)
+        if full[-1] != END_TOKEN_ID or len(full) < 2:
+            raise ScoringError(f'bad answer/end tokens for {answer[:80]!r}')
+        start = len(prefix)
+        if full[:start] != prefix:
+            start = next((i for i, (a, b) in enumerate(zip(full, prefix)) if a != b), min(len(full), len(prefix)) - 1)
+            self._count(boundary_moved=1)
+        return full, max(1, min(start, len(full) - 1))
+
+    def score_after(self, sys_prompt, user_prompt, lead, answers):
+        """[log pi(answer + <|im_end|> | prompt, assistant text so far = lead) for answer in answers] (not renormalized)."""
+        seqs = list(self._pool.map(lambda a: self.sequence_after(sys_prompt, user_prompt, lead, a), answers))
+        dists = self._positions(seqs, topk=0)
+        scores = []
+        for d in dists:
+            total = sum(lp for lp, _ in d)
+            scores.append(total if math.isfinite(total) else -math.inf)
+        self._count(sequences=len(seqs), prompt_tokens=sum(len(s) for s, _ in seqs))
+        return scores
 
     # ---- per-token distributions (world model) ---------------------------------------------------------------
     def token_dists(self, sys_prompt, user_prompts, target, topk=20):

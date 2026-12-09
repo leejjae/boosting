@@ -10,6 +10,11 @@ Warm start (spec_ver1 6.3): before the first test task, every method but ReAct f
 jitrl.py); the log and the state after it are <out>/<method>/<group>/warm_start.json, reused if the stream restarts
 before its first task finishes. --no_warm_start: memory starts empty (D only in the prompt, as ReAct).
 
+--policy think (JitRL only): p is ver1's ReAct-form pi_theta (boost/think.py): one thought (T = 0), then the exact
+probability of every action of the class set after it; on WebArena the class set is pi_theta's own action after the
+thought + the distinct valid actions among --proposals samples of that position, and the state holds the thoughts
+of the earlier steps. The other baselines act through the ReAct actor already (baselines/actors.py).
+
   ALFWorld (venvs/jitrl):   BOOST_MODEL=qwen3-8b python -m baselines.run --env alfworld --method ace \\
                                --group kitchen --demos data/alfworld_room_demos.json --port 8004 --out runs/v1_4s/alf_base_K3
   WebArena (venvs/webarena): python -m baselines.run --env webarena --method jitrl --group reddit --site_set a \\
@@ -33,12 +38,13 @@ sys.path.append(str(ROOT / 'ver1'))  # after ROOT: ver1/boost.py must not shadow
 from v1common import group_key, load_demos, select_D  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402
-from boost.models import Policy  # noqa: E402
+from boost.models import make_policy  # noqa: E402
 from boost.store import KV, atomic_json, now  # noqa: E402
 from baselines.actors import AlfReAct, WebReAct  # noqa: E402
 from baselines.common import Embedder, alf_transcript, prompts, web_transcript  # noqa: E402
 from baselines.jitrl import AlfAdapter, JitRL, WebAdapter  # noqa: E402
 from baselines.methods import METHODS  # noqa: E402
+from boost.think import thought_line  # noqa: E402
 
 ALL_METHODS = tuple(METHODS) + ('jitrl',)
 
@@ -123,6 +129,7 @@ def run_alfworld(args, envmod, llm, D, plan, rows, key, method, jit, policy):
     fac = envmod.AlfFactory(split='eval_out_of_distribution')
     actor = AlfReAct(envmod, llm, D, plan['eval_temperature']) if jit is None else None
     adapter = jit.A if jit else None
+    think = policy is not None and policy.form == 'think'
     for rec in rows:
         dest = args.dir / f'task_{key(rec):04d}.json'
         if dest.exists():
@@ -147,6 +154,8 @@ def run_alfworld(args, envmod, llm, D, plan, rows, key, method, jit, policy):
                     cands = envmod.candidates(state)
                     lp = policy.log_probs(state, cands, D)[0]
                     action, info = jit.decide(state, cands, list(lp))
+                    if think:
+                        info['think'] = policy.thought(state, D, [])['think']
                     jit.record(state, action, state_text=prev_obs, next_text=None, phase=adapter.tracker.phase)
                 else:
                     action, info = actor.act(state, guide, seed * 1000 + t)
@@ -168,7 +177,8 @@ def run_alfworld(args, envmod, llm, D, plan, rows, key, method, jit, policy):
                                index=rec['index'], gamefile=rec['gamefile'], task_type=rec['task_type'], room_type=rec.get('room_type'), seed=seed,
                                goal=goal, success=bool(won), steps=steps, guide_used=guide, guide_log=guide_log,
                                method_log=method_log, method_state_after=state_after, model=llm.model,
-                               elapsed_seconds=round(time.time() - started, 1), completed_utc=now()))
+                               elapsed_seconds=round(time.time() - started, 1), completed_utc=now(),
+                               **({'policy': 'think'} if think else {})))
         print(f"task {rec['index']} {rec['task_type']} method={args.method} success={won} steps={len(steps)} "
               f"guide_chars={len(guide)}", flush=True)
 
@@ -180,6 +190,7 @@ def web_state_text(state):
 def run_webarena(args, envmod, llm, D, plan, rows, key, method, jit, policy):
     runner = envmod.Runner(args.port, args.site_set, out_dir=args.dir)
     actor = WebReAct(envmod, llm, D, plan['eval_temperature']) if jit is None else None
+    think = policy is not None and policy.form == 'think'
     for rec in rows:
         tid = key(rec)
         dest = args.dir / f'task_{tid:04d}.json'
@@ -188,7 +199,7 @@ def run_webarena(args, envmod, llm, D, plan, rows, key, method, jit, policy):
         seed = plan['seed'] + tid * 101 + 1
         random.seed(seed)
         np.random.seed(seed)
-        goal_box, counter = {}, {'t': 0}
+        goal_box, counter, thoughts = {}, {'t': 0}, []
         guide, guide_log = '', {}
         if jit:
             jit.start_episode(seed)
@@ -205,12 +216,17 @@ def run_webarena(args, envmod, llm, D, plan, rows, key, method, jit, policy):
                 else:
                     guide, guide_log = method.guide(state['goal'])
             if jit:
-                cands, raw = envmod.propose(llm, state, D, n=args.proposals, temperature=plan['eval_temperature'],
+                if think:  # the ReAct actor's memory: the thoughts of the earlier steps
+                    state = dict(state, thoughts=list(thoughts))
+                cands, raw = policy.propose(state, D, n=args.proposals, temperature=plan['eval_temperature'],
                                             seed=seed * 1000 + counter['t'])
                 lp = policy.log_probs(state, cands, D)[0]
                 action, info = jit.decide(state, cands, list(lp))
                 jit.record(state, action, state_text=web_state_text(state), next_text=None)
                 info['proposals_raw'] = raw
+                if think:
+                    info['think'] = policy.thought(state, D, [])['think']
+                    thoughts.append(thought_line(info['think']))
                 return action, small(info)
             return actor.act(state, guide, seed * 1000 + counter['t'])
 
@@ -228,7 +244,8 @@ def run_webarena(args, envmod, llm, D, plan, rows, key, method, jit, policy):
                                eval_demos=args.eval_demos, demos=[d['id'] for d in D], group=args.group,
                                task_id=tid, site=args.group, site_set=args.site_set, seed=seed, guide_used=guide,
                                guide_log=guide_log, method_log=method_log, method_state_after=(jit or method).state(),
-                               model=llm.model, elapsed_seconds=round(time.time() - started, 1), completed_utc=now(), **res))
+                               model=llm.model, elapsed_seconds=round(time.time() - started, 1), completed_utc=now(),
+                               **({'policy': 'think'} if think else {}), **res))
         print(f"task {tid} {args.group} method={args.method} success={res['success']} steps={len(res['steps'])} "
               f"stop={res['stop_reason']} guide_chars={len(guide)}", flush=True)
 
@@ -245,6 +262,8 @@ def main(argv=None):
     p.add_argument('--split', default='valid_unseen_all', help='ALFWorld plan split')
     p.add_argument('--site_set', default='a')
     p.add_argument('--proposals', type=int, default=5, help='WebArena JitRL: class set = distinct valid proposals of n samples')
+    p.add_argument('--policy', default='score', choices=('score', 'think'),
+                   help="JitRL: the form of p. score = the action right after the prompt; think = ReAct form (boost/think.py)")
     p.add_argument('--limit', type=int, default=None, help='pilot: first N tasks of the group')
     p.add_argument('--port', type=int, default=8000)
     p.add_argument('--no_read_cache', action='store_true')
@@ -271,7 +290,7 @@ def main(argv=None):
     if args.method == 'jitrl':
         adapter = AlfAdapter(P) if args.env == 'alfworld' else WebAdapter(P, envmod, args.group)
         jit = JitRL(adapter, llm)
-        policy = Policy(llm, envmod, KV(args.dir / 'cache.sqlite'))
+        policy = make_policy(args.policy, llm, envmod, KV(args.dir / 'cache.sqlite'))
         if state:
             jit.load(state)
     else:

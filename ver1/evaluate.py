@@ -8,6 +8,10 @@ Arms (6.2 / 6.3):
 --eval_demos all (default) puts D in every prompt; 'none' is K = 1 (가) and the no-few-shot ablation (6.4).
 The action is the argmax of the arm's policy over the state's class set (ALFWorld: admissible commands; WebArena:
 distinct valid proposals of pi_theta(. | s, D), n = --proposals, T = 0.7). No reward or success reaches the agent.
+--policy think (the form of the boosting run; boost/think.py): every prompt writes a thought first (T = 0) and the
+action's probability is read after it. WebArena: the state also holds pi_theta's thoughts of the earlier steps (the
+ReAct actor's 'recent thoughts'), and the class set is pi_theta's own action + its --proposals samples after the
+thought + the own action of each prompt the arm reads.
 
   ALFWorld (venvs/jitrl):  python ver1/evaluate.py --env alfworld --boost runs/v1/alf_K3 --demos data/alfworld_demos.json \\
                               --arm ens --port 8000 --out runs/v1/alf_K3/eval --shard 0/2
@@ -29,10 +33,25 @@ from v1common import ROOT, group_key, load_demos, select_D  # noqa: E402
 from boost.core import ensemble_log_policy  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402
-from boost.models import Policy  # noqa: E402
+from boost.models import make_policy  # noqa: E402
 from boost.store import KV, atomic_json, now  # noqa: E402
 
 ARMS = ('fewshot', 'context', 'ens1', 'ens')
+
+
+def arm_sets(arm, feedbacks):
+    """The feedback sets whose prompts the arm reads besides pi_theta's own: none (fewshot), one holding every note
+    (context), one per note (ens1, ens)."""
+    texts = [f['text'] for f in feedbacks if f['alpha'] > 0]
+    if arm == 'fewshot' or not texts:
+        return []
+    return [texts] if arm == 'context' else [[t] for t in texts]
+
+
+def think_log(policy, state, demos, sets):
+    """ReAct form: pi_theta's thought, and the action each prompt (pi_theta, then the arm's sets) writes after its own."""
+    ths = policy.thoughts(state, demos, [[]] + sets)
+    return dict(think=ths[0]['think'], greedy=[t['action'] for t in ths])
 
 
 def decide(policy, state, cands, demos, arm, feedbacks, log_base=True):
@@ -63,6 +82,7 @@ def alfworld(args, envmod, policy, ens, D_by_group):
     if args.limit:
         tasks = tasks[:args.limit]
     fac = envmod.AlfFactory(split='eval_out_of_distribution')
+    think = policy.form == 'think'
     for rec in tasks:
         dest = args.out / args.arm / f"task_{rec['index']:04d}.json"
         if dest.exists():
@@ -82,9 +102,11 @@ def alfworld(args, envmod, policy, ens, D_by_group):
                 cands = envmod.candidates(state)
                 j, base_j, score = decide(policy, state, cands, demos, args.arm, feedbacks)
                 a = cands[j]
+                extra = think_log(policy, state, demos, arm_sets(args.arm, feedbacks)) if think else {}
                 obs, adm = env.step(a)
                 steps.append(dict(action=a, observation=obs, n_cands=len(cands), chosen=j, base_choice=base_j,
-                                  changed=base_j is not None and j != base_j, top_scores=sorted(score, reverse=True)[:3]))
+                                  changed=base_j is not None and j != base_j, top_scores=sorted(score, reverse=True)[:3],
+                                  **extra))
                 state = dict(init_obs=init_obs, steps=state['steps'] + [(a, obs)], admissible=adm)
             won = env.won
         finally:
@@ -93,7 +115,7 @@ def alfworld(args, envmod, policy, ens, D_by_group):
                                index=rec['index'], gamefile=rec['gamefile'], group=group, task_type=rec['task_type'], seed=seed, goal=envmod.goal_of(init_obs),
                                n_feedbacks=sum(f['alpha'] > 0 for f in feedbacks), success=bool(won), steps=steps,
                                n_changed=sum(s['changed'] for s in steps), elapsed_seconds=round(time.time() - started, 1),
-                               completed_utc=now()))
+                               completed_utc=now(), **({'policy': 'think'} if think else {})))
         print(f"task {rec['index']} {group} arm={args.arm} success={won} steps={len(steps)} "
               f"changed={sum(s['changed'] for s in steps)}", flush=True)
 
@@ -106,6 +128,8 @@ def webarena(args, envmod, policy, ens, D_by_group):
     runner = envmod.Runner(args.port, args.site_set, out_dir=args.out)
     feedbacks = ens[args.site]['feedbacks'] if args.arm != 'fewshot' else []
     demos = D_by_group[args.site] if args.eval_demos == 'all' else []
+    think = policy.form == 'think'
+    sets = arm_sets(args.arm, feedbacks)
     for rec in rows:
         tid = rec['task_id']
         dest = args.out / args.arm / args.site / f'task_{tid:04d}.json'
@@ -113,15 +137,23 @@ def webarena(args, envmod, policy, ens, D_by_group):
             continue
         seed = plan['seed'] + tid * 101 + 1
         random.seed(seed)
-        counter = {'t': 0}
+        counter, thoughts = {'t': 0}, []
 
         def act(state):
             counter['t'] += 1
-            cands, raw = envmod.propose(policy.llm, state, demos, n=args.proposals, temperature=plan['eval_temperature'],
+            if think:  # the ReAct actor's memory: pi_theta's thoughts of the earlier steps (the same for every prompt)
+                state = dict(state, thoughts=list(thoughts))
+            cands, raw = policy.propose(state, demos, n=args.proposals, temperature=plan['eval_temperature'],
                                         seed=seed * 1000 + counter['t'])
+            cands = policy.extend(state, cands, demos, sets)
             j, base_j, score = decide(policy, state, cands, demos, args.arm, feedbacks)
-            return cands[j], dict(candidates=cands, chosen=j, base_choice=base_j, changed=base_j is not None and j != base_j,
-                                  scores=score, proposals_raw=raw)
+            rec = dict(candidates=cands, chosen=j, base_choice=base_j, changed=base_j is not None and j != base_j,
+                       scores=score, proposals_raw=raw)
+            if think:
+                from boost.think import thought_line
+                rec.update(think_log(policy, state, demos, sets))
+                thoughts.append(thought_line(rec['think']))
+            return cands[j], rec
 
         started = time.time()
         res = runner.run('lite', tid, seed, act, max_steps=plan['max_steps'])
@@ -130,7 +162,7 @@ def webarena(args, envmod, policy, ens, D_by_group):
         atomic_json(dest, dict(version='ver1', env='webarena', arm=args.arm, K=ens_K(ens), eval_demos=args.eval_demos,
                                task_id=tid, site=args.site, site_set=args.site_set, seed=seed,
                                n_feedbacks=sum(f['alpha'] > 0 for f in feedbacks), elapsed_seconds=round(time.time() - started, 1),
-                               completed_utc=now(), **res))
+                               completed_utc=now(), **({'policy': 'think'} if think else {}), **res))
         print(f"task {tid} {args.site} arm={args.arm} success={res['success']} steps={len(res['steps'])} stop={res['stop_reason']}", flush=True)
 
 
@@ -150,6 +182,7 @@ def main():
     p.add_argument('--site', choices=('shopping', 'shopping_admin', 'gitlab', 'reddit'), help='WebArena site (one stream per site)')
     p.add_argument('--site_set', default='a')
     p.add_argument('--proposals', type=int, default=5)
+    p.add_argument('--policy', default='score', choices=('score', 'think'), help='the form of the boosting run (ver1/boost.py)')
     p.add_argument('--limit', type=int, default=None, help='pilot: first N tasks')
     p.add_argument('--port', type=int, default=8000)
     p.add_argument('--no_read_cache', action='store_true')
@@ -164,6 +197,7 @@ def main():
         r = json.loads(f.read_text())
         if r.get('version') == 'ver1' and 'group' in r:  # skip stage1 reports
             assert r['status'] == 'complete', f'{f} is not complete'
+            assert r.get('policy', 'score') == args.policy, f'{f}: boosted with --policy {r.get("policy", "score")}'
             ens[r['group']] = r
     assert ens, f'no ensembles in {args.boost}'
     D_by_group = {g: select_D(data['groups'][g], r['K']) for g, r in ens.items()}
@@ -174,8 +208,8 @@ def main():
     if args.env == 'webarena':  # the jitrl-release LLM helper (used by the judge) writes prompts.txt into the cwd
         os.chdir(args.out)
     stream = args.site if args.env == 'webarena' else args.shard.replace('/', 'of')
-    policy = Policy(LLM.from_port(args.port, read_cache=not args.no_read_cache), envmod,
-                    KV(args.out / f'cache_{args.arm}_{stream}.sqlite'))
+    policy = make_policy(args.policy, LLM.from_port(args.port, read_cache=not args.no_read_cache), envmod,
+                         KV(args.out / f'cache_{args.arm}_{stream}.sqlite'))
     (alfworld if args.env == 'alfworld' else webarena)(args, envmod, policy, ens, D_by_group)
 
 

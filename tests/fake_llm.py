@@ -8,6 +8,7 @@ class FakeLLM:
     def __init__(self, model='fake', judge_yes=False):
         self.model, self.judge_yes = model, judge_yes
         self.calls = []
+        self.stats = {}
 
     @staticmethod
     def _h(*parts):
@@ -31,9 +32,12 @@ class FakeLLM:
         if 'ACCESSIBILITY TREE' in user_prompt:  # WebArena actor / proposals: click a bid on the page
             bids = re.findall(r'^\s*\[(\d+)\]', user_prompt.split('ACCESSIBILITY TREE:', 1)[1], re.M)
             outs = []
+            # a note (boost/think.py: the ReAct-form teachers) moves the clicked bid; without notes the output is as before
+            off = int(self._h(user_prompt.split('NOTES:\n', 1)[1]) * 97) if 'NOTES:\n' in user_prompt else 0
             for k in range(n):
                 if 'Think' in (sys_prompt or ''):
-                    outs.append(f"Think: look.\nAction: click('{bids[k % len(bids)]}')" if bids else "Action: send_msg_to_user('done')")
+                    b = bids[(k + off) % len(bids)] if bids else None
+                    outs.append(f"Think: try click('{b}').\nAction: click('{b}')" if bids else "Action: send_msg_to_user('done')")
                 else:
                     outs.append(f"click('{bids[(k + (seed or 0)) % len(bids)]}')" if bids else "send_msg_to_user('done')")
             return outs
@@ -63,6 +67,22 @@ class FakeLLM:
 
     def score_many(self, sys_prompt, user_prompts, actions):
         return [[-1.0 - 3.0 * self._h(u[-200:], a) for a in actions] for u in user_prompts]
+
+    def complete(self, prefix_text, n=1, temperature=0.0, max_tokens=200, seed=None, stop=None):
+        """Continuations of an assistant text that ends with 'Action:' (boost/think.py proposals)."""
+        self.calls.append(('complete', prefix_text[-60:]))
+        if 'ACCESSIBILITY TREE:' in prefix_text:
+            bids = re.findall(r'^\s*\[(\d+)\]', prefix_text.split('ACCESSIBILITY TREE:')[-1], re.M)
+            return [f" click('{bids[(k + (seed or 0)) % len(bids)]}')" if bids else " send_msg_to_user('done')" for k in range(n)]
+        adm = prefix_text.split('ADMISSIBLE ACTIONS:\n')[-1].split('\n\n', 1)[0].splitlines()
+        return [' ' + adm[int(self._h(prefix_text, seed, k) * len(adm))] for k in range(n)]
+
+    def score_after(self, sys_prompt, user_prompt, lead, answers):
+        """Sharp after a thought, as the real model: the action the thought ends on takes almost all of the mass."""
+        self.calls.append(('score_after', lead[-40:]))
+        m = re.search(r'try (.+?)\.\nAction:$', lead)
+        named = m.group(1) if m else None
+        return [(-0.01 if a.strip() == named else -6.0 - 3.0 * self._h(user_prompt[-200:], lead[-80:], a)) for a in answers]
 
 
 class FakeEmbedder:
