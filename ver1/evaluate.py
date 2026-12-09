@@ -6,6 +6,9 @@ Arms (6.2 / 6.3):
   ens1     (b)  ensemble with every alpha = 1
   ens      (c)  ensemble with the boosted alphas:  log pi_k = log pi_theta + sum_j alpha_j (log q_j - log pi_theta)
 --eval_demos all (default) puts D in every prompt; 'none' is K = 1 (가) and the no-few-shot ablation (6.4).
+--alpha_sum_cap C scales the coefficients of ens / ens1 so that their sum is at most C (C = 1: pi_theta's exponent
+1 - sum alpha is never negative). The smoothing of the boosting run (--smooth of ver1/boost.py) is read from the group
+files and applied to every distribution here too.
 The action is the argmax of the arm's policy over the state's class set (ALFWorld: admissible commands; WebArena:
 distinct valid proposals of pi_theta(. | s, D), n = --proposals, T = 0.7). No reward or success reaches the agent.
 --policy think (the form of the boosting run; boost/think.py): every prompt writes a thought first (T = 0) and the
@@ -30,7 +33,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from v1common import ROOT, group_key, load_demos, select_D  # noqa: E402
-from boost.core import ensemble_log_policy  # noqa: E402
+from boost.core import cap_sum, ensemble_log_policy  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402
 from boost.models import make_policy  # noqa: E402
@@ -54,7 +57,7 @@ def think_log(policy, state, demos, sets):
     return dict(think=ths[0]['think'], greedy=[t['action'] for t in ths])
 
 
-def decide(policy, state, cands, demos, arm, feedbacks, log_base=True):
+def decide(policy, state, cands, demos, arm, feedbacks, log_base=True, cap=None):
     """(chosen index, base choice, scores) of one state."""
     texts = [f['text'] for f in feedbacks if f['alpha'] > 0]
     if arm == 'fewshot' or not texts:
@@ -67,7 +70,7 @@ def decide(policy, state, cands, demos, arm, feedbacks, log_base=True):
         score = lps[-1]
         base = int(np.argmax(lps[0])) if log_base else None
         return int(np.argmax(score)), base, list(score)
-    alphas = [1.0 if arm == 'ens1' else f['alpha'] for f in feedbacks if f['alpha'] > 0]
+    alphas = cap_sum([1.0 if arm == 'ens1' else f['alpha'] for f in feedbacks if f['alpha'] > 0], cap)
     lps = policy.log_probs(state, cands, demos, [[]] + [[t] for t in texts])
     score = ensemble_log_policy(lps[0], lps[1:], alphas)
     return int(np.argmax(score)), int(np.argmax(lps[0])), list(score)
@@ -100,7 +103,7 @@ def alfworld(args, envmod, policy, ens, D_by_group):
             steps = []
             while not env.done:
                 cands = envmod.candidates(state)
-                j, base_j, score = decide(policy, state, cands, demos, args.arm, feedbacks)
+                j, base_j, score = decide(policy, state, cands, demos, args.arm, feedbacks, cap=args.alpha_sum_cap)
                 a = cands[j]
                 extra = think_log(policy, state, demos, arm_sets(args.arm, feedbacks)) if think else {}
                 obs, adm = env.step(a)
@@ -115,7 +118,7 @@ def alfworld(args, envmod, policy, ens, D_by_group):
                                index=rec['index'], gamefile=rec['gamefile'], group=group, task_type=rec['task_type'], seed=seed, goal=envmod.goal_of(init_obs),
                                n_feedbacks=sum(f['alpha'] > 0 for f in feedbacks), success=bool(won), steps=steps,
                                n_changed=sum(s['changed'] for s in steps), elapsed_seconds=round(time.time() - started, 1),
-                               completed_utc=now(), **({'policy': 'think'} if think else {})))
+                               completed_utc=now(), **({'policy': 'think'} if think else {}), **variant(args, policy)))
         print(f"task {rec['index']} {group} arm={args.arm} success={won} steps={len(steps)} "
               f"changed={sum(s['changed'] for s in steps)}", flush=True)
 
@@ -146,7 +149,7 @@ def webarena(args, envmod, policy, ens, D_by_group):
             cands, raw = policy.propose(state, demos, n=args.proposals, temperature=plan['eval_temperature'],
                                         seed=seed * 1000 + counter['t'])
             cands = policy.extend(state, cands, demos, sets)
-            j, base_j, score = decide(policy, state, cands, demos, args.arm, feedbacks)
+            j, base_j, score = decide(policy, state, cands, demos, args.arm, feedbacks, cap=args.alpha_sum_cap)
             rec = dict(candidates=cands, chosen=j, base_choice=base_j, changed=base_j is not None and j != base_j,
                        scores=score, proposals_raw=raw)
             if think:
@@ -162,8 +165,18 @@ def webarena(args, envmod, policy, ens, D_by_group):
         atomic_json(dest, dict(version='ver1', env='webarena', arm=args.arm, K=ens_K(ens), eval_demos=args.eval_demos,
                                task_id=tid, site=args.site, site_set=args.site_set, seed=seed,
                                n_feedbacks=sum(f['alpha'] > 0 for f in feedbacks), elapsed_seconds=round(time.time() - started, 1),
-                               completed_utc=now(), **({'policy': 'think'} if think else {}), **res))
+                               completed_utc=now(), **({'policy': 'think'} if think else {}), **variant(args, policy), **res))
         print(f"task {tid} {args.site} arm={args.arm} success={res['success']} steps={len(res['steps'])} stop={res['stop_reason']}", flush=True)
+
+
+def variant(args, policy):
+    """The non-default settings of the run, for the task file."""
+    out = {}
+    if policy.eps:
+        out['smooth'] = policy.eps
+    if args.alpha_sum_cap:
+        out['alpha_sum_cap'] = args.alpha_sum_cap
+    return out
 
 
 def ens_K(ens):
@@ -183,6 +196,7 @@ def main():
     p.add_argument('--site_set', default='a')
     p.add_argument('--proposals', type=int, default=5)
     p.add_argument('--policy', default='score', choices=('score', 'think'), help='the form of the boosting run (ver1/boost.py)')
+    p.add_argument('--alpha_sum_cap', type=float, default=None, help='ens / ens1: scale the coefficients to a sum of at most this')
     p.add_argument('--limit', type=int, default=None, help='pilot: first N tasks')
     p.add_argument('--port', type=int, default=8000)
     p.add_argument('--no_read_cache', action='store_true')
@@ -200,6 +214,11 @@ def main():
             assert r.get('policy', 'score') == args.policy, f'{f}: boosted with --policy {r.get("policy", "score")}'
             ens[r['group']] = r
     assert ens, f'no ensembles in {args.boost}'
+    modes = {r.get('prompt_mode') for r in ens.values()}
+    assert modes != {'none'} or args.eval_demos == 'none' or ens_K(ens) == 1, f'{args.boost} was boosted without demonstrations: --eval_demos none'
+    assert 'none' in modes or args.eval_demos == 'all', f'{args.boost} was boosted with demonstrations in the prompt: --eval_demos all'
+    eps = {float(r['params'].get('smooth', 0.0)) for r in ens.values()}
+    assert len(eps) == 1, f'{args.boost}: the groups were boosted with different --smooth values {sorted(eps)}'
     D_by_group = {g: select_D(data['groups'][g], r['K']) for g, r in ens.items()}
     for g, r in ens.items():
         assert [d['id'] for d in D_by_group[g]] == r['demos'], f'{g}: the demonstrations differ from the boosting run'
@@ -209,7 +228,7 @@ def main():
         os.chdir(args.out)
     stream = args.site if args.env == 'webarena' else args.shard.replace('/', 'of')
     policy = make_policy(args.policy, LLM.from_port(args.port, read_cache=not args.no_read_cache), envmod,
-                         KV(args.out / f'cache_{args.arm}_{stream}.sqlite'))
+                         KV(args.out / f'cache_{args.arm}_{stream}.sqlite'), eps=eps.pop())
     (alfworld if args.env == 'alfworld' else webarena)(args, envmod, policy, ens, D_by_group)
 
 

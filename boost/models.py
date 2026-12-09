@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from .core import normalize
+from .core import normalize, smooth
 from .store import sha
 
 IMPUTE_MARGIN = 1.0
@@ -26,6 +26,7 @@ OTHER_FLOOR = 1e-6
 
 class Policy:
     form = 'score'  # the action is scored right after the prompt (no thought); boost/think.py holds the ReAct form
+    eps = 0.0  # log_probs are mixed with the uniform distribution over the class set (core.smooth); 0 = off
 
     def __init__(self, llm, envmod, kv=None):
         self.llm, self.env, self.kv = llm, envmod, kv
@@ -61,16 +62,21 @@ class Policy:
 
     def log_probs(self, state, cands, demos=(), feedback_sets=((),)):
         """[normalized log pi(. | s, D, fs) over cands for fs in feedback_sets]."""
-        return [normalize(r) for r in self.raw(state, cands, demos, feedback_sets)]
+        return [smooth(normalize(r), self.eps) for r in self.raw(state, cands, demos, feedback_sets)]
 
 
-def make_policy(form, llm, envmod, kv=None):
-    """'score' (spec_ver1 3.1: the action right after the prompt) or 'think' (ReAct form: boost/think.py)."""
+def make_policy(form, llm, envmod, kv=None, eps=0.0):
+    """'score' (spec_ver1 3.1: the action right after the prompt) or 'think' (ReAct form: boost/think.py).
+    eps: every distribution is mixed with the uniform one over its class set (core.smooth)."""
     if form == 'think':
         from .think import ThinkPolicy
-        return ThinkPolicy(llm, envmod, kv)
-    assert form == 'score', form
-    return Policy(llm, envmod, kv)
+        policy = ThinkPolicy(llm, envmod, kv)
+    else:
+        assert form == 'score', form
+        policy = Policy(llm, envmod, kv)
+    assert 0.0 <= eps < 1.0, eps
+    policy.eps = eps
+    return policy
 
 
 def lump(dist, class_ids, margin=IMPUTE_MARGIN):

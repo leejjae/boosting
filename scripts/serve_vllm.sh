@@ -13,6 +13,7 @@
 #   scripts/serve_vllm.sh wa_alf  # 32B tp2 on GPUs 0,1 (:8000); 8B on GPU 2 (:8004) and GPU 3 (:8006) (4 x RTX 3090; not used
 #                                 # by the current layout)
 #   scripts/serve_vllm.sh alf2    # 8B on GPU 0 (:8004) and GPU 1 (:8006)                          (r4090: 2 x RTX 4090)
+#   scripts/serve_vllm.sh alf4    # 8B on GPUs 0-3 (:8004, :8006, :8012, :8014)                    (4 x RTX 3090, ALFWorld only)
 #   scripts/serve_vllm.sh wa_tp   # = tp: 32B tp2 on GPUs 0,1 (:8000)          (r4090 after ALFWorld, with the 8B stopped)
 #   ALF_TP=2 with wa_alf / alf2: one 8B tp2 server on :8004 instead (if one GPU leaves < 32,768 KV tokens)
 #
@@ -88,5 +89,11 @@ case "$MODE" in
     alf_servers 2 ;;
   alf2)
     alf_servers 0 ;;
-  *) echo "usage: $0 split|tp|pairs|wa2|wa_pairs|wa_tp|wa_alf|alf2" >&2; exit 1 ;;
+  alf4)  # 8B on each of GPUs 0-3 (:8004, :8006, :8012, :8014; :8010 is the embedding server)
+    for g in 0 1 2 3; do
+      port=$((g < 2 ? 8004 + 2 * g : 8008 + 2 * g))
+      CUDA_VISIBLE_DEVICES=$g nohup "$PY" "$HERE/vllm_serve_prompt_cache.py" "${ALF[@]}" \
+        --gpu-memory-utilization "$UTIL24" --max-num-seqs 16 --port "$port" > vllm_alf$g.log 2>&1 &
+    done ;;
+  *) echo "usage: $0 split|tp|pairs|wa2|wa_pairs|wa_tp|wa_alf|alf2|alf4" >&2; exit 1 ;;
 esac

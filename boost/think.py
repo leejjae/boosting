@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from baselines.actors import ACTION_RE, ALF_SYSTEM, WEB_FORMAT, alf_ground, first_call, last_action_text, think_of
 
-from .core import normalize
+from .core import normalize, smooth
 from .llm import render_chat_prefix
 from .store import sha
 
@@ -60,6 +60,7 @@ def thought_line(think):
 
 class ThinkPolicy:
     form = 'think'
+    eps = 0.0  # log_probs are mixed with the uniform distribution over the class set (core.smooth); 0 = off
 
     def __init__(self, llm, envmod, kv=None, workers=8):
         self.llm, self.env, self.kv = llm, envmod, kv
@@ -161,4 +162,4 @@ class ThinkPolicy:
 
     def log_probs(self, state, cands, demos=(), feedback_sets=((),)):
         """[normalized log pi(. | s, D, fs) over cands for fs in feedback_sets]."""
-        return [normalize(r) for r in self.raw(state, cands, demos, feedback_sets)]
+        return [smooth(normalize(r), self.eps) for r in self.raw(state, cands, demos, feedback_sets)]

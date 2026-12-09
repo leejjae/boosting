@@ -34,6 +34,26 @@ def normalize(logps):
     return a - (m + np.log(np.sum(np.exp(a - m))))
 
 
+def smooth(logps, eps):
+    """log((1 - eps) p + eps / n) for a normalized 1-D list of log-probs p over n classes (eps = 0: unchanged).
+    Mixing with the uniform distribution bounds every log-prob below by log(eps / n), so one step cannot hold an
+    unbounded loss and h = log q - log pi_theta is bounded by log(n / eps)."""
+    a = np.asarray(logps, dtype=np.float64)
+    if not eps:
+        return a
+    return np.logaddexp(np.log1p(-eps) + a, np.log(eps / len(a)))
+
+
+def cap_sum(alphas, cap):
+    """The coefficients scaled so that their sum is at most `cap` (None or 0: unchanged). With cap = 1 the exponent of
+    pi_theta in pi_k ∝ pi_theta^(1 - sum alpha) prod q_j^alpha_j is never negative."""
+    alphas = [float(a) for a in alphas]
+    s = sum(alphas)
+    if not cap or s <= cap:
+        return alphas
+    return [a * cap / s for a in alphas]
+
+
 class Problem:
     def __init__(self, base, mask, y, group):
         self.base = np.asarray(base, dtype=np.float64)
@@ -111,12 +131,16 @@ class Problem:
         return 0.5 * (lo + up)
 
     def evaluate_candidate(self, F, h, sel, hi=1.0):
-        """Check value, alpha and loss reduction on the selected positions for one candidate weak learner."""
+        """Check value, alpha and loss reduction on the selected positions for one candidate weak learner; top1 = how
+        the candidate at its alpha moves the correct class into (fixed) or out of (broke) the first place there."""
         check = self.directional(F, h, sel)
         alpha = self.line_search(F, h, sel, hi=hi) if check > 0 else 0.0
         before = self.loss(F, sel)
         after = self.loss(F + alpha * h, sel) if alpha else before
-        return dict(check=check, alpha=alpha, loss_before=before, loss_after=after, reduction=before - after)
+        pick = slice(None) if sel is None else sel
+        t0, t1 = self.top1(F)[pick] > 0, self.top1(F + alpha * h)[pick] > 0
+        return dict(check=check, alpha=alpha, loss_before=before, loss_after=after, reduction=before - after,
+                    top1=dict(fixed=int(np.sum(~t0 & t1)), broke=int(np.sum(t0 & ~t1)), of=int(len(t0))))
 
     def refit(self, hs, alphas, sels, which, hi=1.0, sweeps=1):
         """Coordinate re-line-search of the coefficients listed in `which` (spec_ver1 3.7, spec_ver2 3.9): each alpha_j
