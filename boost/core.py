@@ -100,6 +100,14 @@ class Problem:
         Fm = np.where(self.mask, F, -np.inf)
         return (np.argmax(Fm, axis=1) == self.y).astype(np.float64)
 
+    def wrong_argmax(self, F):
+        """Per position, the index of the highest-scoring class other than the correct one (-1: the correct class is
+        the only one). It is the class with the smallest gradient g_p(c) = -pi(c | x_p) (spec_boosting2 3.5 (2))."""
+        Fm = np.where(self.mask, F, -np.inf)
+        Fm[self.rows, self.y] = -np.inf
+        j = np.argmax(Fm, axis=1)
+        return np.where(np.isfinite(Fm[self.rows, j]), j, -1)
+
     # ---- check and line search (appendix B, C) --------------------------------------------------------------
     def directional(self, F, h, sel=None):
         """sum_p [h(x_p, y_p) - E_{c ~ pi(.|x_p)} h(x_p, c)] over the selected positions, pi = softmax(F).

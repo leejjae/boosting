@@ -97,7 +97,8 @@ def alfworld(out):
     pipeline('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
 
 
-def webarena(out):
+def web_fixture(out):
+    """A fake demonstration pool (file) and a fake Runner in boost.envs.webarena; returns the pool's path."""
     from boost.envs import webarena as W
     tree = ("RootWebArea 'Forum'\n[12] link 'Forums'\n[13] link 'Submissions'\n[14] searchbox 'Search query'\n"
             "[15] button 'Search'\n[16] link 'Wiki'\n[17] link 'Log in'\n[18] link 'Sign up'")
@@ -134,6 +135,11 @@ def webarena(out):
             return dict(goal=steps[0]['state']['goal'], steps=steps, success=False, verdict={}, stop_reason='max_steps',
                         final_message='', start_url=steps[0]['state']['url'])
     W.Runner = FakeRunner
+    return pool
+
+
+def webarena(out):
+    pool = web_fixture(out)
     # 1 sample after the thought: a small class set, so a teacher's own action is often new and the class set must grow
     pipeline('webarena', out, pool, 'reddit', N=8, boost_extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1))
     rec = json.loads((out / 'boost/reddit.json').read_text())

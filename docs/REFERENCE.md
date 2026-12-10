@@ -19,6 +19,7 @@ boosting)의 구현. 벤치마크는 ALFWorld valid_unseen 전체(134 task)와 W
 | `ver1/gen_demos_alfworld.py` | ALFWorld train split + handcoded expert → demonstration pool | ver1 2.1 |
 | `ver1/gen_demos_webarena.py` | 비-Lite 단일 사이트 WebArena 태스크에서 성공한 π_θ 궤적 → demonstration pool | ver1 7 |
 | `ver1/boost.py` | LOO prompt, 단계 0 진단, 라운드(d*, A, 후보, 검사, line search, 채택) | ver1 3.3–3.7, 3.10, 6.1 |
+| `ver1/boost2.py` | boosting2: 모든 step의 gradient, 상위 B개 step, feedback 하나(상황·행동·근거), 읽지 않은 demonstration에서 line search, α=0이면 그 step을 빼고 계속 | boosting2 3.3–3.7, 3.10, 6.1, 6.5 |
 | `ver1/stage1.py` | 검증용 demonstration에서 (i)(a)(b)(c)의 expert action log-prob | ver1 6.2 |
 | `ver1/evaluate.py` | test task를 한 번씩 푼다. arm = fewshot / context / ens1 / ens | ver1 3.8, 6.3 |
 | `ver2/learner.py` | task 단위 world-model boosting (계수 재조정, 라운드, 관찰 기록), action-time ensemble | ver2 3.4–3.9 |
@@ -168,6 +169,27 @@ ablation(6.3): `--no_check`, `--no_refit`, `--kinds descriptions|records`, `--T 
 | 라운드 중단 | ver1: 통과 후보 없음 또는 T. ver2: trial마다 T (`--min_token_loss`로 손실이 작으면 건너뜀, 기본 0 = 끔) | |
 | writer | 같은 LLM, T=1.0, n=N 샘플, 중복 제거 | `--writer_temperature` |
 | seed | 평가 task/trial seed = `42 + index*101 + trial` (jitrl-release 프로토콜) | |
+
+## boosting2 (`spec_boosting2.md`)에서 정한 것 (2026-12-10)
+
+구현은 `ver1/boost2.py`, 실행은 `scripts/run_b2.sh`, runbook은 [GUIDE_b2.md](../GUIDE_b2.md). evaluation과 held-out 비교는 `ver1/evaluate.py`, `ver1/stage1.py`를 그대로 쓴다.
+
+| 항목 | 정한 값 | 이유 / 바꾸는 법 |
+|---|---|---|
+| 이름 | spec의 N(demonstration 수)은 `--n_demos`, B는 `--B`, K(round 수)는 `--rounds` | ver1 코드의 `--K`(demonstration 수), `--N`(후보 수)과 뜻이 겹친다 |
+| 실험 값 | N = 3, B = 2, round 10번, ReAct 형태(`--policy think`) | spec 7장: N = 3이면 B < N이라 2 |
+| group 파일 | `version: 'ver1'`, `K` = demonstration 수를 유지하고 `method: 'boost2'`를 더한다 | `evaluate.py`, `stage1.py`가 고치지 않고 읽는다 |
+| B_k의 순서 | step의 loss가 큰 순서, 같으면 앞 step | g = 1 − exp(−loss)는 loss에 대해 증가라 순서가 같다. loss가 36을 넘으면 g가 부동소수점에서 1.0으로 같아진다 |
+| LLM에 보여 주는 것 | state(`envmod.situation`), expert action, 그 action에 대한 환경의 반응(600자까지), 오답 | "근거" 줄에 적을 반응이 state에는 없다 |
+| 오답 | expert action을 뺀 class 가운데 지금 모형의 점수가 가장 높은 것 (`Problem.wrong_argmax`) | spec 3.5 (2). ver1의 `--show_model_choice`는 expert action 자신이 나올 수 있다 |
+| feedback의 형식 | 영어 label `Situation: / Action: / Evidence:` 세 줄 | 환경과 prompt가 영어이다. `--format rule`(두 줄), `obs`(`Observation:` 한 줄) |
+| 형식이 틀린 글 | 세 번까지 다시 뽑고(seed + 1씩), 그래도 틀리면 그대로 line search에 넘긴다 | 쓸지는 형식이 아니라 line search가 정한다 |
+| writer | 같은 LLM, T = 1.0, round마다 한 번. seed = `seed:group:round` | `--writer_temperature` |
+| line search | `Problem.line_search(iters=20, tol=0)` | spec 3.6의 20번 |
+| 형식 ablation | `--probes rule,obs`: 같은 B_k에 대해 다른 형식으로 쓴 글의 내적, α, loss 감소량만 기록한다. 채택하지 않는다 | spec 6.4 "같은 B_k에 대해 형식만 바꿔" |
+| 채점 단위 | demonstration. `--score_unit step`과 N = 1은 B_k 밖의 모든 step | spec 3.6, 3.9, 6.4 |
+| WebArena의 class set | ver1의 ReAct 형태와 같다: feedback 자신의 action이 채점 step의 class set에 더해지고, 채택되면 유지된다 | `boost/think.py` |
+| 읽은 demonstration의 loss 변화 | 채택된 round에만 기록한다(`read_loss`) | α = 0이면 모형이 그대로이다 |
 
 ## 확인한 것 / 아직 하지 않은 것 (2026-12-03)
 

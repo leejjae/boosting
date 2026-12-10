@@ -52,6 +52,61 @@ def v1_prompt(step_texts):
     return V1_PROMPT.format(steps='\n\n'.join(step_texts))
 
 
+# ---- spec_boosting2 3.5: one feedback per round, in a fixed format ------------------------------------------------------
+B2_HEAD = """You are studying expert demonstrations in an environment. A model that imitates the expert failed to predict the expert's action at the steps below. Your note will be put in the model's prompt at EVERY step of OTHER tasks of the same environment.
+
+{steps}
+
+"""
+B2_RULES = """Rules:
+- One lesson only. If the steps show different mistakes, write the one that is common to the most steps.
+- Do not write values that belong to one task (object numbers, locations, names, ids). Facts that hold in the whole environment are allowed.
+- Do not mention step numbers or these examples.
+Output only the {n} line{s}."""
+B2_FORMATS = {
+    # the default of spec_boosting2 3.5 (3): situation, action, evidence
+    'rule_evidence': ("""Write ONE lesson that would make the model choose the expert's action in situations like these, in exactly this format:
+Situation: <a condition that can be checked from what is observed>
+Action: <the kind of action to take>; <the kind of action not to take>
+Evidence: <one line: how the environment responded in the demonstrations>
+""", ('situation', 'action', 'evidence')),
+    # 6.4 ablation: situation and action, no evidence
+    'rule': ("""Write ONE lesson that would make the model choose the expert's action in situations like these, in exactly this format:
+Situation: <a condition that can be checked from what is observed>
+Action: <the kind of action to take>; <the kind of action not to take>
+""", ('situation', 'action')),
+    # 6.4 ablation: the environment's response only
+    'obs': ("""Write ONE fact about how this environment responds, which would make the model choose the expert's action in situations like these, in exactly this format:
+Observation: <one line: how the environment responded in the demonstrations>
+""", ('observation',)),
+}
+
+
+def b2_step_text(i, situation, expert_action, response=None, wrong_action=None, response_chars=600):
+    """One step of B_k as the writer sees it: the state, the expert action, the environment's response to it and (3.5 (2))
+    the wrong action the model gave the highest probability."""
+    s = f'### Step {i}\n{situation}\nEXPERT ACTION: {expert_action}'
+    if response:
+        r = ' '.join(str(response).split())
+        s += f'\nRESPONSE TO THE EXPERT ACTION: {r[:response_chars]}' + (' ...' if len(r) > response_chars else '')
+    if wrong_action is not None:
+        s += f"\nMODEL'S WRONG CHOICE: {wrong_action}"
+    return s
+
+
+def b2_prompt(step_texts, fmt='rule_evidence'):
+    body, labels = B2_FORMATS[fmt]
+    return (B2_HEAD.format(steps='\n\n'.join(step_texts)) + body
+            + B2_RULES.format(n=len(labels), s='' if len(labels) == 1 else 's'))
+
+
+def b2_well_formed(text, fmt='rule_evidence'):
+    """The labels of the format, each at the start of a line and in order."""
+    labels = B2_FORMATS[fmt][1]
+    pat = r'\s*' + r'.*\n\s*'.join(rf'{l}\s*:' for l in labels)
+    return bool(re.match(pat, text or '', re.I | re.S)) and len((text or '').strip().splitlines()) <= len(labels) + 2
+
+
 def v2_prompt(transition_texts):
     return V2_PROMPT.format(transitions='\n\n'.join(f'### Transition {i}\n{t}' for i, t in enumerate(transition_texts, 1)))
 

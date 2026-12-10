@@ -1,0 +1,76 @@
+"""End-to-end smoke of boosting2 in the ReAct form with no GPU, no vLLM and no WebArena site (the LLM is
+tests/fake_llm.FakeLLM): ver1/boost2.py -> ver1/stage1.py -> ver1/evaluate.py (4 arms). The games, the fake WebArena
+pool and Runner are those of tests/smoke_think_offline.py.
+
+  CUDA_VISIBLE_DEVICES= /workspace/venvs/jitrl/bin/python tests/smoke_b2_offline.py alfworld <out dir>
+  CUDA_VISIBLE_DEVICES= /workspace/venvs/webarena/bin/python tests/smoke_b2_offline.py webarena <out dir>
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import smoke_think_offline as S  # noqa: E402  (puts ROOT on sys.path, loads the fake LLM shim)
+
+
+class Fake(S.Fake):
+    def chat(self, sys_prompt, user_prompt, n=1, temperature=0.0, max_tokens=512, seed=None, stop=None):
+        if user_prompt.startswith('You are studying expert demonstrations') and 'in exactly this format' in user_prompt:
+            k = (seed or 0) % 97
+            if 'Observation: <' in user_prompt:
+                return [f'Observation: nothing is listed until the place is opened ({k}).'] * n
+            lines = [f'Situation: the target is not in sight ({k}).', 'Action: look at the closest place first; do not walk on.']
+            if 'Evidence: <' in user_prompt:
+                lines.append('Evidence: the place listed its contents.')
+            return ['\n'.join(lines)] * n
+        return super().chat(sys_prompt, user_prompt, n=n, temperature=temperature, max_tokens=max_tokens, seed=seed, stop=stop)
+
+
+S.FAKE = Fake(model='fake')
+S.SHIM.from_port = lambda port, **kw: S.FAKE
+
+
+def pipeline(env, out, demos, group, boost_extra=(), eval_extra=()):
+    B, St, E = S.load('boost2'), S.load('stage1'), S.load('evaluate')
+    d = out / 'boost'
+    S.run(B, '--env', env, '--demos', demos, '--n_demos', 3, '--B', 2, '--rounds', 6, '--groups', group, '--workers', 2,
+          '--policy', 'think', '--probes', 'rule,obs', '--out', d, *boost_extra)
+    rec = json.loads((d / f'{group}.json').read_text())
+    assert rec['status'] == 'complete' and rec['policy'] == 'think' and rec['method'] == 'boost2'
+    assert rec['feedbacks'], 'the fake notes move the action, so at least one must be adopted'
+    r0 = rec['rounds'][0]
+    assert set(r0['greedy']) == {'moved', 'fixed', 'broke', 'of'} and len(r0['probes']) == 2, r0
+    for r in rec['rounds']:
+        assert r['scoring_loss_after'] <= r['scoring_loss_before'] + 1e-9 and (r['alpha'] > 0) == (r['check'] > 0), r['round']
+    print(f"{env} boost2: {len(rec['feedbacks'])} feedbacks in {len(rec['rounds'])} rounds, alphas "
+          f"{[round(f['alpha'], 3) for f in rec['feedbacks']]}, loss {rec['stage0']['mean_step_loss']:.2f} -> {rec['final']['mean_step_loss']:.2f}"
+          + (f", class sets {rec['class_sets']}" if 'class_sets' in rec else ''))
+    S.run(St, '--env', env, '--boost', d, '--demos', demos, '--val_from', 3, '--n_val', 2, '--workers', 2, '--policy', 'think')
+    st = json.loads((d / 'stage1.json').read_text())
+    assert st['policy'] == 'think' and st['groups'][group]['n_steps'] > 0 and st['groups'][group]['n_feedbacks'] == len(rec['feedbacks'])
+    n_fb = len(rec['feedbacks'])
+    for arm in E.ARMS:
+        S.run(E, '--env', env, '--boost', d, '--demos', demos, '--arm', arm, '--limit', 2, '--policy', 'think',
+              '--out', d / 'eval', *eval_extra)
+        files = sorted((d / 'eval' / arm).rglob('task_*.json'))
+        assert len(files) == 2, (arm, len(files))
+        t = json.loads(files[0].read_text())
+        want = 1 + {'fewshot': 0, 'context': 1}.get(arm, n_fb)  # pi_theta + the prompts the arm reads
+        assert t['policy'] == 'think' and t['steps'] and all(len(s['greedy']) == want for s in t['steps']), (arm, want)
+        print(f"{env} {arm:8s} steps={len(t['steps'])} changed={sum(s['changed'] for s in t['steps'])}")
+
+
+def alfworld(out):
+    pipeline('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
+
+
+def webarena(out):
+    pool = S.web_fixture(out)
+    pipeline('webarena', out, pool, 'reddit', boost_extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1))
+
+
+if __name__ == '__main__':
+    {'alfworld': alfworld, 'webarena': webarena}[sys.argv[1]](Path(sys.argv[2]).resolve())
+    print('smoke ok')
