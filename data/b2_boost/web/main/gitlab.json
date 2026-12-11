@@ -1,0 +1,1875 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "gitlab",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "gitlab:593",
+  "gitlab:417",
+  "gitlab:171"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "demo",
+  "probes": [
+   "rule",
+   "obs"
+  ],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "proposals": 5,
+  "proposal_temperature": 0.7
+ },
+ "stage0": {
+  "mean_step_loss": 10.209177790394982,
+  "top1_rate": 0.35294117647058826,
+  "n_steps": 17,
+  "per_demo": {
+   "gitlab:593": {
+    "mean_loss": 1.1978992935247976,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 6.03345535646051,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 2.351839698213074,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "gitlab:417": {
+    "mean_loss": 11.667089348333509,
+    "top1_rate": 0.125,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": 6.751230350443544,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 25.75095791886528,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": 19.4006812266284,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 4.4158495952906955,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 5,
+      "loss": 11.541117789650867,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 6,
+      "loss": 14.823240413488953,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 7,
+      "loss": 10.653637492300335,
+      "top1": false,
+      "n_cands": 4
+     }
+    ]
+   },
+   "gitlab:171": {
+    "mean_loss": 35.91700629768652,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 13.946027402618293,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 1,
+      "loss": 57.88798519275475,
+      "top1": false,
+      "n_cands": 3
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: A textbox labeled \"Comment\" is present on a merge request page and is focused  \nAction: fill; scroll  \nEvidence: The expert filled the comment box with an at-mention, which resulted in the comment being entered into the textbox and new buttons becoming available.",
+   "alpha": 1.0,
+   "round": 2,
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "B": [
+    [
+     "gitlab:417",
+     3
+    ],
+    [
+     "gitlab:417",
+     6
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The model must create a milestone with a specified title while following case conventions (capitalization) required by the environment.  \nAction: fill with exact title case; avoid using incorrect capitalization  \nEvidence: The environment displayed the exact title \"Merge All Branches to Main\" as correct.",
+   "alpha": 0.764493465423584,
+   "round": 6,
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "B": [
+    [
+     "gitlab:593",
+     0
+    ],
+    [
+     "gitlab:593",
+     3
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task requires navigating to a specific section (e.g., Issues) or searching for information that is not visible on the current page.  \nAction: click on the relevant navigation link or menu item; do not generate unsolicited responses or guesses about repository names.  \nEvidence: The expert clicked on the \"Issues\" link to access the necessary section for the task.",
+   "alpha": 1.0,
+   "round": 7,
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "B": [
+    [
+     "gitlab:593",
+     0
+    ],
+    [
+     "gitlab:171",
+     0
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task is to create a milestone, and the current page is the milestones overview page  \nAction: Click the \"New milestone\" link; do not click on project navigation or search elements  \nEvidence: The environment responded by opening the new milestone creation page when the \"New milestone\" link was clicked",
+   "alpha": 0.7548909187316895,
+   "round": 10,
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "B": [
+    [
+     "gitlab:593",
+     1
+    ],
+    [
+     "gitlab:593",
+     2
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "g": 1.0,
+     "loss": 57.88798519275475,
+     "action": "send_msg_to_user('Based on the repositories shown on the page, here are the full names of repositories where you made contributions and they got less than 5 stars:\\n\\n1. Byte Blaze / a11y-syntax-highlighting (1 star)\\n2. Byte Blaze / a11y-webring.club (2 stars)\\n3. Byte Blaze / accessible-html-content-patterns (1 star)\\n4. Byte Blaze / cloud-to-butt (0 stars)\\n5. Byte Blaze / dotfiles (0 stars)\\n6. Byte Blaze / ericwbailey.website (2 stars)\\n7. Byte Blaze / gimmiethat.space (0 stars)\\n8. Byte Blaze / remove-board-movement-events-from-the-github-issue-timeline (0 stars)\\n9. Byte Blaze / solarized-prism-theme (0 stars)\\n10. Byte Blaze / timeit (0 stars)')",
+     "wrong_action": "click('314')",
+     "wrong_prob": 0.5798800014562753
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "g": 0.9999999999934461,
+     "loss": 25.75095791886528,
+     "action": "click('114')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.9999999999934461
+    }
+   ],
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:593"
+    ],
+    "n_steps": 7
+   },
+   "mean_loss": 10.209177790394982,
+   "top1_rate": 0.35294117647058826,
+   "per_demo_loss": {
+    "gitlab:593": 1.1978992935247976,
+    "gitlab:417": 11.667089348333509,
+    "gitlab:171": 35.91700629768652
+   },
+   "feedback": "Situation: The task involves retrieving or filtering specific repository information, and the page shows a search box labeled \"Search GitLab\".  \nAction: send_msg_to_user; do not click  \nEvidence: The expert provided a list of repositories with contribution and star details based on page observation, and the model clicked instead.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6110,
+   "check": -3.1393325338611637,
+   "alpha": 0.0,
+   "scoring_loss_before": 8.460884019348846,
+   "scoring_loss_after": 8.460884019348846,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "grown_class_sets": 1,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 6.109044321135773,
+     "after": 6.109044321135773
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 2.351839698213074,
+     "after": 2.351839698213074
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 1,
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task involves identifying or navigating to specific repositories or merge requests, and the expert uses direct knowledge of repository names or merge request details not visible in the current page.  \nAction: send_msg_to_user; do not click or scroll.",
+     "well_formed": true,
+     "check": 7.690793965829489,
+     "alpha": 0.47819089889526367,
+     "scoring_loss_before": 8.385295054673584,
+     "scoring_loss_after": 5.666844980803832,
+     "reduction": 2.718450073869752,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 7
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Sending a direct message to the user using send_msg_to_user is the correct way to provide answers when no further navigation is required.",
+     "well_formed": true,
+     "check": -2.914712260457857,
+     "alpha": 0.0,
+     "scoring_loss_before": 8.385295054673584,
+     "scoring_loss_after": 8.385295054673584,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 10.209177790394982,
+   "excluded_steps": 2
+  },
+  {
+   "round": 2,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "g": 0.9999999962468908,
+     "loss": 19.4006812266284,
+     "action": "fill('816', '404 link')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.999999996246891
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "g": 0.9999996349532515,
+     "loss": 14.823240413488953,
+     "action": "fill('1079', '@Roshanjossey')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.9314585369420358
+    }
+   ],
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:171",
+     "gitlab:593"
+    ],
+    "n_steps": 9
+   },
+   "mean_loss": 10.209177790394982,
+   "top1_rate": 0.35294117647058826,
+   "per_demo_loss": {
+    "gitlab:593": 1.1978992935247976,
+    "gitlab:417": 11.667089348333509,
+    "gitlab:171": 35.91700629768652
+   },
+   "feedback": "Situation: A textbox labeled \"Comment\" is present on a merge request page and is focused  \nAction: fill; scroll  \nEvidence: The expert filled the comment box with an at-mention, which resulted in the comment being entered into the textbox and new buttons becoming available.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6629,
+   "check": 20.369709130806093,
+   "alpha": 1.0,
+   "scoring_loss_before": 80.23159075603428,
+   "scoring_loss_after": 63.82748212204019,
+   "reduction": 16.404108633994092,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 9
+   },
+   "grown_class_sets": 1,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 6.045738462448159,
+     "after": 4.429245741735198
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 2.351839698213074,
+     "after": 2.1045566389788943
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 13.946027402618293,
+     "after": 0.08326460471730822
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 57.88798519275475,
+     "after": 57.21041513660879
+    }
+   ],
+   "greedy": {
+    "moved": 3,
+    "fixed": 0,
+    "broke": 0,
+    "of": 9
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task requires interacting with a specific merge request, typically identified by a descriptive text such as \"404 link\", and the interface has a searchbox or comment box that matches the intended action.  \nAction: fill(); scroll()",
+     "well_formed": true,
+     "check": 30.20637107869465,
+     "alpha": 1.0,
+     "scoring_loss_before": 80.21930765004663,
+     "scoring_loss_after": 61.19211335641283,
+     "reduction": 19.027194293633798,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 9
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment allows interactions like filling in text boxes and clicking menu items to directly respond to a merge request after searching for it, indicating that these actions are necessary to complete the task rather than scrolling.",
+     "well_formed": true,
+     "check": 5.183152136500341,
+     "alpha": 0.19872140884399414,
+     "scoring_loss_before": 80.27230346804768,
+     "scoring_loss_after": 79.57260654430124,
+     "reduction": 0.6996969237464441,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 9
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 8,
+    "before": 93.54314238744442,
+    "after": 108.93123462724074
+   },
+   "mean_loss_after": 10.162277455840055,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.9334003401020131,
+    "gitlab:417": 13.616404328405093,
+    "gitlab:171": 28.646839870663047
+   },
+   "excluded_steps": 2
+  },
+  {
+   "round": 3,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "g": 0.9999999966809338,
+     "loss": 19.52358233510719,
+     "action": "fill('1079', '@Roshanjossey')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.9999999966633241
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "g": 0.999999980416689,
+     "loss": 17.748588113132783,
+     "action": "fill('816', '404 link')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.999999980416689
+    }
+   ],
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:171",
+     "gitlab:593"
+    ],
+    "n_steps": 9
+   },
+   "mean_loss": 10.162277455840055,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.9334003401020131,
+    "gitlab:417": 13.616404328405093,
+    "gitlab:171": 28.646839870663047
+   },
+   "feedback": "Situation: The task involves searching for a merge request with a specific topic or description.  \nAction: fill(textbox, search_term); scroll  \nEvidence: The environment responded with updated search results containing the relevant merge request after filling the search textbox.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6629,
+   "check": -1.4307883554556775,
+   "alpha": 0.0,
+   "scoring_loss_before": 64.3172235865887,
+   "scoring_loss_after": 64.3172235865887,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 9
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 4.919582203524128,
+     "after": 4.919582203524128
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 2.1045566389788943,
+     "after": 2.1045566389788943
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.0826696074768824,
+     "after": 0.0826696074768824
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 57.21041513660879,
+     "after": 57.21041513660879
+    }
+   ],
+   "greedy": {
+    "moved": 3,
+    "fixed": 0,
+    "broke": 0,
+    "of": 9
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task requires interacting with a merge request related to \"404 link\" and the search functionality is available to filter merge requests.  \nAction: fill('searchbox', '404 link'); scroll",
+     "well_formed": true,
+     "check": 2.3185173432684136,
+     "alpha": 0.15468835830688477,
+     "scoring_loss_before": 64.14563516248296,
+     "scoring_loss_after": 64.01417247191067,
+     "reduction": 0.13146269057229176,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 9
+     },
+     "grown_class_sets": 1
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment updates the search results dynamically as text is entered into a searchbox, allowing immediate interaction with relevant items.",
+     "well_formed": true,
+     "check": 2.216372588219056,
+     "alpha": 1.0,
+     "scoring_loss_before": 63.82688712479976,
+     "scoring_loss_after": 62.894601346070075,
+     "reduction": 0.9322857787296854,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 9
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 10.162277455840055,
+   "excluded_steps": 4
+  },
+  {
+   "round": 4,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "g": 0.9999997061068631,
+     "loss": 15.040049615623433,
+     "action": "click('1079')",
+     "wrong_action": "fill('1079', '@Roshanjossey')",
+     "wrong_prob": 0.9999651911336584
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "g": 0.9999974998385315,
+     "loss": 12.899155240765342,
+     "action": "click('923')",
+     "wrong_action": "click('574')",
+     "wrong_prob": 0.9998730624154863
+    }
+   ],
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:171",
+     "gitlab:593"
+    ],
+    "n_steps": 9
+   },
+   "mean_loss": 10.162277455840055,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.9334003401020131,
+    "gitlab:417": 13.616404328405093,
+    "gitlab:171": 28.646839870663047
+   },
+   "feedback": "Situation: When the task involves interacting with merge requests, the correct action is to click on the specific merge request item listed in the search results.  \nAction: click('menuitem'); do not fill('textbox')  \nEvidence: The environment responded with the correct merge request page only when a 'menuitem' was clicked, not when a 'textbox' was filled.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6528,
+   "check": -3.140290802960205,
+   "alpha": 0.0,
+   "scoring_loss_before": 64.27502423587649,
+   "scoring_loss_after": 64.27502423587649,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 9
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 4.8773828528119285,
+     "after": 4.8773828528119285
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 2.1045566389788943,
+     "after": 2.1045566389788943
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.0826696074768824,
+     "after": 0.0826696074768824
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 57.21041513660879,
+     "after": 57.21041513660879
+    }
+   ],
+   "greedy": {
+    "moved": 3,
+    "fixed": 0,
+    "broke": 0,
+    "of": 9
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When navigating to a merge request and the task involves interacting with comments or replies, the correct action is to locate and click the comment input box before providing a response.  \nAction: click('textbox'); fill('textbox', '@username')",
+     "well_formed": true,
+     "check": 4.654520480106975,
+     "alpha": 1.0,
+     "scoring_loss_before": 63.82748212204019,
+     "scoring_loss_after": 59.25957468696131,
+     "reduction": 4.5679074350788795,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 9
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking on merge request items in search results navigates to the merge request page and allows interaction with the comment section, while filling a searchbox directly does not.",
+     "well_formed": true,
+     "check": 0.9959780565988741,
+     "alpha": 0.22047090530395508,
+     "scoring_loss_before": 63.82688712479976,
+     "scoring_loss_after": 63.74604674040988,
+     "reduction": 0.08084038438988017,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 9
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 10.162277455840055,
+   "excluded_steps": 6
+  },
+  {
+   "round": 5,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "g": 0.9999915634335748,
+     "loss": 11.682935153782715,
+     "action": "click('1109')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.9963962027694064
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "g": 0.9995680321249666,
+     "loss": 7.747159335833937,
+     "action": "click('168')",
+     "wrong_action": "click('157')",
+     "wrong_prob": 0.997136315932775
+    }
+   ],
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:171",
+     "gitlab:593"
+    ],
+    "n_steps": 9
+   },
+   "mean_loss": 10.162277455840055,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.9334003401020131,
+    "gitlab:417": 13.616404328405093,
+    "gitlab:171": 28.646839870663047
+   },
+   "feedback": "Situation: The task requires navigating to merge requests where the user is a reviewer, and the interface has options for filtering or sorting based on review status.  \nAction: click on the item labeled \"Review requests for you\" or similar; do not click on the generic \"Merge requests\"  \nEvidence: Clicking \"Review requests for you\" led to the specific merge request page, while clicking \"Merge requests\" stayed on the general dashboard.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6742,
+   "check": -2.0777317838945613,
+   "alpha": 0.0,
+   "scoring_loss_before": 64.0911832484833,
+   "scoring_loss_after": 64.0911832484833,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 9
+   },
+   "grown_class_sets": 3,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 4.607681816751883,
+     "after": 4.607681816751883
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.9634955560800829,
+     "after": 1.9634955560800829
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.30959073904255147,
+     "after": 0.30959073904255147
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 57.21041513660879,
+     "after": 57.21041513660879
+    }
+   ],
+   "greedy": {
+    "moved": 4,
+    "fixed": 0,
+    "broke": 0,
+    "of": 9
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task involves navigating through a merge request to find the author's response and reply accordingly, requiring identification of interactive comment sections or author indicators on the page.  \nAction: click('Reply to comment' or similar interactive elements related to comments); avoid scroll actions when direct engagement elements are present.",
+     "well_formed": true,
+     "check": -6.053573123915772,
+     "alpha": 0.0,
+     "scoring_loss_before": 64.31886521881692,
+     "scoring_loss_after": 64.31886521881692,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 9
+     },
+     "grown_class_sets": 2
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking on a list item with the text \"Review requests for you\" correctly navigates to merge requests assigned for review, whereas clicking on other similar links like \"Merge requests\" does not.",
+     "well_formed": true,
+     "check": -6.540897138159925,
+     "alpha": 0.0,
+     "scoring_loss_before": 63.82748212204019,
+     "scoring_loss_after": 63.82748212204019,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 9
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 10.162277455840055,
+   "excluded_steps": 8
+  },
+  {
+   "round": 6,
+   "B": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "g": 0.988076520334942,
+     "loss": 4.429245741735198,
+     "action": "click('331')",
+     "wrong_action": "click('455')",
+     "wrong_prob": 0.7378283649267081
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "g": 0.8781002921310475,
+     "loss": 2.1045566389788943,
+     "action": "fill('602', 'Merge All Branches to Main')",
+     "wrong_action": "fill('602', 'Merge all branches to main')",
+     "wrong_prob": 0.8781002921310473
+    }
+   ],
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417"
+    ],
+    "n_steps": 10
+   },
+   "mean_loss": 10.162277455840055,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.9334003401020131,
+    "gitlab:417": 13.616404328405093,
+    "gitlab:171": 28.646839870663047
+   },
+   "feedback": "Situation: The model must create a milestone with a specified title while following case conventions (capitalization) required by the environment.  \nAction: fill with exact title case; avoid using incorrect capitalization  \nEvidence: The environment displayed the exact title \"Merge All Branches to Main\" as correct.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5762,
+   "check": 26.22271863511441,
+   "alpha": 0.764493465423584,
+   "scoring_loss_before": 165.85436304408012,
+   "scoring_loss_after": 147.99477897956658,
+   "reduction": 17.85958406451354,
+   "top1": {
+    "fixed": 0,
+    "broke": 1,
+    "of": 10
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 7.747159335833937,
+     "after": 15.163056011717783
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 24.289764832995342,
+     "after": 21.85225856269264
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 17.748588113132783,
+     "after": 0.8464241709947107
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 12.899155240765342,
+     "after": 13.532840458050083
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 15.040049615623433,
+     "after": 18.31623181412447
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 19.52358233510719,
+     "after": 15.880504434072021
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 11.682935153782715,
+     "after": 10.639386346287528
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.08226024725121125,
+     "after": 0.8496886346508563
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 56.84086816958818,
+     "after": 50.91438854697648
+    }
+   ],
+   "greedy": {
+    "moved": 5,
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When creating a milestone for a task with specific start and end dates, the correct action is to use the exact title provided in the task description.  \nAction: fill('Title', 'Merge All Branches to Main'); do not use a lowercase or altered version of the task name.",
+     "well_formed": true,
+     "check": 5.9195547782196,
+     "alpha": 0.6397261619567871,
+     "scoring_loss_before": 166.2239100037662,
+     "scoring_loss_after": 163.0507942473969,
+     "reduction": 3.173115756369299,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "grown_class_sets": 1
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment is case-sensitive when inputting text, as it accepted the expert's uppercase action but would not recognize a fully lowercase input as equivalent.",
+     "well_formed": true,
+     "check": -6.926878100125448,
+     "alpha": 0.0,
+     "scoring_loss_before": 165.94397492218553,
+     "scoring_loss_after": 165.94397492218553,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "grown_class_sets": 2
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 6.58228302621746,
+    "after": 3.889375753426619
+   },
+   "mean_loss_after": 8.934362043117247,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.5556251076323742,
+    "gitlab:417": 12.028837724742404,
+    "gitlab:171": 25.882038590813668
+   },
+   "excluded_steps": 8
+  },
+  {
+   "round": 7,
+   "B": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "g": 0.9693567604310067,
+     "loss": 3.4853432096402477,
+     "action": "click('331')",
+     "wrong_action": "click('455')",
+     "wrong_prob": 0.8240372555178533
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "g": 0.5724519651310147,
+     "loss": 0.8496886346508563,
+     "action": "scroll(0, 500)",
+     "wrong_action": "send_msg_to_user('The repositories where you made contributions and have less than 5 stars are: a11y-syntax-highlighting, accessible-html-content-patterns, cloud-to-butt, dotfiles, design, ericwbailey.website, gimmiethat.space, timeit.')",
+     "wrong_prob": 0.5724477312176753
+    }
+   ],
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:417"
+    ],
+    "n_steps": 8
+   },
+   "mean_loss": 8.934362043117247,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.5556251076323742,
+    "gitlab:417": 12.028837724742404,
+    "gitlab:171": 25.882038590813668
+   },
+   "feedback": "Situation: The task requires navigating to a specific section (e.g., Issues) or searching for information that is not visible on the current page.  \nAction: click on the relevant navigation link or menu item; do not generate unsolicited responses or guesses about repository names.  \nEvidence: The expert clicked on the \"Issues\" link to access the necessary section for the task.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5480,
+   "check": 39.4637527735625,
+   "alpha": 1.0,
+   "scoring_loss_before": 96.10604399955054,
+   "scoring_loss_after": 76.90895672747945,
+   "reduction": 19.197087272071087,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 8
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 15.163056011717783,
+     "after": 24.18077568713221
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 22.063560176747284,
+     "after": 6.7702718228674215
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.8464241709947107,
+     "after": 1.944044925039634e-10
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 13.532840458050083,
+     "after": 2.529891117751938
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 18.31623181412447,
+     "after": 22.419739541829163
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 15.880504434072021,
+     "after": 13.08222380797131
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 10.303426933844179,
+     "after": 7.926054749733011
+    }
+   ],
+   "greedy": {
+    "moved": 5,
+    "fixed": 1,
+    "broke": 0,
+    "of": 8
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task involves navigating to or interacting with specific project-related features like issues, merge requests, or milestones, but the current page is the dashboard or project overview  \nAction: click('link with project feature name'); send_msg_to_user",
+     "well_formed": true,
+     "check": 57.65918873040367,
+     "alpha": 0.7609524726867676,
+     "scoring_loss_before": 96.03956735892244,
+     "scoring_loss_after": 72.4721142246297,
+     "reduction": 23.567453134292734,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 8
+     },
+     "grown_class_sets": 3
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking on a list item with a link labeled \"Issues\" navigates to a project's issues page, allowing further interaction with issues, milestones, and other project-specific features.",
+     "well_formed": true,
+     "check": -3.1966158441706716,
+     "alpha": 0.0,
+     "scoring_loss_before": 96.23070179793923,
+     "scoring_loss_after": 96.23070179793923,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 8
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 9,
+    "before": 56.04188109395683,
+    "after": 59.929445135214735
+   },
+   "mean_loss_after": 8.049317756629069,
+   "per_demo_loss_after": {
+    "gitlab:593": 1.749023780718433,
+    "gitlab:417": 9.613619590934931,
+    "gitlab:171": 23.843139335092854
+   },
+   "excluded_steps": 8
+  },
+  {
+   "round": 8,
+   "B": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "g": 0.999994296267766,
+     "loss": 12.074389819505187,
+     "action": "click('331')",
+     "wrong_action": "click('514')",
+     "wrong_prob": 0.9209305925189546
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "g": 0.15489502215558426,
+     "loss": 0.16829442520598104,
+     "action": "fill('607', '2044-03-15')",
+     "wrong_action": "fill('607', 'March 15, 2044')",
+     "wrong_prob": 0.1548950221555843
+    }
+   ],
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417"
+    ],
+    "n_steps": 10
+   },
+   "mean_loss": 8.049317756629069,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 1.749023780718433,
+    "gitlab:417": 9.613619590934931,
+    "gitlab:171": 23.843139335092854
+   },
+   "feedback": "Situation: When entering a date in a textbox labeled with \"Use the arrow keys to pick a date\"  \nAction: fill with 'YYYY-MM-DD' format; do not fill with natural language dates like 'Month D, YYYY'  \nEvidence: The environment displayed '2044-03-15' as the selected date after entering it, confirming the expected format.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6207,
+   "check": -22.37100573787203,
+   "alpha": 0.0,
+   "scoring_loss_before": 125.65592148505242,
+   "scoring_loss_after": 125.65592148505242,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 24.247148727408987,
+     "after": 24.247148727408987
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 6.7702718228674215,
+     "after": 6.7702718228674215
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 1.944044925039634e-10,
+     "after": 1.944044925039634e-10
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 2.529891117751938,
+     "after": 2.529891117751938
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 22.419739541829163,
+     "after": 22.419739541829163
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 13.08222380797131,
+     "after": 13.08222380797131
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 7.926054749733011,
+     "after": 7.926054749733011
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.9957860485877577,
+     "after": 0.9957860485877577
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 47.68480566870842,
+     "after": 47.68480566870842
+    }
+   ],
+   "greedy": {
+    "moved": 3,
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When filling a date field in a form, and the field is associated with a date picker that expects an ISO 8601 date format  \nAction: Use format 'YYYY-MM-DD'; avoid using natural language date formats like 'Month DD, YYYY'",
+     "well_formed": true,
+     "check": -11.856937233457801,
+     "alpha": 0.0,
+     "scoring_loss_before": 124.61771071996534,
+     "scoring_loss_after": 124.61771071996534,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "grown_class_sets": 1
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment requires date inputs in the format 'YYYY-MM-DD' and automatically fills in the corresponding date display when correctly formatted.",
+     "well_formed": true,
+     "check": -0.7371553607804899,
+     "alpha": 0.0,
+     "scoring_loss_before": 124.66160836079047,
+     "scoring_loss_after": 124.66160836079047,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "grown_class_sets": 2
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 8.049317756629069,
+   "excluded_steps": 10
+  },
+  {
+   "round": 9,
+   "B": [
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "g": 0.0014719171430825906,
+     "loss": 0.0014730014772847966,
+     "action": "scroll(0, 500)",
+     "wrong_action": "send_msg_to_user('The repositories where you made contributions and have less than 5 stars are: a11y-syntax-highlighting, accessible-html-content-patterns, cloud-to-butt, dotfiles, design, ericwbailey.website, gimmiethat.space, timeit.')",
+     "wrong_prob": 0.001471332686840396
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "g": 0.0004821040683332667,
+     "loss": 0.0004822203178641571,
+     "action": "fill('602', 'Merge All Branches to Main')",
+     "wrong_action": "fill('602', 'Merge all branches to main')",
+     "wrong_prob": 0.0004821040683333878
+    }
+   ],
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:417"
+    ],
+    "n_steps": 8
+   },
+   "mean_loss": 8.049317756629069,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 1.749023780718433,
+    "gitlab:417": 9.613619590934931,
+    "gitlab:171": 23.843139335092854
+   },
+   "feedback": "Situation: The task involves entering a title for a milestone and requires matching exact capitalization and wording as specified.  \nAction: Use the exact title provided in the task; do not alter the capitalization or wording.  \nEvidence: The environment responded by displaying the entered title in the textbox and confirming it as the milestone title.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5402,
+   "check": -17.14348273971371,
+   "alpha": 0.0,
+   "scoring_loss_before": 77.02317045651532,
+   "scoring_loss_after": 77.02317045651532,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 8
+   },
+   "grown_class_sets": 1,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 24.18077568713221,
+     "after": 24.18077568713221
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 6.7702718228674215,
+     "after": 6.7702718228674215
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 1.944044925039634e-10,
+     "after": 1.944044925039634e-10
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 2.529891117751938,
+     "after": 2.529891117751938
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 22.53395327086502,
+     "after": 22.53395327086502
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 13.08222380797131,
+     "after": 13.08222380797131
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 7.926054749733011,
+     "after": 7.926054749733011
+    }
+   ],
+   "greedy": {
+    "moved": 3,
+    "fixed": 0,
+    "broke": 0,
+    "of": 8
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task requires specifying the exact title for a milestone in a case-sensitive field.  \nAction: Use the exact title provided in the task; do not modify or change the casing of the title.",
+     "well_formed": true,
+     "check": -9.396421531446926,
+     "alpha": 0.0,
+     "scoring_loss_before": 77.17437561755261,
+     "scoring_loss_after": 77.17437561755261,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 8
+     },
+     "grown_class_sets": 1
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment is case-sensitive in text inputs and requires exact capitalization to match expected values.",
+     "well_formed": true,
+     "check": 21.645414498118562,
+     "alpha": 1.0,
+     "scoring_loss_before": 76.90895672747945,
+     "scoring_loss_after": 66.54430614748286,
+     "reduction": 10.364650579996592,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 8
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 8.049317756629069,
+   "excluded_steps": 12
+  },
+  {
+   "round": 10,
+   "B": [
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('349')",
+     "wrong_action": null,
+     "wrong_prob": null
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('601')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417"
+    ],
+    "n_steps": 10
+   },
+   "mean_loss": 8.049317756629069,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 1.749023780718433,
+    "gitlab:417": 9.613619590934931,
+    "gitlab:171": 23.843139335092854
+   },
+   "feedback": "Situation: The task is to create a milestone, and the current page is the milestones overview page  \nAction: Click the \"New milestone\" link; do not click on project navigation or search elements  \nEvidence: The environment responded by opening the new milestone creation page when the \"New milestone\" link was clicked",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5779,
+   "check": 3.6763778672755687,
+   "alpha": 0.7548909187316895,
+   "scoring_loss_before": 124.59523539766515,
+   "scoring_loss_after": 122.48323308940692,
+   "reduction": 2.1120023082582264,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 24.18077568713221,
+     "after": 29.874469267442777
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 6.7702718228674215,
+     "after": 1.0664381503713987
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 1.944044925039634e-10,
+     "after": 2.4723044944607864e-07
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 2.529891117751938,
+     "after": 2.8232555352193236
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 22.419739541829163,
+     "after": 24.283833715745562
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 13.08222380797131,
+     "after": 11.54222410241578
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 7.926054749733011,
+     "after": 6.798258312031086
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.0014730014772847966,
+     "after": 0.0012065812793391473
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 47.68480566870842,
+     "after": 46.09354717767119
+    }
+   ],
+   "greedy": {
+    "moved": 3,
+    "fixed": 1,
+    "broke": 0,
+    "of": 10
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When the task involves creating a milestone for organizing issues and merge requests with specific start and due dates  \nAction: Click on the option to create a new milestone; do not interact with unrelated issue management elements",
+     "well_formed": true,
+     "check": -4.952740393498295,
+     "alpha": 0.0,
+     "scoring_loss_before": 124.59523539766515,
+     "scoring_loss_after": 124.59523539766515,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking on navigation links related to project management features, such as \"Issues\" and \"Milestones,\" leads to pages where milestones can be created and managed.",
+     "well_formed": true,
+     "check": 15.879509375016365,
+     "alpha": 0.5000567436218262,
+     "scoring_loss_before": 124.8056065221962,
+     "scoring_loss_after": 121.94726507487616,
+     "reduction": 2.8583414473200435,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 10
+     },
+     "grown_class_sets": 2
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 12.24316646502903,
+    "after": 10.726951758674893
+   },
+   "mean_loss_after": 7.835893226357753,
+   "per_demo_loss_after": {
+    "gitlab:593": 1.532421679810699,
+    "gitlab:417": 9.548559916307049,
+    "gitlab:171": 23.047376879475266
+   },
+   "excluded_steps": 12
+  }
+ ],
+ "started_utc": "2026-12-10T08:20:21.735334+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 2.0,
+  "mean_final": 2.5294117647058822
+ },
+ "completed_utc": "2026-12-10T08:35:03.376211+00:00",
+ "final": {
+  "mean_step_loss": 7.835893226357753,
+  "top1_rate": 0.5294117647058824,
+  "n_feedbacks": 4,
+  "rounds": 10,
+  "stop": "rounds",
+  "alpha_zero_rounds": 0.6,
+  "alpha_at_1": 0.5,
+  "alpha_between": 0.5,
+  "demos_read": 3,
+  "excluded_steps": 12
+ },
+ "llm_stats": {
+  "requests": 1568,
+  "sequences": 1055,
+  "prompt_tokens": 5778934,
+  "tokenize_calls": 1552,
+  "cached_tokens": 5756320,
+  "cache_fallbacks": 120,
+  "warmups": 393,
+  "reused_positions": 344,
+  "chat_calls": 345,
+  "chat_prompt_tokens": 1562490,
+  "chat_completion_tokens": 23927,
+  "complete_calls": 17,
+  "boundary_moved": 0
+ }
+}
