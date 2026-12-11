@@ -1,0 +1,1563 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "shopping",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping:468",
+  "shopping:126",
+  "shopping:24"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "demo",
+  "probes": [
+   "rule",
+   "obs"
+  ],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "proposals": 5,
+  "proposal_temperature": 0.7
+ },
+ "stage0": {
+  "mean_step_loss": 17.918295292269686,
+  "top1_rate": 0.4,
+  "n_steps": 10,
+  "per_demo": {
+   "shopping:468": {
+    "mean_loss": 5.542325514554796,
+    "top1_rate": 0.6666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 16.626976543664387,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "shopping:126": {
+    "mean_loss": 13.455822836120314,
+    "top1_rate": 0.2,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 16.303794808348403,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 4.115629920371015,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": 11.233271452161578,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": 35.62641799972057,
+      "top1": false,
+      "n_cands": 6
+     }
+    ]
+   },
+   "shopping:24": {
+    "mean_loss": 47.63843109921545,
+    "top1_rate": 0.5,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": 95.2768621984309,
+      "top1": false,
+      "n_cands": 7
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: When the task requires listing specific information from web page content and multiple relevant elements are present  \nAction: send_msg_to_user with detailed enumeration; avoid send_msg_to_user with vague or generic summaries  \nEvidence: The environment accepted detailed messages with enumerated examples (e.g., listing prices and models), but rejected overly brief responses.",
+   "alpha": 1.0,
+   "round": 1,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:24",
+     1
+    ],
+    [
+     "shopping:126",
+     4
+    ]
+   ]
+  },
+  {
+   "text": "Situation: When the task requires summarizing or reporting detailed observations from content such as reviews or product prices  \nAction: send_msg_to_user with a comprehensive summary of findings; send_msg_to_user with a simplified or incomplete summary  \nEvidence: The environment responds with \"NEW CONTENT: (none)\" indicating no new input is expected and full context must be used.",
+   "alpha": 1.0,
+   "round": 2,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:24",
+     1
+    ],
+    [
+     "shopping:126",
+     4
+    ]
+   ]
+  },
+  {
+   "text": "Situation: When the task is about finding product information but no relevant content is present in the current view  \nAction: click; fill  \nEvidence: The model's attempt to fill a search box failed because the task actually required navigating to a relevant category first.",
+   "alpha": 1.0,
+   "round": 3,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:24",
+     1
+    ],
+    [
+     "shopping:126",
+     1
+    ]
+   ]
+  },
+  {
+   "text": "Situation: When the task is about price-related information and the relevant content is not visible in the current view  \nAction: click; fill  \nEvidence: The model's attempt to fill a search field was unsuccessful, while the expert clicked on a menu item to navigate to the relevant category.",
+   "alpha": 0.5520234107971191,
+   "round": 4,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:24",
+     1
+    ],
+    [
+     "shopping:126",
+     1
+    ]
+   ]
+  },
+  {
+   "text": "Situation: When the task involves retrieving pricing information but no direct price-related content is in immediate view  \nAction: Navigate through relevant categories or links; Do not perform searches or assume content from unseen pages  \nEvidence: Timeout occurred when attempting to click an unseen element; no Canon printer prices were visible until navigation occurred",
+   "alpha": 0.7309050559997559,
+   "round": 5,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:24",
+     1
+    ],
+    [
+     "shopping:126",
+     1
+    ]
+   ]
+  },
+  {
+   "text": "Situation: A tab or section labeled \"Reviews\" contains user comments, and the task involves inspecting reviews for specific content.  \nAction: click; do not click on similar elements that do not indicate the review section.  \nEvidence: NEW CONTENT included \"Customer Reviews\", \"Review by Jay\", and \"Review by Joe\", confirming the correct review section was accessed.",
+   "alpha": 0.07403802871704102,
+   "round": 7,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:126",
+     4
+    ],
+    [
+     "shopping:24",
+     0
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task involves identifying specific user reviews, and a tab labeled \"Reviews\" with a count is present on the page.  \nAction: click on the \"Reviews\" tab; do not click on unrelated or visually similar elements.  \nEvidence: The environment responded with content displaying customer reviews after the \"Reviews\" tab was clicked.",
+   "alpha": 0.23847246170043945,
+   "round": 8,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:126",
+     4
+    ],
+    [
+     "shopping:24",
+     0
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "g": 1.0,
+     "loss": 95.2768621984309,
+     "action": "send_msg_to_user(\"After reviewing all the customer reviews on this page, I don't see any reviewers mentioning that the price is unfair. There are only two reviews visible: one from Jay who gave a 5-star rating and commented 'Nothing....everyday use.' and another from Josef Bürger who wrote in German 'Die Haflinger sind wie beschrieben und erwartet sehr gut' (which translates to 'The Haflinger are as described and expected very good'). Neither review mentions anything about the price being unfair.\")",
+     "wrong_action": "send_msg_to_user('After examining the reviews, there are no mentions of the price being unfair in the reviews provided.')",
+     "wrong_prob": 0.5180618671968893
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "g": 0.9999999999999997,
+     "loss": 35.62641799972057,
+     "action": "send_msg_to_user('Based on the search results, the price range of Canon photo printers in the One Stop Market varies from $2.56 (for the Canon PIXMA MG2120 Color Photo Printer) to $649.99 (for the Canon PIXMA iP4920 Premium Inkjet Photo Printer). The prices of various Canon photo printer models include: $184.99, $649.99, $599.99, $2.56, $500.42, $56.78, $208.99, $49.54, and $169.00.')",
+     "wrong_action": "send_msg_to_user(\"The price range of Canon photo printers in the One Stop Market is from $2.56 to $649.99.\")",
+     "wrong_prob": 0.5944685999314056
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 17.918295292269686,
+   "top1_rate": 0.4,
+   "per_demo_loss": {
+    "shopping:468": 5.542325514554796,
+    "shopping:126": 13.455822836120314,
+    "shopping:24": 47.63843109921545
+   },
+   "feedback": "Situation: When the task requires listing specific information from web page content and multiple relevant elements are present  \nAction: send_msg_to_user with detailed enumeration; avoid send_msg_to_user with vague or generic summaries  \nEvidence: The environment accepted detailed messages with enumerated examples (e.g., listing prices and models), but rejected overly brief responses.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6232,
+   "check": 0.25119514876641813,
+   "alpha": 1.0,
+   "scoring_loss_before": 16.626976543664387,
+   "scoring_loss_after": 16.37578139696393,
+   "reduction": 0.2511951467004572,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 16.626976543664387,
+     "after": 16.37578139696393
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 0,
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When the task requires specific details from multiple sources or items on the page and the visible content only shows a subset of information  \nAction: Provide a comprehensive summary of all relevant details found; avoid giving only a general or incomplete answer based on partial observations",
+     "well_formed": true,
+     "check": 5.47066079224184,
+     "alpha": 1.0,
+     "scoring_loss_before": 16.626976543664387,
+     "scoring_loss_after": 11.156329647113106,
+     "reduction": 5.470646896551282,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment provides additional context through detailed page content and reviewer comments, which is necessary for accurately answering questions about specific product details like price ranges or reviewer opinions.",
+     "well_formed": true,
+     "check": 5.361904748983583,
+     "alpha": 0.7126002311706543,
+     "scoring_loss_before": 16.501784323876606,
+     "scoring_loss_after": 12.972302606227842,
+     "reduction": 3.529481717648764,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 163.04225706889878,
+    "after": 183.31185371133589
+   },
+   "mean_loss_after": 19.968763510829984,
+   "per_demo_loss_after": {
+    "shopping:468": 5.458593798987977,
+    "shopping:126": 15.313993319829027,
+    "shopping:24": 53.370943556095376
+   },
+   "excluded_steps": 0
+  },
+  {
+   "round": 2,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "g": 1.0,
+     "loss": 98.94189885590151,
+     "action": "send_msg_to_user(\"After reviewing all the customer reviews on this page, I don't see any reviewers mentioning that the price is unfair. There are only two reviews visible: one from Jay who gave a 5-star rating and commented 'Nothing....everyday use.' and another from Josef Bürger who wrote in German 'Die Haflinger sind wie beschrieben und erwartet sehr gut' (which translates to 'The Haflinger are as described and expected very good'). Neither review mentions anything about the price being unfair.\")",
+     "wrong_action": "send_msg_to_user('After reviewing the two customer reviews provided, there are no mentions of the price being unfair in either review.')",
+     "wrong_prob": 0.5936381365738519
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "g": 0.9999999999999214,
+     "loss": 30.17371974936044,
+     "action": "send_msg_to_user('Based on the search results, the price range of Canon photo printers in the One Stop Market varies from $2.56 (for the Canon PIXMA MG2120 Color Photo Printer) to $649.99 (for the Canon PIXMA iP4920 Premium Inkjet Photo Printer). The prices of various Canon photo printer models include: $184.99, $649.99, $599.99, $2.56, $500.42, $56.78, $208.99, $49.54, and $169.00.')",
+     "wrong_action": "send_msg_to_user(\"$2.56 to $649.99\")",
+     "wrong_prob": 0.8112386962252371
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 19.968763510829984,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 5.458593798987977,
+    "shopping:126": 15.313993319829027,
+    "shopping:24": 53.370943556095376
+   },
+   "feedback": "Situation: When the task requires summarizing or reporting detailed observations from content such as reviews or product prices  \nAction: send_msg_to_user with a comprehensive summary of findings; send_msg_to_user with a simplified or incomplete summary  \nEvidence: The environment responds with \"NEW CONTENT: (none)\" indicating no new input is expected and full context must be used.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6175,
+   "check": 1.239234807547541,
+   "alpha": 1.0,
+   "scoring_loss_before": 16.37578139696393,
+   "scoring_loss_after": 15.136546683218485,
+   "reduction": 1.2392347137454447,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 16.37578139696393,
+     "after": 15.136546683218485
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 0,
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When the task requires detailed information about specific elements (such as price range or content of reviews) and the visible elements do not explicitly provide that information  \nAction: send_msg_to_user with a comprehensive summary based on the observed elements; avoid sending a simplified or truncated response that omits key details",
+     "well_formed": true,
+     "check": 5.747288549713154,
+     "alpha": 0.6617417335510254,
+     "scoring_loss_before": 16.37551937888301,
+     "scoring_loss_after": 13.047370245887317,
+     "reduction": 3.3281491329956925,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 1
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment includes detailed textual information within its page content that the model must extract and summarize rather than just outputting raw or incomplete data.",
+     "well_formed": true,
+     "check": 5.355195379668142,
+     "alpha": 0.5941367149353027,
+     "scoring_loss_before": 16.25015244521911,
+     "scoring_loss_after": 13.365971531855465,
+     "reduction": 2.8841809133636467,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 190.08979625418618,
+    "after": 232.9584194834915
+   },
+   "mean_loss_after": 24.809496616670998,
+   "per_demo_loss_after": {
+    "shopping:468": 5.045515561072828,
+    "shopping:126": 19.453675018509358,
+    "shopping:24": 67.84502219547235
+   },
+   "excluded_steps": 0
+  },
+  {
+   "round": 3,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "g": 1.0,
+     "loss": 115.23546287462784,
+     "action": "send_msg_to_user(\"After reviewing all the customer reviews on this page, I don't see any reviewers mentioning that the price is unfair. There are only two reviews visible: one from Jay who gave a 5-star rating and commented 'Nothing....everyday use.' and another from Josef Bürger who wrote in German 'Die Haflinger sind wie beschrieben und erwartet sehr gut' (which translates to 'The Haflinger are as described and expected very good'). Neither review mentions anything about the price being unfair.\")",
+     "wrong_action": "send_msg_to_user('Based on the reviews provided, no reviewers mention the price being unfair.')",
+     "wrong_prob": 0.999999956291498
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "g": 1.0,
+     "loss": 39.66223773059482,
+     "action": "click('1953')",
+     "wrong_action": "fill('388', 'Canon photo printer')",
+     "wrong_prob": 1.0
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 24.809496616670998,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 5.045515561072828,
+    "shopping:126": 19.453675018509358,
+    "shopping:24": 67.84502219547235
+   },
+   "feedback": "Situation: When the task is about finding product information but no relevant content is present in the current view  \nAction: click; fill  \nEvidence: The model's attempt to fill a search box failed because the task actually required navigating to a relevant category first.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5983,
+   "check": 3.001839949386782,
+   "alpha": 1.0,
+   "scoring_loss_before": 15.136546683218485,
+   "scoring_loss_after": 12.134711035767793,
+   "reduction": 3.001835647450692,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 15.136546683218485,
+     "after": 12.134711035767793
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 0,
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When the task asks about a price-related aspect and only a few reviews are visible, it is necessary to analyze the content of the reviews for price mentions; do not assume no mentions without reviewing the content.  \nAction: click('link with reviews'); do not send_msg_to_user without first clicking the reviews link.",
+     "well_formed": true,
+     "check": 1.0022944795616118,
+     "alpha": 1.0,
+     "scoring_loss_before": 15.136546683218485,
+     "scoring_loss_after": 14.134252396390634,
+     "reduction": 1.0022942868278513,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The model should interact with page elements using their semantic roles or accessible names, not hardcoded IDs, as the environment generates dynamic IDs for elements.",
+     "well_formed": true,
+     "check": 3.2503830548808237,
+     "alpha": 1.0,
+     "scoring_loss_before": 15.136546683218485,
+     "scoring_loss_after": 11.886169379082352,
+     "reduction": 3.2503773041361335,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 233.5055124099669,
+    "after": 250.83080221447477
+   },
+   "mean_loss_after": 26.296551325024257,
+   "per_demo_loss_after": {
+    "shopping:468": 4.0449036785892645,
+    "shopping:126": 22.174513280582772,
+    "shopping:24": 69.97911790578044
+   },
+   "excluded_steps": 0
+  },
+  {
+   "round": 4,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "g": 1.0,
+     "loss": 116.95040367681231,
+     "action": "send_msg_to_user(\"After reviewing all the customer reviews on this page, I don't see any reviewers mentioning that the price is unfair. There are only two reviews visible: one from Jay who gave a 5-star rating and commented 'Nothing....everyday use.' and another from Josef Bürger who wrote in German 'Die Haflinger sind wie beschrieben und erwartet sehr gut' (which translates to 'The Haflinger are as described and expected very good'). Neither review mentions anything about the price being unfair.\")",
+     "wrong_action": "send_msg_to_user('Based on the reviews provided, no reviewers mention the price being unfair.')",
+     "wrong_prob": 0.9999991055534481
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "g": 1.0,
+     "loss": 61.932502535142234,
+     "action": "click('1953')",
+     "wrong_action": "fill('388', 'Canon photo printer')",
+     "wrong_prob": 1.0
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 26.296551325024257,
+   "top1_rate": 0.4,
+   "per_demo_loss": {
+    "shopping:468": 4.0449036785892645,
+    "shopping:126": 22.174513280582772,
+    "shopping:24": 69.97911790578044
+   },
+   "feedback": "Situation: When the task is about price-related information and the relevant content is not visible in the current view  \nAction: click; fill  \nEvidence: The model's attempt to fill a search field was unsuccessful, while the expert clicked on a menu item to navigate to the relevant category.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5983,
+   "check": 7.377313607571441,
+   "alpha": 0.5520234107971191,
+   "scoring_loss_before": 12.50900076341189,
+   "scoring_loss_after": 8.688472844419207,
+   "reduction": 3.820527918992683,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 1,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 12.50900076341189,
+     "after": 8.688472844419207
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 1,
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task involves identifying or navigating to a specific product category or item, but no direct mention of it exists on the current page.  \nAction: Explore related navigation menus or subcategories; do not assume direct visibility or search for text without interacting with the site structure.",
+     "well_formed": true,
+     "check": 6.623314185827073,
+     "alpha": 0.502769947052002,
+     "scoring_loss_before": 12.509004326422833,
+     "scoring_loss_after": 9.413748348353714,
+     "reduction": 3.095255978069119,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 2
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking on menu items or links with IDs like '1671' or '1953' leads to pages containing product details or categories, while the model incorrectly interacts with search fields or misinterprets UI elements.",
+     "well_formed": true,
+     "check": 0.3733296228914079,
+     "alpha": 1.0,
+     "scoring_loss_before": 12.134711035767793,
+     "scoring_loss_after": 11.761381838349779,
+     "reduction": 0.3733291974180144,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 252.5701007124773,
+    "after": 277.0081454728629
+   },
+   "mean_loss_after": 28.569661831728205,
+   "per_demo_loss_after": {
+    "shopping:468": 2.8961576148064023,
+    "shopping:126": 25.595905010995914,
+    "shopping:24": 74.51431020894165
+   },
+   "excluded_steps": 0
+  },
+  {
+   "round": 5,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "g": 1.0,
+     "loss": 125.14513381120733,
+     "action": "send_msg_to_user(\"After reviewing all the customer reviews on this page, I don't see any reviewers mentioning that the price is unfair. There are only two reviews visible: one from Jay who gave a 5-star rating and commented 'Nothing....everyday use.' and another from Josef Bürger who wrote in German 'Die Haflinger sind wie beschrieben und erwartet sehr gut' (which translates to 'The Haflinger are as described and expected very good'). Neither review mentions anything about the price being unfair.\")",
+     "wrong_action": "send_msg_to_user('Based on the reviews provided, no reviewers mention the price being unfair.')",
+     "wrong_prob": 0.9999999946430923
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "g": 1.0,
+     "loss": 74.35177213766183,
+     "action": "click('1953')",
+     "wrong_action": "fill('388', 'Canon photo printer')",
+     "wrong_prob": 1.0
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 28.569661831728205,
+   "top1_rate": 0.4,
+   "per_demo_loss": {
+    "shopping:468": 2.8961576148064023,
+    "shopping:126": 25.595905010995914,
+    "shopping:24": 74.51431020894165
+   },
+   "feedback": "Situation: When the task involves retrieving pricing information but no direct price-related content is in immediate view  \nAction: Navigate through relevant categories or links; Do not perform searches or assume content from unseen pages  \nEvidence: Timeout occurred when attempting to click an unseen element; no Canon printer prices were visible until navigation occurred",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5983,
+   "check": 4.455771602934028,
+   "alpha": 0.7309050559997559,
+   "scoring_loss_before": 8.688475093474647,
+   "scoring_loss_after": 5.751227313948893,
+   "reduction": 2.9372477795257543,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 1,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 8.688472844419207,
+     "after": 5.436775882439578
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 2.2490554394015085e-06,
+     "after": 0.31445143150931454
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 1,
+    "fixed": 0,
+    "broke": 1,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When the task asks for information about product price ranges or mentions of price in reviews, but the visible content does not directly provide such details in the current page.  \nAction: search or navigate to relevant product categories or reviews; do not assume or infer price information from incomplete or unrelated content.",
+     "well_formed": true,
+     "check": 0.18721367624688734,
+     "alpha": 1.0,
+     "scoring_loss_before": 8.688472844419207,
+     "scoring_loss_after": 8.570363895033225,
+     "reduction": 0.1181089493859826,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking elements with specific IDs or test IDs may result in timeout errors if those elements are not properly recognized or rendered by the page.",
+     "well_formed": true,
+     "check": 2.9284615559586684,
+     "alpha": 0.07362890243530273,
+     "scoring_loss_before": 8.688472844419207,
+     "scoring_loss_after": 8.574391004877072,
+     "reduction": 0.11408183954213591,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 277.81883826900076,
+    "after": 316.09935249756086
+   },
+   "mean_loss_after": 32.185057981150976,
+   "per_demo_loss_after": {
+    "shopping:468": 1.9170757713162976,
+    "shopping:126": 30.935048301516225,
+    "shopping:24": 80.71205549498985
+   },
+   "excluded_steps": 0
+  },
+  {
+   "round": 6,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "g": 1.0,
+     "loss": 126.98992567423596,
+     "action": "send_msg_to_user(\"After reviewing all the customer reviews on this page, I don't see any reviewers mentioning that the price is unfair. There are only two reviews visible: one from Jay who gave a 5-star rating and commented 'Nothing....everyday use.' and another from Josef Bürger who wrote in German 'Die Haflinger sind wie beschrieben und erwartet sehr gut' (which translates to 'The Haflinger are as described and expected very good'). Neither review mentions anything about the price being unfair.\")",
+     "wrong_action": "send_msg_to_user('Based on the reviews provided, no reviewers mention the price being unfair.')",
+     "wrong_prob": 0.967752436043743
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "g": 1.0,
+     "loss": 93.36205121530547,
+     "action": "click('1953')",
+     "wrong_action": "fill('388', 'Canon photo printer')",
+     "wrong_prob": 1.0
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 32.185057981150976,
+   "top1_rate": 0.4,
+   "per_demo_loss": {
+    "shopping:468": 1.9170757713162976,
+    "shopping:126": 30.935048301516225,
+    "shopping:24": 80.71205549498985
+   },
+   "feedback": "Situation: When the task requires identifying specific product information, and the current page does not contain relevant data, the model should navigate further instead of making conclusions based on incomplete data.  \nAction: click; not send_msg_to_user  \nEvidence: The expert clicked on a menu item to navigate deeper into the site, while the model prematurely concluded based on the initial page.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5983,
+   "check": -1.7430801240564386,
+   "alpha": 0.0,
+   "scoring_loss_before": 5.751227313948893,
+   "scoring_loss_after": 5.751227313948893,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 5.436775882439578,
+     "after": 5.436775882439578
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.31445143150931454,
+     "after": 0.31445143150931454
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 1,
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task asks about price-related information but no price discussions are present in visible content or reviews  \nAction: send_msg_to_user with an accurate summary of the absence of relevant price mentions; avoid making assumptions or fabricating information about prices",
+     "well_formed": true,
+     "check": 5.336693803142482,
+     "alpha": 1.0,
+     "scoring_loss_before": 5.751227313948893,
+     "scoring_loss_after": 1.1481739497256753,
+     "reduction": 4.603053364223218,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment does not always visually confirm clicks on links or menu items, and some actions result in new content being loaded dynamically without full page refreshes.",
+     "well_formed": true,
+     "check": 3.4723269678801736,
+     "alpha": 1.0,
+     "scoring_loss_before": 5.751227313948893,
+     "scoring_loss_after": 3.082929202659483,
+     "reduction": 2.6682981112894097,
+     "top1": {
+      "fixed": 0,
+      "broke": 1,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 32.185057981150976,
+   "excluded_steps": 2
+  },
+  {
+   "round": 7,
+   "B": [
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "g": 1.0,
+     "loss": 60.230296686158056,
+     "action": "send_msg_to_user('Based on the search results, the price range of Canon photo printers in the One Stop Market varies from $2.56 (for the Canon PIXMA MG2120 Color Photo Printer) to $649.99 (for the Canon PIXMA iP4920 Premium Inkjet Photo Printer). The prices of various Canon photo printer models include: $184.99, $649.99, $599.99, $2.56, $500.42, $56.78, $208.99, $49.54, and $169.00.')",
+     "wrong_action": "send_msg_to_user(\"The price range of Canon photo printers in the One Stop Market, based on the visible items, is from $2.56 (Canon PIXMA MG2120 Color Photo Printer) to $649.99 (Canon PIXMA iP4920 Premium Inkjet Photo Printer). Other listed prices include $184.99, $599.99, $500.42, $56.78, $208.99, $49.54, $11.77, $56.04, $7.95, and $169.00.\")",
+     "wrong_prob": 0.9780357373299371
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "g": 0.9999999999999989,
+     "loss": 34.434185315743754,
+     "action": "click('1671')",
+     "wrong_action": "click('1670')",
+     "wrong_prob": 0.9999999999952559
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 32.185057981150976,
+   "top1_rate": 0.4,
+   "per_demo_loss": {
+    "shopping:468": 1.9170757713162976,
+    "shopping:126": 30.935048301516225,
+    "shopping:24": 80.71205549498985
+   },
+   "feedback": "Situation: A tab or section labeled \"Reviews\" contains user comments, and the task involves inspecting reviews for specific content.  \nAction: click; do not click on similar elements that do not indicate the review section.  \nEvidence: NEW CONTENT included \"Customer Reviews\", \"Review by Jay\", and \"Review by Joe\", confirming the correct review section was accessed.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6267,
+   "check": 0.17651260971834648,
+   "alpha": 0.07403802871704102,
+   "scoring_loss_before": 5.751227313948893,
+   "scoring_loss_after": 5.744579048673118,
+   "reduction": 0.0066482652757748895,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 5.436775882439578,
+     "after": 5.448210893342997
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.31445143150931454,
+     "after": 0.2963681553301205
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 0,
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: A tab or link labeled \"Reviews\" with a number in parentheses is present and focused.  \nAction: click(\"Reviews tab or link\"); do not click unrelated elements like search buttons or product details.",
+     "well_formed": true,
+     "check": 2.962456269535958,
+     "alpha": 1.0,
+     "scoring_loss_before": 5.751227313948893,
+     "scoring_loss_after": 3.815734715252536,
+     "reduction": 1.935492598696357,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment selects reviewers or content by interacting with the specific tab or element that contains the reviews or mentioned data, not the adjacent or visually similar elements.",
+     "well_formed": true,
+     "check": 3.1033433684262275,
+     "alpha": 1.0,
+     "scoring_loss_before": 5.751227313948893,
+     "scoring_loss_after": 2.948408175317022,
+     "reduction": 2.802819138631871,
+     "top1": {
+      "fixed": 0,
+      "broke": 1,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 316.09935249756086,
+    "after": 320.25335143657196
+   },
+   "mean_loss_after": 32.59979304852451,
+   "per_demo_loss_after": {
+    "shopping:468": 1.9148596828910394,
+    "shopping:126": 31.4692256409978,
+    "shopping:24": 81.45361161579147
+   },
+   "excluded_steps": 2
+  },
+  {
+   "round": 8,
+   "B": [
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "g": 1.0,
+     "loss": 61.160810966321066,
+     "action": "send_msg_to_user('Based on the search results, the price range of Canon photo printers in the One Stop Market varies from $2.56 (for the Canon PIXMA MG2120 Color Photo Printer) to $649.99 (for the Canon PIXMA iP4920 Premium Inkjet Photo Printer). The prices of various Canon photo printer models include: $184.99, $649.99, $599.99, $2.56, $500.42, $56.78, $208.99, $49.54, and $169.00.')",
+     "wrong_action": "send_msg_to_user(\"The price range of Canon photo printers in the One Stop Market, based on the visible items, is from $2.56 (Canon PIXMA MG2120 Color Photo Printer) to $649.99 (Canon PIXMA iP4920 Premium Inkjet Photo Printer). Other listed prices include $184.99, $599.99, $500.42, $56.78, $208.99, $49.54, $11.77, $56.04, $7.95, and $169.00.\")",
+     "wrong_prob": 0.9806984459859565
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "g": 0.9999999999999996,
+     "loss": 35.43035107879941,
+     "action": "click('1671')",
+     "wrong_action": "click('1670')",
+     "wrong_prob": 0.9999999999987437
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 32.59979304852451,
+   "top1_rate": 0.4,
+   "per_demo_loss": {
+    "shopping:468": 1.9148596828910394,
+    "shopping:126": 31.4692256409978,
+    "shopping:24": 81.45361161579147
+   },
+   "feedback": "Situation: The task involves identifying specific user reviews, and a tab labeled \"Reviews\" with a count is present on the page.  \nAction: click on the \"Reviews\" tab; do not click on unrelated or visually similar elements.  \nEvidence: The environment responded with content displaying customer reviews after the \"Reviews\" tab was clicked.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6267,
+   "check": 0.7531816729086799,
+   "alpha": 0.23847246170043945,
+   "scoring_loss_before": 5.744579048673118,
+   "scoring_loss_after": 5.65390023068581,
+   "reduction": 0.0906788179873077,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 5.448210893342997,
+     "after": 5.468199202119665
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.2963681553301205,
+     "after": 0.18570102856614445
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 0,
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: A tab or element contains the text \"Reviews\" and a number in parentheses indicating the count of reviews.  \nAction: click on the \"Reviews\" tab; do not click on unrelated or duplicate elements near it.",
+     "well_formed": true,
+     "check": 0.04315756336682195,
+     "alpha": 0.034451961517333984,
+     "scoring_loss_before": 5.744579048673118,
+     "scoring_loss_after": 5.743831520185413,
+     "reduction": 0.0007475284877047628,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking on interactive elements like tabs or links correctly updates the page content to display the targeted information, such as reviews or details.",
+     "well_formed": true,
+     "check": 4.025047288701623,
+     "alpha": 1.0,
+     "scoring_loss_before": 5.744579048673118,
+     "scoring_loss_after": 2.1660038962046695,
+     "reduction": 3.5785751524684484,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 321.2505454565202,
+    "after": 333.4249500566312
+   },
+   "mean_loss_after": 33.9078850287317,
+   "per_demo_loss_after": {
+    "shopping:468": 1.8846334102286033,
+    "shopping:126": 33.31127163847969,
+    "shopping:24": 83.43429593211637
+   },
+   "excluded_steps": 2
+  },
+  {
+   "round": 9,
+   "B": [
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "g": 1.0,
+     "loss": 64.4979049164343,
+     "action": "send_msg_to_user('Based on the search results, the price range of Canon photo printers in the One Stop Market varies from $2.56 (for the Canon PIXMA MG2120 Color Photo Printer) to $649.99 (for the Canon PIXMA iP4920 Premium Inkjet Photo Printer). The prices of various Canon photo printer models include: $184.99, $649.99, $599.99, $2.56, $500.42, $56.78, $208.99, $49.54, and $169.00.')",
+     "wrong_action": "send_msg_to_user(\"The price range of Canon photo printers in the One Stop Market, based on the visible items, is from $2.56 (Canon PIXMA MG2120 Color Photo Printer) to $649.99 (Canon PIXMA iP4920 Premium Inkjet Photo Printer). Other listed prices include $184.99, $599.99, $500.42, $56.78, $208.99, $49.54, $11.77, $56.04, $7.95, and $169.00.\")",
+     "wrong_prob": 0.9895521294193318
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "g": 1.0,
+     "loss": 38.58325195878547,
+     "action": "click('1671')",
+     "wrong_action": "click('1670')",
+     "wrong_prob": 0.9999999999999809
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "mean_loss": 33.9078850287317,
+   "top1_rate": 0.4,
+   "per_demo_loss": {
+    "shopping:468": 1.8846334102286033,
+    "shopping:126": 33.31127163847969,
+    "shopping:24": 83.43429593211637
+   },
+   "feedback": "Situation: When a task involves reviewing user feedback or mentions of specific products, look for a section labeled \"Reviews\" that indicates active content or user comments.  \nAction: click on the \"Reviews\" tab or related element; do not click on unrelated UI elements like search or cart.  \nEvidence: The URL changed and new content appeared when the expert clicked, showing customer reviews including mentions of price and user experiences.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6267,
+   "check": -0.2953041142919283,
+   "alpha": 0.0,
+   "scoring_loss_before": 5.65390023068581,
+   "scoring_loss_after": 5.65390023068581,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 5.468199202119665,
+     "after": 5.468199202119665
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.18570102856614445,
+     "after": 0.18570102856614445
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 0,
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: A tabpanel contains the text \"Reviews\" and a count of items in parentheses, with the tab being selected and expanded.  \nAction: click; do not click on nearby elements that are not explicitly associated with the reviews section.",
+     "well_formed": true,
+     "check": 0.16013464539093183,
+     "alpha": 0.28667402267456055,
+     "scoring_loss_before": 5.65390023068581,
+     "scoring_loss_after": 5.631030582568378,
+     "reduction": 0.02286964811743175,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking on interactive elements such as tabs or links often triggers new content to load, revealing additional information relevant to the task.",
+     "well_formed": true,
+     "check": 0.3056253187266673,
+     "alpha": 0.37490224838256836,
+     "scoring_loss_before": 5.65390023068581,
+     "scoring_loss_after": 5.596938358973132,
+     "reduction": 0.0569618717126783,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 33.9078850287317,
+   "excluded_steps": 4
+  },
+  {
+   "round": 10,
+   "B": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "g": 0.9957811774317131,
+     "loss": 5.468199202119665,
+     "action": "fill('386', 'DkRgVNY Lace Spcling Lingerie')",
+     "wrong_action": "fill('386', 'DkRgVNY Lace Spcling Lingerie Womens Sexy Hollow Out Underwear Bodysuit One Piece Snap Crotch Clubwear Teddy Bodysuit')",
+     "wrong_prob": 0.5264076148094703
+    },
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "g": 0.7215759441809129,
+     "loss": 1.27860994685863,
+     "action": "click('929')",
+     "wrong_action": "click('910')",
+     "wrong_prob": 0.7215759441809123
+    }
+   ],
+   "read_demos": [
+    "shopping:468",
+    "shopping:126"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "shopping:24"
+    ],
+    "n_steps": 2
+   },
+   "mean_loss": 33.9078850287317,
+   "top1_rate": 0.4,
+   "per_demo_loss": {
+    "shopping:468": 1.8846334102286033,
+    "shopping:126": 33.31127163847969,
+    "shopping:24": 83.43429593211637
+   },
+   "feedback": "Situation: A combobox with autocomplete is available for entering search terms, and the task involves adding an item to a wish list.  \nAction: Fill the search combobox with the product name; do not include unnecessary descriptive details in the search input.  \nEvidence: The search combobox accepted the partial product name and allowed navigation to results.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5502,
+   "check": -16.953066375243576,
+   "alpha": 0.0,
+   "scoring_loss_before": 174.5072513371376,
+   "scoring_loss_after": 174.5072513371376,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 2
+   },
+   "grown_class_sets": 1,
+   "scoring_steps": [
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "before": 38.58325195878547,
+     "after": 38.58325195878547
+    },
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "before": 135.92399937835214,
+     "after": 135.92399937835214
+    }
+   ],
+   "greedy": {
+    "moved": 2,
+    "fixed": 0,
+    "broke": 1,
+    "of": 2
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The combobox with autocomplete is available for entering search terms, and only part of the item name is needed to select it.  \nAction: fill; avoid typing the full product description when a partial match suffices.",
+     "well_formed": true,
+     "check": -1.2247251185682222,
+     "alpha": 0.0,
+     "scoring_loss_before": 166.37218755520541,
+     "scoring_loss_after": 166.37218755520541,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "grown_class_sets": 1
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment allows partial input completion in the search combobox, making it unnecessary to type the full product name.",
+     "well_formed": true,
+     "check": -2.9855630281764634,
+     "alpha": 0.0,
+     "scoring_loss_before": 168.2760583446682,
+     "scoring_loss_after": 168.2760583446682,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 33.9078850287317,
+   "excluded_steps": 6
+  }
+ ],
+ "started_utc": "2026-12-10T10:26:33.219449+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 2.6,
+  "mean_final": 4.7
+ },
+ "completed_utc": "2026-12-10T10:34:47.729709+00:00",
+ "final": {
+  "mean_step_loss": 33.9078850287317,
+  "top1_rate": 0.4,
+  "n_feedbacks": 7,
+  "rounds": 10,
+  "stop": "rounds",
+  "alpha_zero_rounds": 0.3,
+  "alpha_at_1": 0.42857142857142855,
+  "alpha_between": 0.5714285714285714,
+  "demos_read": 3,
+  "excluded_steps": 6
+ },
+ "llm_stats": {
+  "requests": 1553,
+  "sequences": 1234,
+  "prompt_tokens": 6975423,
+  "tokenize_calls": 978,
+  "cached_tokens": 6872560,
+  "cache_fallbacks": 69,
+  "warmups": 250,
+  "reused_positions": 4801,
+  "chat_calls": 176,
+  "chat_prompt_tokens": 941052,
+  "chat_completion_tokens": 14361,
+  "complete_calls": 10,
+  "boundary_moved": 0
+ }
+}

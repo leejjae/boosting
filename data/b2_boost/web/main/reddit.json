@@ -1,0 +1,1823 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "reddit",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "reddit:623",
+  "reddit:604",
+  "reddit:583"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "demo",
+  "probes": [
+   "rule",
+   "obs"
+  ],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "proposals": 5,
+  "proposal_temperature": 0.7
+ },
+ "stage0": {
+  "mean_step_loss": 22.952728749660974,
+  "top1_rate": 0.2631578947368421,
+  "n_steps": 19,
+  "per_demo": {
+   "reddit:623": {
+    "mean_loss": 42.40850731927832,
+    "top1_rate": 0.3333333333333333,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 11.102565490122903,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 1.0829248317940874,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 15.308386553319119,
+      "top1": false,
+      "n_cands": 6
+     },
+     {
+      "t": 4,
+      "loss": 226.9571670404338,
+      "top1": false,
+      "n_cands": 7
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "reddit:604": {
+    "mean_loss": 20.656734965819023,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 14.76921394152894,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 17.67660320891741,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 58.3300481078204,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": 8.515936084820018,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 13.741994544663937,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 10.906613907163443,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   },
+   "reddit:583": {
+    "mean_loss": 8.244341790424922,
+    "top1_rate": 0.42857142857142855,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 17.394210761894005,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 12.999776033401943,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 11.408268479585676,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 6,
+      "loss": 15.908137258092827,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: The task involves posting a detailed question in a forum where background information and specific requests are necessary for a meaningful response  \nAction: fill('body textbox'); NOT click('navigation link')  \nEvidence: The expert's filled body text was retained in the submission preview, while the model's incorrect choice was dismissed as incomplete or irrelevant",
+   "alpha": 0.5267033576965332,
+   "round": 1,
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "B": [
+    [
+     "reddit:623",
+     4
+    ],
+    [
+     "reddit:604",
+     2
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task involves submitting a detailed question to a forum, and the user has already filled in the title field  \nAction: fill('Body', a detailed and context-rich explanation of the question) ; do not take actions like clicking on unrelated links or filling the body with vague or overly general text  \nEvidence: The environment shows a \"Create submission\" page with a \"Body\" textbox that accepted a detailed explanation as part of a successful submission",
+   "alpha": 0.6577877998352051,
+   "round": 2,
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "B": [
+    [
+     "reddit:623",
+     4
+    ],
+    [
+     "reddit:604",
+     2
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The expert provides a task that requires creating or submitting content with specific text, and the model encounters fields to fill in without clear labels.  \nAction: Use the exact wording from the task to fill in the field; do not alter or paraphrase it.  \nEvidence: Filling in the description with the exact phrase from the task resulted in successful creation of the forum description.",
+   "alpha": 0.37021875381469727,
+   "round": 5,
+   "read_demos": [
+    "reddit:604",
+    "reddit:583"
+   ],
+   "B": [
+    [
+     "reddit:604",
+     0
+    ],
+    [
+     "reddit:583",
+     4
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task involves posting a question and the page contains a form with labeled input fields including a \"Title\" field that is marked as required  \nAction: fill the \"Title\" input field; do not click on navigation links  \nEvidence: The expert filled the \"Title\" field with the question, and the environment responded by updating the textbox value with the input",
+   "alpha": 0.045178890228271484,
+   "round": 7,
+   "read_demos": [
+    "reddit:604"
+   ],
+   "B": [
+    [
+     "reddit:604",
+     0
+    ],
+    [
+     "reddit:604",
+     1
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "g": 1.0,
+     "loss": 226.9571670404338,
+     "action": "fill('143', \"Hi everyone,\\n\\nMy partner's birthday is coming up in a few weeks, and I want to get them something really special and meaningful this year. We've been together for 2 years, and I'm looking for gift ideas that show how much I care.\\n\\nSome background: They enjoy photography, hiking, cooking, and reading fantasy novels. They've mentioned wanting to try new experiences rather than accumulating more stuff, but I'm open to either physical gifts or experiences.\\n\\nMy budget is around $100-200, but I'm flexible for the right gift. I've considered a cooking class, a custom photo album of our memories, or maybe a weekend getaway, but I'm not sure what would be most meaningful.\\n\\nHas anyone had success with similar gifts? What meaningful gifts have you given or received in a relationship that were well-received?\\n\\nThanks in advance for your advice!\")",
+     "wrong_action": "fill('143', 'I need help figuring out a meaningful birthday gift for my partner. They have very specific interests, and I want to make sure the gift is thoughtful and well-received. Any suggestions or advice on what makes a gift meaningful in a relationship?')",
+     "wrong_prob": 0.5862553353087271
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "g": 1.0,
+     "loss": 58.3300481078204,
+     "action": "fill('142', 'I am looking for the current state-of-the-art repositories for web navigation agents. Specifically, I am interested in agents that can autonomously navigate websites and perform tasks. Any recommendations for GitHub repositories, research papers, or projects in this area would be greatly appreciated.')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 1.0
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:583"
+    ],
+    "n_steps": 7
+   },
+   "mean_loss": 22.952728749660974,
+   "top1_rate": 0.2631578947368421,
+   "per_demo_loss": {
+    "reddit:623": 42.40850731927832,
+    "reddit:604": 20.656734965819023,
+    "reddit:583": 8.244341790424922
+   },
+   "feedback": "Situation: The task involves posting a detailed question in a forum where background information and specific requests are necessary for a meaningful response  \nAction: fill('body textbox'); NOT click('navigation link')  \nEvidence: The expert's filled body text was retained in the submission preview, while the model's incorrect choice was dismissed as incomplete or irrelevant",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 7625,
+   "check": 18.82667569123655,
+   "alpha": 0.5267033576965332,
+   "scoring_loss_before": 57.63362547017249,
+   "scoring_loss_after": 49.227341692727464,
+   "reduction": 8.406283777445026,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 7
+   },
+   "grown_class_sets": 1,
+   "scoring_steps": [
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 17.394210761894005,
+     "after": 17.800868363134057
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 12.999776033401943,
+     "after": 12.670505653880262
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 11.331501416783711,
+     "after": 0.4757652274212134
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": 15.908137258092827,
+     "after": 18.280202448291927
+    }
+   ],
+   "greedy": {
+    "moved": 1,
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task involves posting a detailed question in a subreddit, and the model is at a page with both a title textbox and a body textbox.  \nAction: fill('body textbox') with a detailed explanation; do not fill with a vague or generic question.",
+     "well_formed": true,
+     "check": 82.44190785762966,
+     "alpha": 0.6440072059631348,
+     "scoring_loss_before": 57.633635635717084,
+     "scoring_loss_after": 14.716134599721023,
+     "reduction": 42.91750103599606,
+     "top1": {
+      "fixed": 3,
+      "broke": 1,
+      "of": 7
+     },
+     "grown_class_sets": 2
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment requires detailed and contextual content in the \"Body\" textbox to properly form a submission, not just a title or brief message.",
+     "well_formed": true,
+     "check": 83.71759971232962,
+     "alpha": 0.589327335357666,
+     "scoring_loss_before": 57.633635635717084,
+     "scoring_loss_after": 14.79176696135504,
+     "reduction": 42.84186867436205,
+     "top1": {
+      "fixed": 2,
+      "broke": 1,
+      "of": 7
+     },
+     "grown_class_sets": 2
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 12,
+    "before": 378.7092646631915,
+    "after": 368.81844281122807
+   },
+   "mean_loss_after": 22.002409710734494,
+   "per_demo_loss_after": {
+    "reddit:623": 41.51843275322071,
+    "reddit:604": 19.951307715317288,
+    "reddit:583": 7.032477384675352
+   },
+   "excluded_steps": 0
+  },
+  {
+   "round": 2,
+   "B": [
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "g": 1.0,
+     "loss": 224.5126327231499,
+     "action": "fill('143', \"Hi everyone,\\n\\nMy partner's birthday is coming up in a few weeks, and I want to get them something really special and meaningful this year. We've been together for 2 years, and I'm looking for gift ideas that show how much I care.\\n\\nSome background: They enjoy photography, hiking, cooking, and reading fantasy novels. They've mentioned wanting to try new experiences rather than accumulating more stuff, but I'm open to either physical gifts or experiences.\\n\\nMy budget is around $100-200, but I'm flexible for the right gift. I've considered a cooking class, a custom photo album of our memories, or maybe a weekend getaway, but I'm not sure what would be most meaningful.\\n\\nHas anyone had success with similar gifts? What meaningful gifts have you given or received in a relationship that were well-received?\\n\\nThanks in advance for your advice!\")",
+     "wrong_action": "fill('143', 'I need help figuring out a meaningful birthday gift for my partner. They have very specific interests, and I want to make sure the gift is thoughtful and well-received. Any suggestions or advice on what makes a gift meaningful in a relationship?')",
+     "wrong_prob": 0.7331244745896071
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "g": 1.0,
+     "loss": 57.99387108828796,
+     "action": "fill('142', 'I am looking for the current state-of-the-art repositories for web navigation agents. Specifically, I am interested in agents that can autonomously navigate websites and perform tasks. Any recommendations for GitHub repositories, research papers, or projects in this area would be greatly appreciated.')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 1.0
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:583"
+    ],
+    "n_steps": 7
+   },
+   "mean_loss": 22.002409710734494,
+   "top1_rate": 0.3157894736842105,
+   "per_demo_loss": {
+    "reddit:623": 41.51843275322071,
+    "reddit:604": 19.951307715317288,
+    "reddit:583": 7.032477384675352
+   },
+   "feedback": "Situation: The task involves submitting a detailed question to a forum, and the user has already filled in the title field  \nAction: fill('Body', a detailed and context-rich explanation of the question) ; do not take actions like clicking on unrelated links or filling the body with vague or overly general text  \nEvidence: The environment shows a \"Create submission\" page with a \"Body\" textbox that accepted a detailed explanation as part of a successful submission",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 7625,
+   "check": 35.72131776650926,
+   "alpha": 0.6577877998352051,
+   "scoring_loss_before": 49.227341692727464,
+   "scoring_loss_after": 32.29710765905156,
+   "reduction": 16.9302340336759,
+   "top1": {
+    "fixed": 1,
+    "broke": 1,
+    "of": 7
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 17.800868363134057,
+     "after": 17.487051272634496
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 12.670505653880262,
+     "after": 12.340536933535327
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.4757652274212134,
+     "after": 2.331263446836245
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": 18.280202448291927,
+     "after": 0.13825600604549848
+    }
+   ],
+   "greedy": {
+    "moved": 2,
+    "fixed": 1,
+    "broke": 0,
+    "of": 7
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task involves submitting a detailed question to a subreddit, and the page contains both a title textbox and a body textbox.  \nAction: fill('body textbox'); NOT click('links in the navigation sidebar')",
+     "well_formed": true,
+     "check": 65.91447300782716,
+     "alpha": 0.7258772850036621,
+     "scoring_loss_before": 49.227341692727464,
+     "scoring_loss_after": 13.851814735868444,
+     "reduction": 35.37552695685902,
+     "top1": {
+      "fixed": 2,
+      "broke": 1,
+      "of": 7
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: In this environment, when submitting a post, users are expected to provide a detailed body of text in the \"Body\" textbox to elaborate on the title and context of their submission.",
+     "well_formed": true,
+     "check": 22.330124658189174,
+     "alpha": 1.0,
+     "scoring_loss_before": 49.227341692727464,
+     "scoring_loss_after": 34.197250878635,
+     "reduction": 15.03009081409246,
+     "top1": {
+      "fixed": 0,
+      "broke": 1,
+      "of": 7
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 12,
+    "before": 369.15406049799867,
+    "after": 325.10780586835443
+   },
+   "mean_loss_after": 18.81078492249505,
+   "per_demo_loss_after": {
+    "reddit:623": 39.7015445570915,
+    "reddit:604": 14.483089754300911,
+    "reddit:583": 4.6138725227216515
+   },
+   "excluded_steps": 0
+  },
+  {
+   "round": 3,
+   "B": [
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "g": 1.0,
+     "loss": 218.7925028493804,
+     "action": "fill('143', \"Hi everyone,\\n\\nMy partner's birthday is coming up in a few weeks, and I want to get them something really special and meaningful this year. We've been together for 2 years, and I'm looking for gift ideas that show how much I care.\\n\\nSome background: They enjoy photography, hiking, cooking, and reading fantasy novels. They've mentioned wanting to try new experiences rather than accumulating more stuff, but I'm open to either physical gifts or experiences.\\n\\nMy budget is around $100-200, but I'm flexible for the right gift. I've considered a cooking class, a custom photo album of our memories, or maybe a weekend getaway, but I'm not sure what would be most meaningful.\\n\\nHas anyone had success with similar gifts? What meaningful gifts have you given or received in a relationship that were well-received?\\n\\nThanks in advance for your advice!\")",
+     "wrong_action": "fill('143', 'I need advice on choosing a meaningful birthday gift for my partner. I want to make sure the gift is thoughtful and shows how much I care. Any suggestions for unique or personalized gifts that would be appreciated?')",
+     "wrong_prob": 0.8128918060921647
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "g": 1.0,
+     "loss": 38.294456459286415,
+     "action": "fill('142', 'I am looking for the current state-of-the-art repositories for web navigation agents. Specifically, I am interested in agents that can autonomously navigate websites and perform tasks. Any recommendations for GitHub repositories, research papers, or projects in this area would be greatly appreciated.')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.9999999930638405
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:583"
+    ],
+    "n_steps": 7
+   },
+   "mean_loss": 18.81078492249505,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 39.7015445570915,
+    "reddit:604": 14.483089754300911,
+    "reddit:583": 4.6138725227216515
+   },
+   "feedback": "Situation: The task involves submitting a detailed question to a subreddit, and the page includes a \"Body\" textbox that requires elaboration beyond the title  \nAction: fill('Body textbox'); NOT click('links in navigation or sidebar')  \nEvidence: The expert action resulted in successful submission of a detailed body text, while the model's wrong choice filled only a brief message or clicked irrelevant navigation elements.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 7594,
+   "check": -1.9463208111119208,
+   "alpha": 0.0,
+   "scoring_loss_before": 32.29710765905156,
+   "scoring_loss_after": 32.29710765905156,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 17.487051272634496,
+     "after": 17.487051272634496
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 12.340536933535327,
+     "after": 12.340536933535327
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 2.331263446836245,
+     "after": 2.331263446836245
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": 0.13825600604549848,
+     "after": 0.13825600604549848
+    }
+   ],
+   "greedy": {
+    "moved": 2,
+    "fixed": 1,
+    "broke": 0,
+    "of": 7
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The model needs to submit a detailed question in the body textbox to get advice or information from the subreddit community  \nAction: fill('Body textbox with a detailed explanation and context'); click('Submit' or navigation links instead of filling the body with content)",
+     "well_formed": true,
+     "check": 8.430987359335987,
+     "alpha": 0.7066311836242676,
+     "scoring_loss_before": 32.29710891719185,
+     "scoring_loss_after": 27.191318415110267,
+     "reduction": 5.105790502081582,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "grown_class_sets": 1
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment requires users to provide detailed and contextualized content in the \"Body\" textbox to properly express their request or question when creating a submission.",
+     "well_formed": true,
+     "check": 28.030879908533695,
+     "alpha": 0.5958952903747559,
+     "scoring_loss_before": 32.29710765905156,
+     "scoring_loss_after": 17.7859570506392,
+     "reduction": 14.511150608412361,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 7
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 18.81078492249505,
+   "excluded_steps": 2
+  },
+  {
+   "round": 4,
+   "B": [
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "g": 0.9999999745627518,
+     "loss": 17.487051272634496,
+     "action": "fill('121', 'PlantsForCatParents')",
+     "wrong_action": "fill('126', 'Cat parents & plant lovers')",
+     "wrong_prob": 0.9999999745627519
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "g": 0.9999992809584564,
+     "loss": 14.14534670110994,
+     "action": "click('600')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.9999992809584562
+    }
+   ],
+   "read_demos": [
+    "reddit:604",
+    "reddit:583"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:623"
+    ],
+    "n_steps": 6
+   },
+   "mean_loss": 18.81078492249505,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 39.7015445570915,
+    "reddit:604": 14.483089754300911,
+    "reddit:583": 4.6138725227216515
+   },
+   "feedback": "Situation: A form field is focused and another field is being filled with the same value that was already given to the focused field  \nAction: Fill the focused field; do not fill another field  \nEvidence: The model mistakenly filled a different field than the focused one, leading to incomplete input in the target task.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5918,
+   "check": -7.1841504499252915,
+   "alpha": 0.0,
+   "scoring_loss_before": 238.66983462569823,
+   "scoring_loss_after": 238.66983462569823,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 12.157965829986225,
+     "after": 12.157965829986225
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 1.854358809999198,
+     "after": 1.854358809999198
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 5.994713529506261,
+     "after": 5.994713529506261
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 218.66279645620654,
+     "after": 218.66279645620654
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 2,
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task involves filling in a field labeled \"Title\" or equivalent, and the name of the forum or post is already provided in another field.  \nAction: Fill the \"Title\" field with the same value as the name; do not fill the \"Description\" or other unrelated fields.",
+     "well_formed": true,
+     "check": 0.03410375147764122,
+     "alpha": 0.028751850128173828,
+     "scoring_loss_before": 238.06079493345464,
+     "scoring_loss_after": 238.06030337596272,
+     "reduction": 0.0004915574919266419,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "grown_class_sets": 2
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: When a field or element is described with a label or surrounding text that matches the intent of the action, that element should be selected or interacted with, regardless of its name or type.",
+     "well_formed": true,
+     "check": -6.7863484812713155,
+     "alpha": 0.0,
+     "scoring_loss_before": 238.75805715487292,
+     "scoring_loss_after": 238.75805715487292,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "grown_class_sets": 2
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 18.81078492249505,
+   "excluded_steps": 4
+  },
+  {
+   "round": 5,
+   "B": [
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "g": 0.9999965260503149,
+     "loss": 12.57021837352379,
+     "action": "click('62')",
+     "wrong_action": "click('42')",
+     "wrong_prob": 0.9999965260503151
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "g": 0.9999956290795141,
+     "loss": 12.340536933535327,
+     "action": "fill('126', 'Cat parents & plan lovers')",
+     "wrong_action": "fill('126', 'Cat parents & plant lovers')",
+     "wrong_prob": 0.9999956290795141
+    }
+   ],
+   "read_demos": [
+    "reddit:604",
+    "reddit:583"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:623"
+    ],
+    "n_steps": 6
+   },
+   "mean_loss": 18.81078492249505,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 39.7015445570915,
+    "reddit:604": 14.483089754300911,
+    "reddit:583": 4.6138725227216515
+   },
+   "feedback": "Situation: The expert provides a task that requires creating or submitting content with specific text, and the model encounters fields to fill in without clear labels.  \nAction: Use the exact wording from the task to fill in the field; do not alter or paraphrase it.  \nEvidence: Filling in the description with the exact phrase from the task resulted in successful creation of the forum description.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5746,
+   "check": 4.972400826815925,
+   "alpha": 0.37021875381469727,
+   "scoring_loss_before": 241.56665499670237,
+   "scoring_loss_after": 240.35308849138656,
+   "reduction": 1.2135665053158107,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 12.157965829986225,
+     "after": 12.685975229736357
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 1.854358809999198,
+     "after": 0.7391252461089619
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 5.415335919993981,
+     "after": 4.851106944301266
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 222.13899443672295,
+     "after": 222.07688107123997
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "greedy": {
+    "moved": 3,
+    "fixed": 1,
+    "broke": 0,
+    "of": 6
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: A search box or input field is present for submitting content to a forum or webpage, and the task involves posting a specific question or content.  \nAction: Use the 'click' action on the 'Submit' button; do not click on navigation links unrelated to submission.",
+     "well_formed": true,
+     "check": -3.63974367832995,
+     "alpha": 0.0,
+     "scoring_loss_before": 237.98379096683388,
+     "scoring_loss_after": 237.98379096683388,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "grown_class_sets": 2
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment retains filled content in form fields for the same task, allowing subsequent actions to build on prior inputs.",
+     "well_formed": true,
+     "check": -0.8624445741415534,
+     "alpha": 0.0,
+     "scoring_loss_before": 240.58420873919925,
+     "scoring_loss_after": 240.58420873919925,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 13,
+    "before": 119.19564618485703,
+    "after": 120.20042556535
+   },
+   "mean_loss_after": 18.976500739828236,
+   "per_demo_loss_after": {
+    "reddit:623": 40.05884808189776,
+    "reddit:604": 14.980650914988024,
+    "reddit:583": 4.330931439345981
+   },
+   "excluded_steps": 4
+  },
+  {
+   "round": 6,
+   "B": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "g": 0.9999969057816299,
+     "loss": 12.685975229736357,
+     "action": "click('42')",
+     "wrong_action": "click('62')",
+     "wrong_prob": 0.9999969057816299
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "g": 0.9999928464311789,
+     "loss": 11.847899189969134,
+     "action": "click('379')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.9999928464311789
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:583"
+    ],
+    "n_steps": 7
+   },
+   "mean_loss": 18.976500739828236,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 40.05884808189776,
+    "reddit:604": 14.980650914988024,
+    "reddit:583": 4.330931439345981
+   },
+   "feedback": "Situation: The task involves posting a question or asking for advice in a subreddit, but the model incorrectly clicks on general navigation links instead of the relevant forum section.  \nAction: Click on the specific forum or subreddit link for the relevant topic; do not click on general \"Submit\" or \"Home\" buttons.  \nEvidence: The expert clicked on a forum link (e.g., \"relationship_advice\") leading to the relevant subreddit, while the model clicked on unrelated navigation elements.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6106,
+   "check": -6.156808634867744,
+   "alpha": 0.0,
+   "scoring_loss_before": 30.316520901168513,
+   "scoring_loss_after": 30.316520901168513,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "grown_class_sets": 1,
+   "scoring_steps": [
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": 8.25746646525112e-07,
+     "after": 8.25746646525112e-07
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 18.588933163337753,
+     "after": 18.588933163337753
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 7.80652798121215,
+     "after": 7.80652798121215
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 3.7720616905215887,
+     "after": 3.7720616905215887
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": 0.14899724035037476,
+     "after": 0.14899724035037476
+    }
+   ],
+   "greedy": {
+    "moved": 3,
+    "fixed": 1,
+    "broke": 1,
+    "of": 7
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task involves navigating to a specific forum or subreddit to post a question, and the available options include a list of forums or categories.  \nAction: Click on a forum or category link that aligns with the topic of the question; do not click on general navigation or submission buttons that do not lead to the appropriate context.",
+     "well_formed": true,
+     "check": 0.7128701241176634,
+     "alpha": 0.006474018096923828,
+     "scoring_loss_before": 30.316520075421867,
+     "scoring_loss_after": 30.314270779479116,
+     "reduction": 0.0022492959427502512,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Navigating to a specific subreddit (like 'relationship_advice') is required to post in it, rather than clicking general navigation links like 'Forums' or 'Home'.",
+     "well_formed": true,
+     "check": 0.7038586940685874,
+     "alpha": 0.005698680877685547,
+     "scoring_loss_before": 30.316520901168513,
+     "scoring_loss_after": 30.314562354566107,
+     "reduction": 0.0019585466024061304,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 18.976500739828236,
+   "excluded_steps": 6
+  },
+  {
+   "round": 7,
+   "B": [
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "g": 0.9999908320226437,
+     "loss": 11.59979386786335,
+     "action": "click('62')",
+     "wrong_action": "click('42')",
+     "wrong_prob": 0.9999908320226439
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "g": 0.9999764536694061,
+     "loss": 10.656540563067535,
+     "action": "fill('137', 'What is the SOTA web navigation agent repo?')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.9999764536694064
+    }
+   ],
+   "read_demos": [
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:583",
+     "reddit:623"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 18.976500739828236,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 40.05884808189776,
+    "reddit:604": 14.980650914988024,
+    "reddit:583": 4.330931439345981
+   },
+   "feedback": "Situation: The task involves posting a question and the page contains a form with labeled input fields including a \"Title\" field that is marked as required  \nAction: fill the \"Title\" input field; do not click on navigation links  \nEvidence: The expert filled the \"Title\" field with the question, and the environment responded by updating the textbox value with the input",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5302,
+   "check": 3.017816320977916,
+   "alpha": 0.045178890228271484,
+   "scoring_loss_before": 271.48934126007475,
+   "scoring_loss_after": 271.4333058574281,
+   "reduction": 0.05603540264667117,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 12.685975229736357,
+     "after": 12.710446081438697
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.7391252461089619,
+     "after": 0.7003503442714013
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 5.073754087657379,
+     "after": 4.975742668520991
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 222.67396662115024,
+     "after": 222.7582942488942
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 18.588933163337753,
+     "after": 18.54482221529755
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 7.80652798121215,
+     "after": 7.699278303288698
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 3.7720616905215887,
+     "after": 4.003363219290406
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": 0.14899724035037476,
+     "after": 0.04100877642615863
+    }
+   ],
+   "greedy": {
+    "moved": 5,
+    "fixed": 2,
+    "broke": 0,
+    "of": 13
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task requires posting a question, and the page contains a form with labeled input fields including \"Title\" and a text field marked as required.  \nAction: fill('Title field', 'question text'); click(navigation link)",
+     "well_formed": true,
+     "check": 11.422909338265017,
+     "alpha": 1.0,
+     "scoring_loss_before": 271.7024822607237,
+     "scoring_loss_after": 265.3822695363276,
+     "reduction": 6.320212724396072,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "grown_class_sets": 2
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: Clicking the \"Submit\" link (from the main navigation) opens a submission form where the user can enter a title, and the form includes a clearly labeled \"Title\" field that must be filled in to create a submission.",
+     "well_formed": true,
+     "check": -0.9631176248060633,
+     "alpha": 0.0,
+     "scoring_loss_before": 271.43976819850445,
+     "scoring_loss_after": 271.43976819850445,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "grown_class_sets": 2
+    }
+   ],
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 6,
+    "before": 89.91132247922823,
+    "after": 90.16297468117368
+   },
+   "mean_loss_after": 19.031383186242195,
+   "per_demo_loss_after": {
+    "reddit:623": 40.19080555718755,
+    "reddit:604": 15.02716244686228,
+    "reddit:583": 4.3269246449004015
+   },
+   "excluded_steps": 6
+  },
+  {
+   "round": 8,
+   "B": [
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "g": 0.999989603959606,
+     "loss": 11.474085555660997,
+     "action": "click('62')",
+     "wrong_action": "click('42')",
+     "wrong_prob": 0.9999896039596061
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "g": 0.9999741423291457,
+     "loss": 10.562903256181414,
+     "action": "fill('137', 'What is the SOTA web navigation agent repo?')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.9999741423291457
+    }
+   ],
+   "read_demos": [
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:583",
+     "reddit:623"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 19.031383186242195,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 40.19080555718755,
+    "reddit:604": 15.02716244686228,
+    "reddit:583": 4.3269246449004015
+   },
+   "feedback": "Situation: The task involves posting a question in a forum, and the page contains a form with a \"Title\" field that is required and unfilled.  \nAction: fill the title field; avoid clicking navigation links  \nEvidence: The expert filled the title field with the question while the model tried to click navigation links instead.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5302,
+   "check": -2.7994879707291638,
+   "alpha": 0.0,
+   "scoring_loss_before": 271.8073810836864,
+   "scoring_loss_after": 271.8073810836864,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "grown_class_sets": 2,
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 12.710446081438697,
+     "after": 12.710446081438697
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.7003503442714013,
+     "after": 0.7003503442714013
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 5.028738498484479,
+     "after": 5.028738498484479
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 223.07937364518904,
+     "after": 223.07937364518904
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 18.54482221529755,
+     "after": 18.54482221529755
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 7.699278303288698,
+     "after": 7.699278303288698
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 4.003363219290406,
+     "after": 4.003363219290406
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": 0.04100877642615863,
+     "after": 0.04100877642615863
+    }
+   ],
+   "greedy": {
+    "moved": 4,
+    "fixed": 1,
+    "broke": 0,
+    "of": 13
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: When creating a submission, the task requires entering a question as the title  \nAction: fill('textbox with \"Title\" label and required attribute'); click('non-input elements')",
+     "well_formed": true,
+     "check": 12.533265816522228,
+     "alpha": 1.0,
+     "scoring_loss_before": 271.5864924535058,
+     "scoring_loss_after": 261.89793455851157,
+     "reduction": 9.688557894994233,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "grown_class_sets": 2
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment provides actionable elements (like submit or title fields) that are uniquely labeled or described in the content tree, distinguishing them from other similar elements.",
+     "well_formed": true,
+     "check": 9.984780478151311,
+     "alpha": 1.0,
+     "scoring_loss_before": 271.4415797152367,
+     "scoring_loss_after": 263.4377206046059,
+     "reduction": 8.003859110630799,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "grown_class_sets": 1
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 19.031383186242195,
+   "excluded_steps": 8
+  },
+  {
+   "round": 9,
+   "B": [
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "g": 0.9995468458952695,
+     "loss": 7.699278303288698,
+     "action": "fill('126', 'Cat parents & plan lovers')",
+     "wrong_action": "fill('126', 'Cat parents & plant lovers')",
+     "wrong_prob": 0.9995468458952695
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "g": 0.9930966098953407,
+     "loss": 4.975742668520991,
+     "action": "fill('138', 'Need advice on choosing a meaningful birthday gift for my partner')",
+     "wrong_action": "fill('138', 'Gift advice for a birthday in a relationship')",
+     "wrong_prob": 0.4714994357321801
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:604"
+    ],
+    "n_steps": 6
+   },
+   "mean_loss": 19.031383186242195,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 40.19080555718755,
+    "reddit:604": 15.02716244686228,
+    "reddit:583": 4.3269246449004015
+   },
+   "feedback": "Situation: A text input field requires a detailed and descriptive answer based on the user’s intent, such as forum description or submission title.  \nAction: Fill with specific, descriptive text that captures the full intent; avoid generic or incomplete phrasing.  \nEvidence: The environment accepts and displays the detailed input as part of the forum/submission content.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 5822,
+   "check": -7.4682478350998025,
+   "alpha": 0.0,
+   "scoring_loss_before": 90.16297468117368,
+   "scoring_loss_after": 90.16297468117368,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 11.474085555660997,
+     "after": 11.474085555660997
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 10.562903256181414,
+     "after": 10.562903256181414
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 41.86026006870485,
+     "after": 41.86026006870485
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 12.046132922053228,
+     "after": 12.046132922053228
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 14.21923459331887,
+     "after": 14.21923459331887
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 0.00035828525432357594,
+     "after": 0.00035828525432357594
+    }
+   ],
+   "greedy": {
+    "moved": 0,
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: The task specifies a particular phrasing for a forum description or title, but the model deviates slightly in wording.  \nAction: Fill the field with the exact phrase provided in the task description; do not alter or abbreviate the phrasing.",
+     "well_formed": true,
+     "check": -7.84388054689736,
+     "alpha": 0.0,
+     "scoring_loss_before": 90.16297468117368,
+     "scoring_loss_after": 90.16297468117368,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "grown_class_sets": 0
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment provides a static text field containing the current value of a textbox after an action, which can be used to confirm whether the correct content was entered.",
+     "well_formed": true,
+     "check": -9.613037991475984,
+     "alpha": 0.0,
+     "scoring_loss_before": 90.16297468117368,
+     "scoring_loss_after": 90.16297468117368,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 19.031383186242195,
+   "excluded_steps": 10
+  },
+  {
+   "round": 10,
+   "B": [
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "g": 0.9817458571509926,
+     "loss": 4.003363219290406,
+     "action": "fill('134', 'Cat friendly\\nLocal vendors\\nPromotion\\nToxic plants!')",
+     "wrong_action": "fill('134', '- Cat friendly\\n- Local vendors\\n- Promotion\\n- Toxic plants!')",
+     "wrong_prob": 0.9817458571508078
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "g": 0.5035886415528792,
+     "loss": 0.7003503442714013,
+     "action": "click('164')",
+     "wrong_action": "click('163')",
+     "wrong_prob": 0.5035886415528792
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "scoring": {
+    "unit": "demo",
+    "demos": [
+     "reddit:604"
+    ],
+    "n_steps": 6
+   },
+   "mean_loss": 19.031383186242195,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 40.19080555718755,
+    "reddit:604": 15.02716244686228,
+    "reddit:583": 4.3269246449004015
+   },
+   "feedback": "Situation: A form includes a 'Sidebar' field that requires a list of items, and the expert provides them without list formatting.  \nAction: fill the field with a plain text list; do not add bullet points or other formatting.  \nEvidence: The environment accepted the sidebar content when it was filled with plain text line breaks and rejected the version with bullet points.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 6307,
+   "check": -1.3429597003055456,
+   "alpha": 0.0,
+   "scoring_loss_before": 90.16297468117368,
+   "scoring_loss_after": 90.16297468117368,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "grown_class_sets": 0,
+   "scoring_steps": [
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 11.474085555660997,
+     "after": 11.474085555660997
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 10.562903256181414,
+     "after": 10.562903256181414
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 41.86026006870485,
+     "after": 41.86026006870485
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 12.046132922053228,
+     "after": 12.046132922053228
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 14.21923459331887,
+     "after": 14.21923459331887
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 0.00035828525432357594,
+     "after": 0.00035828525432357594
+    }
+   ],
+   "greedy": {
+    "moved": 0,
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "probes": [
+    {
+     "probe": "rule",
+     "format": "rule",
+     "feedback": "Situation: A textbox labeled \"Sidebar\" is present and requires input for forum creation, indicated by required status and describedby attribute referencing \"forum_sidebar_help\".  \nAction: fill the sidebar textbox with newline-separated items; do not prefix items with hyphens or formatting symbols.",
+     "well_formed": true,
+     "check": 22.876258189583105,
+     "alpha": 0.24453115463256836,
+     "scoring_loss_before": 90.56843033063215,
+     "scoring_loss_after": 87.01216170423008,
+     "reduction": 3.5562686264020726,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "grown_class_sets": 1
+    },
+    {
+     "probe": "obs",
+     "format": "obs",
+     "feedback": "Observation: The environment uses `click()` actions on forum listings to navigate into them, rather than on headings or surrounding text.",
+     "well_formed": true,
+     "check": -15.582552685619211,
+     "alpha": 0.0,
+     "scoring_loss_before": 90.16297468117368,
+     "scoring_loss_after": 90.16297468117368,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "grown_class_sets": 0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 19.031383186242195,
+   "excluded_steps": 12
+  }
+ ],
+ "started_utc": "2026-12-10T10:26:12.500465+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 2.210526315789474,
+  "mean_final": 2.789473684210526
+ },
+ "completed_utc": "2026-12-10T10:32:06.492679+00:00",
+ "final": {
+  "mean_step_loss": 19.031383186242195,
+  "top1_rate": 0.3684210526315789,
+  "n_feedbacks": 4,
+  "rounds": 10,
+  "stop": "rounds",
+  "alpha_zero_rounds": 0.6,
+  "alpha_at_1": 0.0,
+  "alpha_between": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 12
+ },
+ "llm_stats": {
+  "requests": 2175,
+  "sequences": 1629,
+  "prompt_tokens": 4015894,
+  "tokenize_calls": 1595,
+  "cached_tokens": 3958992,
+  "cache_fallbacks": 156,
+  "warmups": 390,
+  "reused_positions": 8362,
+  "chat_calls": 326,
+  "chat_prompt_tokens": 869965,
+  "chat_completion_tokens": 21737,
+  "complete_calls": 19,
+  "boundary_moved": 0
+ }
+}
