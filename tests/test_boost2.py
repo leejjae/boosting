@@ -106,7 +106,7 @@ class TestRounds(unittest.TestCase):
                 '--workers', 2, '--out', d, *extra)
             return json.loads((Path(d) / f'{group}.json').read_text()), fake
 
-    def check_rounds(self, rec, unit):
+    def check_rounds(self, rec, unit, repick=True):
         excluded = set()
         for r in rec['rounds']:
             shown = {(s['demo'], s['t']) for s in r['B']}
@@ -166,6 +166,82 @@ class TestRounds(unittest.TestCase):
         rec, _ = self.boost(n_demos=1, B=3, rounds=3)  # 3.9: no demonstrations in the prompt, scoring inside the trajectory
         self.assertEqual((rec['prompt_mode'], rec['params']['score_unit'], rec['K']), ('none', 'step', 1))
         self.check_rounds(rec, 'step')
+
+    def test_choose_loss_and_edge(self):
+        B2 = load_boost2(Fake())
+        c = [dict(alpha=0.4, reduction=5.0, edge=dict(value=-1)), dict(alpha=0.2, reduction=1.0, edge=dict(value=2)),
+             dict(alpha=0.0, reduction=0.0, edge=dict(value=9)), dict(alpha=0.3, reduction=3.0, edge=dict(value=2))]
+        self.assertEqual(B2.choose(c, 'loss'), 0)   # the largest loss reduction
+        self.assertEqual(B2.choose(c, 'edge'), 3)   # the largest edge among alpha > 0, ties by the reduction
+        self.assertIsNone(B2.choose(c[:1], 'edge'))  # alpha > 0 but the teacher breaks more steps than it fixes
+        self.assertIsNone(B2.choose(c[2:3], 'loss'))
+        self.assertIsNone(B2.choose([], 'edge'))
+
+    def test_defaults_log_the_edge_and_change_nothing(self):
+        rec, _ = self.boost(rounds=4)
+        self.assertEqual((rec['params']['alpha_sum_cap'], rec['params']['no_repick'], rec['params']['candidates'], rec['params']['adopt']),
+                         (0.0, False, 1, 'loss'))
+        for r in rec['rounds']:
+            self.assertNotIn('candidates', r)
+            self.assertEqual((r['line_search_hi'], r['taken_steps']), (1.0, 0))
+            self.assertEqual(r['edge']['value'], r['edge']['to_expert'] - r['edge']['off_expert'])
+            self.assertEqual(r['edge']['of'], r['scoring']['n_steps'])
+
+    def test_alpha_sum_cap_and_no_repick(self):
+        rec, _ = self.boost('--score_unit', 'step', '--alpha_sum_cap', 1, '--no_repick', rounds=12)
+        self.check_rounds(rec, 'step', repick=False)
+        total, seen = 0.0, set()
+        for r in rec['rounds']:
+            self.assertAlmostEqual(r['line_search_hi'], min(1.0, 1.0 - total), places=9)
+            self.assertLessEqual(r['alpha'], r['line_search_hi'] + 1e-12)
+            shown = {(s['demo'], s['t']) for s in r['B']}
+            self.assertFalse(shown & seen, 'a step was read twice')
+            seen |= shown
+            total += r['alpha'] if r['adopted'] else 0.0
+        self.assertLessEqual(sum(f['alpha'] for f in rec['feedbacks']), 1.0 + 1e-9)
+        self.assertAlmostEqual(rec['final']['alpha_sum'], sum(f['alpha'] for f in rec['feedbacks']), places=12)
+        self.assertEqual(rec['final']['taken_steps'], 2 * len(rec['feedbacks']))
+        if rec['final']['stop'] == 'coefficient sum at the cap':
+            self.assertGreater(rec['final']['alpha_sum'], 1.0 - 1e-3)
+
+    def test_candidates_and_edge_adoption(self):
+        rec, fake = self.boost('--score_unit', 'step', '--candidates', 3, '--adopt', 'edge', rounds=5)
+        self.assertEqual(sum(c[0] == 'writer' for c in fake.calls) >= 3 * len(rec['rounds']), True)
+        for r in rec['rounds']:
+            cs = r['candidates']
+            self.assertTrue(len(cs) == 3 and len({c['feedback'] for c in cs}) == 3 and 3 <= r['writer_draws'] <= 9)
+            chosen = [c for c in cs if c['chosen']]
+            self.assertEqual(len(chosen), int(r['adopted']))
+            ok = [c for c in cs if c['alpha'] > 0 and c['edge']['value'] > 0]
+            self.assertEqual(r['adopted'], bool(ok))
+            if r['adopted']:
+                self.assertEqual(chosen[0]['feedback'], r['feedback'])
+                self.assertEqual(chosen[0]['edge']['value'], max(c['edge']['value'] for c in ok))
+                self.assertGreater(r['edge']['value'], 0)
+            elif r['alpha'] > 0:
+                self.assertEqual(r['rejected_by'], 'edge')
+            self.assertLessEqual(r['scoring_loss_after'], r['scoring_loss_before'] + 1e-9)
+        self.assertEqual([f['round'] for f in rec['feedbacks']], [r['round'] for r in rec['rounds'] if r['adopted']])
+        rec1, _ = self.boost('--score_unit', 'step', '--candidates', 3, rounds=3)  # --adopt loss: the largest reduction
+        for r in rec1['rounds']:
+            self.assertEqual(r['adopted'], any(c['alpha'] > 0 for c in r['candidates']))
+            self.assertAlmostEqual(r['reduction'], max(c['reduction'] for c in r['candidates']), places=9)
+
+    def test_repeated_candidates_are_drawn_again(self):
+        class Repeats(Fake):  # the writer has two different answers only
+            def chat(self, sys_prompt, user_prompt, n=1, temperature=0.0, max_tokens=512, seed=None, stop=None):
+                if user_prompt.startswith('You are studying expert demonstrations'):
+                    self.calls.append(('writer', user_prompt))
+                    return [f'Situation: the target is not in sight ({(seed or 0) // 100 % 2}).\nAction: open the closest closed receptacle.\nEvidence: it listed its contents.'] * n
+                return super().chat(sys_prompt, user_prompt, n=n, temperature=temperature, max_tokens=max_tokens, seed=seed, stop=stop)
+        fake = Repeats()
+        B2 = load_boost2(fake)
+        with tempfile.TemporaryDirectory() as d:
+            run(B2, '--env', 'alfworld', '--demos', DEMOS, '--groups', 'living_room', '--n_demos', 3, '--B', 2, '--rounds', 2,
+                '--workers', 2, '--score_unit', 'step', '--candidates', 3, '--adopt', 'edge', '--out', d)
+            rec = json.loads((Path(d) / 'living_room.json').read_text())
+        for r in rec['rounds']:
+            self.assertEqual((len(r['candidates']), r['writer_draws']), (2, 9))  # two different texts after the 9 draws
 
     def test_B_must_leave_a_scoring_demonstration(self):
         with self.assertRaises(AssertionError):

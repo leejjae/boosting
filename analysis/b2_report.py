@@ -32,12 +32,13 @@ def boosting(d):
             fb, fin, s0 = r['feedbacks'], r['final'], r['stage0']
             bad = [x['round'] for x in r['rounds'] if x.get('feedback') and
                    (x['scoring_loss_after'] > x['scoring_loss_before'] + 1e-6 or (x['alpha'] > 0) != (x['check'] > 0))]
-            red = sum(x['reduction'] for x in r['rounds'])
+            red = sum(x['reduction'] for x in r['rounds'] if x['adopted'])
+            edge = sum(x.get('rejected_by') == 'edge' for x in r['rounds'])
             print(f"   {r['group']:15s} steps {s0['n_steps']:3d} | feedbacks {len(fb)}/{fin['rounds']} rounds, alpha "
-                  f"{[round(x['alpha'], 2) for x in fb]} | loss {s0['mean_step_loss']:.2f} -> {fin['mean_step_loss']:.2f} "
+                  f"{[round(x['alpha'], 2) for x in fb]} (sum {sum(x['alpha'] for x in fb):.2f}) | loss {s0['mean_step_loss']:.2f} -> {fin['mean_step_loss']:.2f} "
                   f"top1 {s0['top1_rate']:.2f} -> {fin['top1_rate']:.2f} | scoring-loss reduction {red:.1f} | demos read "
                   f"{fin['demos_read']}/{r['K']}, excluded steps {fin['excluded_steps']}, stop: {fin['stop']}"
-                  + (f' | GUARANTEE BROKEN in rounds {bad}' if bad else ''))
+                  + (f' | {edge} rounds rejected by the edge rule' if edge else '') + (f' | GUARANTEE BROKEN in rounds {bad}' if bad else ''))
             for x in r['rounds']:
                 for p in x.get('probes', []):
                     c = probes[p['probe']]

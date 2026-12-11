@@ -3,7 +3,7 @@
   docs/results/b2_<server>.json               per case and task: success, steps, changed steps, the actions;
                                               per config: the held-out report (ver1/stage1.py)
 
-  python analysis/b2_export.py <server> runs/b2
+  python analysis/b2_export.py <server> runs/b2 [tag]     tag (default b2) names the outputs: scripts/run_b2fix.sh uses b2fix
 """
 import glob
 import json
@@ -12,6 +12,7 @@ import shutil
 import sys
 
 server, runs = sys.argv[1], sys.argv[2]
+tag = sys.argv[3] if len(sys.argv) > 3 else 'b2'
 out = dict(server=server, boost={}, heldout={}, cases={})
 for b in sorted(glob.glob(f'{runs}/*/boost/*')):
     env, cfg = b.split('/')[-3], os.path.basename(b)
@@ -19,8 +20,8 @@ for b in sorted(glob.glob(f'{runs}/*/boost/*')):
         r = json.load(open(f))
         if r.get('method') != 'boost2' or r.get('status') != 'complete':
             continue
-        os.makedirs(f'data/b2_boost/{env}/{cfg}', exist_ok=True)
-        shutil.copyfile(f, f'data/b2_boost/{env}/{cfg}/{os.path.basename(f)}')
+        os.makedirs(f'data/{tag}_boost/{env}/{cfg}', exist_ok=True)
+        shutil.copyfile(f, f'data/{tag}_boost/{env}/{cfg}/{os.path.basename(f)}')
         out['boost'].setdefault(f'{env}/{cfg}', {})[r['group']] = dict(
             alphas=[x['alpha'] for x in r['feedbacks']], rounds=len(r['rounds']), final=r['final'],
             loss=[r['stage0']['mean_step_loss'], r['final']['mean_step_loss']], top1=[r['stage0']['top1_rate'], r['final']['top1_rate']])
@@ -45,8 +46,8 @@ for e in sorted(glob.glob(f'{runs}/*/eval/*/*')):
         done = os.path.exists(f'{e}/.complete') or (env == 'web' and all(os.path.exists(f'{s}/.complete') for s in glob.glob(f'{e}/*/')))
         out['cases'][f'{env}/{cfg}/{arm}'] = dict(complete=bool(done), n=len(tasks), success=sum(t['success'] for t in tasks), tasks=tasks)
 os.makedirs('docs/results', exist_ok=True)
-dest = f'docs/results/b2_{server}.json'
+dest = f'docs/results/{tag}_{server}.json'
 with open(dest, 'w') as f:
     json.dump(out, f, indent=1)
-print(f"wrote {dest} ({os.path.getsize(dest) // 1024} KB): {len(out['boost'])} boosting configs -> data/b2_boost/, "
+print(f"wrote {dest} ({os.path.getsize(dest) // 1024} KB): {len(out['boost'])} boosting configs -> data/{tag}_boost/, "
       f"{len(out['heldout'])} held-out reports, {len(out['cases'])} cases")

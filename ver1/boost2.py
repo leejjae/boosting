@@ -30,6 +30,23 @@ Ablations of 6.4:
   --format rule|obs           the format of the adopted feedbacks
   --refit                     3.7 optional step: re-line-search every earlier coefficient on its own scoring steps
 
+Revisions after the first four-server run (scripts/run_b2fix.sh; all off by default, the defaults reproduce the spec):
+  --alpha_sum_cap 1           the line search of round k runs on [0, min(1, cap - sum of the adopted coefficients)], so
+                              the exponent of pi_theta in pi_k ∝ pi_theta^(1 - sum alpha) prod q_j^alpha_j is never
+                              negative; the run stops when the sum has reached the cap
+  --no_repick                 the steps of B_k also leave the candidates when round k is adopted (no step is read twice)
+  --candidates M              M different feedbacks are written per round for the same B_k (seeds seed, seed + 100, ...;
+                              an empty or repeated text is drawn again, at most 3 M draws); each gets its own line
+                              search on the scoring steps; one of them at most is adopted
+  --adopt loss|edge           which candidate is adopted. loss (the spec): the largest loss reduction, if its alpha > 0.
+                              edge: a candidate needs alpha > 0 AND a positive edge, edge = (scoring steps where the
+                              teacher alone, pi_theta with the feedback, has the expert action as its first choice and
+                              pi_theta has not) - (steps where pi_theta has it and the teacher has not); the largest
+                              edge is adopted, ties by the loss reduction. With a think-then-act policy almost all the
+                              probability sits on one action, so the loss is carried by the tail values of the steps
+                              the policy gets wrong, and a feedback acts by switching the first choice of whole steps:
+                              the edge counts exactly that (the weak-learning condition of AdaBoost on hard labels).
+
 Output: <out>/<group>.json. The file keeps the keys ver1/evaluate.py and ver1/stage1.py read (version 'ver1',
 K = number of demonstrations, prompt_mode, demos, params.smooth, policy, feedbacks[{text, alpha}]) and adds
 method 'boost2' and the per-round logs of 6.5. Forward results are cached in <out>/cache.sqlite; a group file with
@@ -85,6 +102,17 @@ def scoring_mask(positions, A, unit):
     return np.array([j not in inA for j in range(len(positions))], dtype=bool), read
 
 
+def choose(cands, adopt):
+    """Index of the candidate to adopt among the evaluated ones (dicts with alpha, reduction, edge), or None.
+    loss: the largest loss reduction among those with alpha > 0. edge: alpha > 0 and edge > 0; the largest edge, ties
+    by the loss reduction. Earlier candidates win remaining ties."""
+    ok = [i for i, c in enumerate(cands) if c['alpha'] > 0 and (adopt == 'loss' or c['edge']['value'] > 0)]
+    if not ok:
+        return None
+    key = (lambda i: (cands[i]['reduction'], -i)) if adopt == 'loss' else (lambda i: (cands[i]['edge']['value'], cands[i]['reduction'], -i))
+    return max(ok, key=key)
+
+
 def per_demo_means(losses, positions, ids):
     return {ids[i]: float(np.mean([losses[j] for j, p in enumerate(positions) if p['i'] == i])) for i in range(len(ids))}
 
@@ -101,22 +129,26 @@ def write_one(llm, prompt, fmt, temperature, seed, tries=3):
     return text, False, tries
 
 
-def line_search_eval(view, policy, text, texts, alphas, outside, sel, workers, grows):
-    """The feedback `text` on the scoring steps: check value (the inner product there), alpha, the losses before and
-    after. Returns the log entry and what an adoption needs (the view with the feedback's class sets, its rows)."""
+def line_search_eval(view, policy, text, texts, alphas, outside, sel, workers, grows, hi=1.0):
+    """The feedback `text` on the scoring steps: check value (the inner product there), alpha in [0, hi], the losses
+    before and after, and the edge of the teacher alone over pi_theta (--adopt edge). Returns the log entry and what an
+    adoption needs (the view with the feedback's class sets, its rows)."""
     v, q_rows, grown = view.with_teacher(policy, text, texts, outside, workers, grows)
     P = v.P
     F = P.scores(v.hs, alphas)
     h = h_matrix(P, v.base_rows, q_rows)
     check = P.directional(F, h, sel)
-    alpha = P.line_search(F, h, sel, hi=1.0, iters=LINE_SEARCH_ITERS, tol=0.0) if check > 0 else 0.0
+    alpha = P.line_search(F, h, sel, hi=hi, iters=LINE_SEARCH_ITERS, tol=0.0) if check > 0 else 0.0
     before = P.losses(F)
     after = P.losses(F + alpha * h) if alpha else before
     t0, t1 = P.top1(F)[sel] > 0, P.top1(F + alpha * h)[sel] > 0
     lb, la = float(before[sel].sum()), float(after[sel].sum())
     assert la <= lb + 1e-7 * max(1.0, abs(lb)), (lb, la)  # 5: the scoring loss never increases
+    b1, q1 = P.top1(P.scores())[sel] > 0, P.top1(P.scores() + h)[sel] > 0  # first choice = expert: pi_theta, the teacher alone
+    to, off = int(np.sum(~b1 & q1)), int(np.sum(b1 & ~q1))
     entry = dict(check=float(check), alpha=float(alpha), scoring_loss_before=lb, scoring_loss_after=la, reduction=lb - la,
-                 top1=dict(fixed=int(np.sum(~t0 & t1)), broke=int(np.sum(t0 & ~t1)), of=int(len(t0))))
+                 top1=dict(fixed=int(np.sum(~t0 & t1)), broke=int(np.sum(t0 & ~t1)), of=int(len(t0))),
+                 edge=dict(value=to - off, to_expert=to, off_expert=off, of=int(len(b1))))
     if grows:
         entry['grown_class_sets'] = grown
     steps = [dict(demo=v.positions[j]['demo_id'], t=v.positions[j]['t'], before=float(before[j]), after=float(after[j]))
@@ -152,7 +184,8 @@ def run_group(args, envmod, group, pool, policy, log):
     record = dict(status='running', version='ver1', method='boost2', env=args.env, group=group, K=N, prompt_mode=mode, demos=ids,
                   params=dict(n_demos=N, B=args.B, rounds=args.rounds, seed=args.seed, writer_temperature=args.writer_temperature,
                               format=args.format, show_wrong_action=not args.no_wrong_action, score_unit=unit,
-                              probes=args.probes, refit=args.refit, line_search_iters=LINE_SEARCH_ITERS, smooth=0.0),
+                              probes=args.probes, refit=args.refit, line_search_iters=LINE_SEARCH_ITERS, smooth=0.0,
+                              alpha_sum_cap=args.alpha_sum_cap, no_repick=args.no_repick, candidates=args.candidates, adopt=args.adopt),
                   stage0=stage0(view.P, view.P.scores(), positions), feedbacks=[], rounds=[], started_utc=now())
     if think:
         record.update(policy='think')
@@ -161,13 +194,18 @@ def run_group(args, envmod, group, pool, policy, log):
     log(f"[{group}] stage0: mean step loss {record['stage0']['mean_step_loss']:.3f}, expert top-1 {record['stage0']['top1_rate']:.3f}")
 
     texts, alphas, sels = [], [], []
-    excluded, ever_read, stop = set(), set(), 'rounds'
+    excluded, taken, ever_read, stop = set(), set(), set(), 'rounds'
     for k in range(1, args.rounds + 1):
         P, hs, positions = view.P, view.hs, view.positions
         F = P.scores(hs, alphas)
         losses = P.losses(F)
         g = 1.0 - np.exp(-losses)
-        A = select_batch(losses, excluded, args.B)
+        hi = min(1.0, args.alpha_sum_cap - sum(alphas)) if args.alpha_sum_cap else 1.0
+        if hi < 1e-3:
+            stop = 'coefficient sum at the cap'
+            log(f'[{group}] round {k}: {stop} ({sum(alphas):.3f}); stop')
+            break
+        A = select_batch(losses, excluded | taken, args.B)
         if not A:
             stop = 'no candidate step left'
             log(f'[{group}] round {k}: {stop}; stop')
@@ -192,22 +230,43 @@ def run_group(args, envmod, group, pool, policy, log):
             return [writer.b2_step_text(i, s, a, r, w if show_wrong else None) for i, (s, a, r, w) in enumerate(sit, 1)]
         seed = random.Random(f'{args.seed}:{group}:{k}').randrange(2 ** 30)
         wprompt = writer.b2_prompt(steps_text(not args.no_wrong_action), args.format)
-        text, well, tries = write_one(policy.llm, wprompt, args.format, args.writer_temperature, seed)
         rnd = dict(round=k, B=shown, read_demos=[ids[i] for i in read],
                    scoring=dict(unit=unit, demos=sorted({positions[j]['demo_id'] for j in outside}), n_steps=len(outside)),
                    mean_loss=float(losses.mean()), top1_rate=float(P.top1(F).mean()), per_demo_loss=per_demo_means(losses, positions, ids),
-                   feedback=text, well_formed=well, writer_samples=tries, writer_prompt_chars=len(wprompt))
-        ev = None
-        if text:
-            entry, sc_steps, v, q_rows = line_search_eval(view, policy, text, texts, alphas, outside, sel, args.workers, grows)
-            rnd.update(entry, scoring_steps=sc_steps)
+                   line_search_hi=float(hi))
+        cands, evs = [], []  # the round's candidate feedbacks (--candidates): log entries, and what an adoption needs
+        draws, max_draws = 0, (1 if args.candidates == 1 else 3 * args.candidates)
+        while len(cands) < args.candidates and draws < max_draws:  # M different texts; an empty or repeated one is drawn again
+            c, draws = draws, draws + 1
+            text, well, tries = write_one(policy.llm, wprompt, args.format, args.writer_temperature, seed + 100 * c)
+            if not text or text in [x['feedback'] for x in cands]:
+                continue
+            entry, sc_steps, v, q_rows = line_search_eval(view, policy, text, texts, alphas, outside, sel, args.workers, grows, hi)
+            cand = dict(candidate=c, feedback=text, well_formed=well, writer_samples=tries, **entry)
             if think:  # how the feedback changes the action written after the thought, on the scoring steps
-                rnd['greedy'] = greedy_moves(policy, v.positions, outside, text, args.workers)
-            ev = dict(entry, view=v, q_rows=q_rows)
+                cand['greedy'] = greedy_moves(policy, v.positions, outside, text, args.workers)
+            cands.append(cand)
+            evs.append(dict(view=v, q_rows=q_rows, scoring_steps=sc_steps))
+            log(f"[{group}] round {k} candidate {c} B={[(s['demo'], s['t']) for s in shown]} check={entry['check']:+.3f} "
+                f"alpha={entry['alpha']:.3f} reduction={entry['reduction']:.4f} edge={entry['edge']['value']:+d} "
+                f"(+{entry['edge']['to_expert']} -{entry['edge']['off_expert']}) well_formed={well} | {text[:100]!r}")
+        pick = choose(cands, args.adopt)
+        # the round's own fields: the adopted candidate, else the one the rule ranks first among all (logged only)
+        shown_c = pick if pick is not None else (max(range(len(cands)), key=lambda i: (
+            (cands[i]['reduction'],) if args.adopt == 'loss' else (cands[i]['edge']['value'], cands[i]['reduction'])) + (-i,)) if cands else None)
+        ev = None
+        if shown_c is not None:
+            rnd.update({x: y for x, y in cands[shown_c].items() if x != 'candidate'}, scoring_steps=evs[shown_c]['scoring_steps'],
+                       writer_prompt_chars=len(wprompt))
+            ev = dict(cands[shown_c], **evs[shown_c])
+            text = cands[shown_c]['feedback']
         else:
-            rnd.update(check=0.0, alpha=0.0, reduction=0.0, scoring_steps=[])
-        log(f"[{group}] round {k} B={[(s['demo'], s['t']) for s in shown]} check={rnd['check']:+.3f} alpha={rnd['alpha']:.3f} "
-            f"reduction={rnd['reduction']:.4f} well_formed={well} | {text[:100]!r}")
+            text = ''
+            rnd.update(feedback='', well_formed=False, writer_samples=0, writer_prompt_chars=len(wprompt), check=0.0, alpha=0.0,
+                       reduction=0.0, scoring_steps=[])
+        if args.candidates > 1:
+            rnd['candidates'] = [dict(c, chosen=(i == pick)) for i, c in enumerate(cands)]
+            rnd['writer_draws'] = draws
 
         probes = []
         for name in args.probes:  # 6.4: the same B_k, another format / no wrong action; logged only
@@ -217,7 +276,7 @@ def run_group(args, envmod, group, pool, policy, log):
             ptext, pwell, _ = write_one(policy.llm, pprompt, fmt, args.writer_temperature, seed + 1000 * (1 + list(PROBES).index(name)))
             pe = dict(probe=name, format=fmt, feedback=ptext, well_formed=pwell)
             if ptext:
-                pentry, _steps, _v, _q = line_search_eval(view, policy, ptext, texts, alphas, outside, sel, args.workers, grows)
+                pentry, _steps, _v, _q = line_search_eval(view, policy, ptext, texts, alphas, outside, sel, args.workers, grows, hi)
                 pe.update(pentry)
             probes.append(pe)
             log(f"[{group}] round {k} probe {name}: check={pe.get('check', 0):+.3f} alpha={pe.get('alpha', 0):.3f} "
@@ -225,8 +284,10 @@ def run_group(args, envmod, group, pool, policy, log):
         if probes:
             rnd['probes'] = probes
 
-        adopted = ev is not None and ev['alpha'] > 0
+        adopted = pick is not None
         rnd['adopted'] = adopted
+        if ev is not None and ev['alpha'] > 0 and not adopted:
+            rnd['rejected_by'] = 'edge'  # --adopt edge: a positive alpha but no candidate with a positive edge
         if adopted:
             rest = [j for j in range(n) if not sel[j]]
             view, q_rest, _ = ev['view'].with_teacher(policy, text, texts, rest, args.workers, grows)
@@ -248,14 +309,17 @@ def run_group(args, envmod, group, pool, policy, log):
             rnd['read_loss'] = dict(n_steps=len(rest), before=float(before[rest].sum()), after=float(after[rest].sum()))  # diagnostic
             rnd['mean_loss_after'] = float(after.mean())
             rnd['per_demo_loss_after'] = per_demo_means(after, view.positions, ids)
+            if args.no_repick:
+                taken.update(A)
         else:
             excluded.update(A)
             rnd['mean_loss_after'] = rnd['mean_loss']
         rnd['excluded_steps'] = len(excluded)
+        rnd['taken_steps'] = len(taken)
         record['rounds'].append(rnd)
         atomic_json(out_path, record)
         log(f"[{group}] round {k}: " + (f"adopted alpha={ev['alpha']:.3f}, mean loss {rnd['mean_loss']:.4f} -> {rnd['mean_loss_after']:.4f}"
-                                        if adopted else f'alpha = 0, {len(A)} steps leave the candidates ({len(excluded)} excluded)'))
+                                        if adopted else f"not adopted ({rnd.get('rejected_by', 'alpha = 0')}), {len(A)} steps leave the candidates ({len(excluded)} excluded)"))
 
     P = view.P
     F = P.scores(view.hs, alphas)
@@ -269,7 +333,8 @@ def run_group(args, envmod, group, pool, policy, log):
         rounds=n_rounds, stop=stop, alpha_zero_rounds=float(np.mean([not r['adopted'] for r in record['rounds']])) if n_rounds else None,
         alpha_at_1=float(np.mean(a >= 1.0 - 1e-6)) if len(a) else None,
         alpha_between=float(np.mean((a > 0) & (a < 1.0 - 1e-6))) if len(a) else None,
-        demos_read=len(ever_read), excluded_steps=len(excluded)), llm_stats=dict(policy.llm.stats))
+        demos_read=len(ever_read), excluded_steps=len(excluded), taken_steps=len(taken), alpha_sum=float(a.sum())),
+        llm_stats=dict(policy.llm.stats))
     atomic_json(out_path, record)
     log(f"[{group}] done: {len(alphas)} feedbacks in {n_rounds} rounds, mean step loss {record['stage0']['mean_step_loss']:.3f} -> "
         f"{record['final']['mean_step_loss']:.3f}, expert top-1 {record['stage0']['top1_rate']:.3f} -> {record['final']['top1_rate']:.3f}")
@@ -292,6 +357,10 @@ def main():
     p.add_argument('--score_unit', default='demo', choices=('demo', 'step'), help='6.4: step = every step outside B_k')
     p.add_argument('--no_fewshot', action='store_true', help='6.4 / 6.6: no demonstrations in any prompt')
     p.add_argument('--refit', action='store_true', help='re-line-search earlier coefficients after each adoption (3.7)')
+    p.add_argument('--alpha_sum_cap', type=float, default=0.0, help='line search on [0, min(1, cap - sum of the coefficients)]; 0 = no cap')
+    p.add_argument('--no_repick', action='store_true', help='the steps of an adopted round are not read again')
+    p.add_argument('--candidates', type=int, default=1, help='feedbacks written per round for the same B_k; one at most is adopted')
+    p.add_argument('--adopt', default='loss', choices=('loss', 'edge'), help='edge: alpha > 0 and more scoring steps fixed than broken by the teacher alone')
     p.add_argument('--policy', default='score', choices=('score', 'think'),
                    help='score: the action right after the prompt (3.1); think: ReAct form, a thought first (boost/think.py)')
     p.add_argument('--proposals', type=int, default=5, help='--policy think, WebArena: samples of the action after the thought')
@@ -303,6 +372,7 @@ def main():
     args = p.parse_args()
     args.probes = [x for x in args.probes.split(',') if x]
     assert all(x in PROBES for x in args.probes), f'--probes: {sorted(PROBES)}'
+    assert args.candidates >= 1 and not (args.refit and args.alpha_sum_cap), '--refit ignores --alpha_sum_cap: use one of them'
 
     envmod = load_env(args.env)
     data = load_demos(args.demos)

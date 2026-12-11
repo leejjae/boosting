@@ -179,6 +179,7 @@ ablation(6.3): `--no_check`, `--no_refit`, `--kinds descriptions|records`, `--T 
 | 이름 | spec의 N(demonstration 수)은 `--n_demos`, B는 `--B`, K(round 수)는 `--rounds` | ver1 코드의 `--K`(demonstration 수), `--N`(후보 수)과 뜻이 겹친다 |
 | 실험 값 | N = 3, B = 2, round 10번, ReAct 형태(`--policy think`) | spec 7장: N = 3이면 B < N이라 2 |
 | group 파일 | `version: 'ver1'`, `K` = demonstration 수를 유지하고 `method: 'boost2'`를 더한다 | `evaluate.py`, `stage1.py`가 고치지 않고 읽는다 |
+| 첫 실험 뒤의 수정안 (기본값은 모두 꺼짐) | `--alpha_sum_cap 1`: line search 구간이 `[0, min(1, 1 − 계수 합)]`. `--no_repick`: 채택된 round의 step도 후보에서 뺀다. `--candidates M --adopt edge`: round마다 후보 M개, edge = (teacher 혼자서 첫 선택을 expert action으로 바꾼 채점 step 수) − (벗어나게 한 step 수)가 양수이고 α > 0인 것 중 edge가 가장 큰 것을 채택 | ReAct 형태에서는 확률이 한 action에 몰려 loss가 틀린 step의 꼬리 값으로 정해진다. 실행은 `scripts/run_b2fix.sh`, runbook은 [GUIDE_b2fix.md](../GUIDE_b2fix.md) |
 | B_k의 순서 | step의 loss가 큰 순서, 같으면 앞 step | g = 1 − exp(−loss)는 loss에 대해 증가라 순서가 같다. loss가 36을 넘으면 g가 부동소수점에서 1.0으로 같아진다 |
 | LLM에 보여 주는 것 | state(`envmod.situation`), expert action, 그 action에 대한 환경의 반응(600자까지), 오답 | "근거" 줄에 적을 반응이 state에는 없다 |
 | 오답 | expert action을 뺀 class 가운데 지금 모형의 점수가 가장 높은 것 (`Problem.wrong_argmax`) | spec 3.5 (2). ver1의 `--show_model_choice`는 expert action 자신이 나올 수 있다 |
