@@ -86,7 +86,7 @@ s5090의 WebArena 단계는 세 명령 모두 `STAGE=web`을 붙입니다.
 고장이 아니므로 고치려 하지 말고 숫자를 그대로 보고합니다.
 
 - **`fewshot`의 성공률이 ReAct 형태 때보다 낮습니다.** thought가 없기 때문입니다. 이전 측정에서 ALFWorld는 ReAct 형태 55%, score 형태 24%였습니다. 이 실험이 보는 것은 같은 형태 안에서 `fewshot` → `ens`의 차이입니다.
-- **boosting이 10 round를 채우기 전에 끝납니다.** score 형태는 계수가 커서 3~4 round 만에 계수 합이 1에 닿고, `coefficient sum at the cap (1.000); stop`으로 끝납니다(s5090 ALFWorld에서 방 4개 중 3개가 이렇게 끝났습니다).
+- **boosting이 10 round를 채우기 전에 끝납니다.** score 형태는 계수가 커서 3~4 round 만에 계수 합이 1에 닿고, `coefficient sum at the cap (1.000); stop`으로 끝납니다(s5090 ALFWorld에서 방 4개가 모두 이렇게 끝났습니다: 3, 3, 4, 9 round).
 - **loss는 줄었는데 첫 선택(`expert top-1`)이 그대로일 수 있습니다.** 로그의 `edge=-1 (+4 -5)`는 그 feedback 하나만 넣었을 때 첫 선택이 expert action으로 바뀐 step이 4개, 벗어난 step이 5개라는 뜻입니다. 이 구성은 이 값으로 채택을 거르지 않습니다.
 - **s5090은 set이 세 개인데 arm은 두 개입니다.** set c는 아무것도 맡지 않고 끝납니다.
 - **같은 구성을 다시 돌려도 숫자가 조금 다를 수 있습니다.**
