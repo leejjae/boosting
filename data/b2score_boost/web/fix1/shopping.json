@@ -1,0 +1,299 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "shopping",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping:468",
+  "shopping:126",
+  "shopping:24"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "no_repick": true,
+  "candidates": 1,
+  "adopt": "loss"
+ },
+ "stage0": {
+  "mean_step_loss": 20.085473265400143,
+  "top1_rate": 0.2,
+  "n_steps": 10,
+  "per_demo": {
+   "shopping:468": {
+    "mean_loss": 12.225774371343938,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 25.551210384247778,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 9.635492839699515,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 1.4906198900845247,
+      "top1": false,
+      "n_cands": 4
+     }
+    ]
+   },
+   "shopping:126": {
+    "mean_loss": 12.420915214103047,
+    "top1_rate": 0.2,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 9.965678849024656,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 0.27728551239903265,
+      "top1": true,
+      "n_cands": 4
+     },
+     {
+      "t": 2,
+      "loss": 2.885795958130374,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 3,
+      "loss": 3.059427328693456,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 4,
+      "loss": 45.916388422267715,
+      "top1": false,
+      "n_cands": 4
+     }
+    ]
+   },
+   "shopping:24": {
+    "mean_loss": 51.03641673472718,
+    "top1_rate": 0.5,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": 102.07283346945437,
+      "top1": false,
+      "n_cands": 6
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: When the task asks for summarizing or extracting specific information (e.g., price range or mentions in reviews) from a given web page  \nAction: send_msg_to_user; do not scroll  \nEvidence: In both cases, the expert extracted and summarized content directly from the page without requiring scrolling, and the user accepted this as valid responses.",
+   "alpha": 1.0,
+   "round": 1,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:24",
+     1
+    ],
+    [
+     "shopping:126",
+     4
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "g": 1.0,
+     "loss": 102.07283346945437,
+     "action": "send_msg_to_user(\"After reviewing all the customer reviews on this page, I don't see any reviewers mentioning that the price is unfair. There are only two reviews visible: one from Jay who gave a 5-star rating and commented 'Nothing....everyday use.' and another from Josef Bürger who wrote in German 'Die Haflinger sind wie beschrieben und erwartet sehr gut' (which translates to 'The Haflinger are as described and expected very good'). Neither review mentions anything about the price being unfair.\")",
+     "wrong_action": "send_msg_to_user('No reviewers mention about price being unfair.')",
+     "wrong_prob": 0.4674348887298193
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "g": 1.0,
+     "loss": 45.916388422267715,
+     "action": "send_msg_to_user('Based on the search results, the price range of Canon photo printers in the One Stop Market varies from $2.56 (for the Canon PIXMA MG2120 Color Photo Printer) to $649.99 (for the Canon PIXMA iP4920 Premium Inkjet Photo Printer). The prices of various Canon photo printer models include: $184.99, $649.99, $599.99, $2.56, $500.42, $56.78, $208.99, $49.54, and $169.00.')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.999498721532837
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping:126",
+     "shopping:24",
+     "shopping:468"
+    ],
+    "n_steps": 8
+   },
+   "mean_loss": 20.085473265400143,
+   "top1_rate": 0.2,
+   "per_demo_loss": {
+    "shopping:468": 12.225774371343938,
+    "shopping:126": 12.420915214103047,
+    "shopping:24": 51.03641673472718
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: When the task asks for summarizing or extracting specific information (e.g., price range or mentions in reviews) from a given web page  \nAction: send_msg_to_user; do not scroll  \nEvidence: In both cases, the expert extracted and summarized content directly from the page without requiring scrolling, and the user accepted this as valid responses.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.4111597031342678,
+   "alpha": 1.0,
+   "scoring_loss_before": 52.865510762279335,
+   "scoring_loss_after": 51.136644582736096,
+   "reduction": 1.728866179543239,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 8
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 8
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 25.551210384247778,
+     "after": 26.373972415982163
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 9.635492839699515,
+     "after": 9.133461274201442
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": 1.4906198900845247,
+     "after": 2.1495068167234734
+    },
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "before": 9.965678849024656,
+     "after": 9.391068499485597
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "before": 0.27728551239903265,
+     "after": 0.3238148659654214
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "before": 2.885795958130374,
+     "after": 0.6122850677736462
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "before": 3.059427328693456,
+     "after": 3.1525356426043554
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 6083,
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 147.98922189172208,
+    "after": 131.73573516180713
+   },
+   "mean_loss_after": 18.287237974454325,
+   "per_demo_loss_after": {
+    "shopping:468": 12.55231350230236,
+    "shopping:126": 9.714627038247592,
+    "shopping:24": 48.3211520231991
+   },
+   "excluded_steps": 0,
+   "taken_steps": 2
+  }
+ ],
+ "started_utc": "2026-12-11T14:28:22.913010+00:00",
+ "completed_utc": "2026-12-11T14:28:58.722739+00:00",
+ "final": {
+  "mean_step_loss": 18.287237974454325,
+  "top1_rate": 0.3,
+  "n_feedbacks": 1,
+  "rounds": 1,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_at_1": 1.0,
+  "alpha_between": 0.0,
+  "demos_read": 2,
+  "excluded_steps": 0,
+  "taken_steps": 2,
+  "alpha_sum": 1.0
+ },
+ "llm_stats": {
+  "requests": 112,
+  "sequences": 70,
+  "prompt_tokens": 426335,
+  "tokenize_calls": 137,
+  "cached_tokens": 424848,
+  "cache_fallbacks": 22,
+  "warmups": 20,
+  "reused_positions": 161,
+  "chat_calls": 1,
+  "chat_prompt_tokens": 1984,
+  "chat_completion_tokens": 72,
+  "complete_calls": 0,
+  "boundary_moved": 0
+ }
+}
