@@ -1,0 +1,407 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "reddit",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "reddit:623",
+  "reddit:604",
+  "reddit:583"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "no_repick": true,
+  "candidates": 1,
+  "adopt": "loss"
+ },
+ "stage0": {
+  "mean_step_loss": 18.70950529874802,
+  "top1_rate": 0.47368421052631576,
+  "n_steps": 19,
+  "per_demo": {
+   "reddit:623": {
+    "mean_loss": 43.02836905609266,
+    "top1_rate": 0.5,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.9629094189387313,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 0.3949661007174681,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 2,
+      "loss": 0.0005654524323643078,
+      "top1": true,
+      "n_cands": 4
+     },
+     {
+      "t": 3,
+      "loss": 7.618387666863466,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 4,
+      "loss": 249.1931179352029,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 5,
+      "loss": 0.0002677624009772451,
+      "top1": true,
+      "n_cands": 5
+     }
+    ]
+   },
+   "reddit:604": {
+    "mean_loss": 12.326872483596787,
+    "top1_rate": 0.3333333333333333,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 6.588407409806099,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 3.976995761660237e-05,
+      "top1": true,
+      "n_cands": 5
+     },
+     {
+      "t": 2,
+      "loss": 47.19827212781553,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 3,
+      "loss": 5.558096934502295,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": 14.616418659499175,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "reddit:583": {
+    "mean_loss": 3.3355930625822405,
+    "top1_rate": 0.5714285714285714,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 7.970572048822816,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 5.50387571535316,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 6,
+      "loss": 9.874703673899708,
+      "top1": false,
+      "n_cands": 3
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: When creating a submission in a forum and the body textbox is empty or unfilled  \nAction: fill the body textbox; avoid pressing Enter or performing actions on the title textbox when the body is unfilled  \nEvidence: In both cases, the expert filled the body textbox with detailed content, while the model incorrectly interacted with the title or irrelevant elements.",
+   "alpha": 1.0,
+   "round": 1,
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "B": [
+    [
+     "reddit:623",
+     4
+    ],
+    [
+     "reddit:604",
+     2
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "g": 1.0,
+     "loss": 249.1931179352029,
+     "action": "fill('143', \"Hi everyone,\\n\\nMy partner's birthday is coming up in a few weeks, and I want to get them something really special and meaningful this year. We've been together for 2 years, and I'm looking for gift ideas that show how much I care.\\n\\nSome background: They enjoy photography, hiking, cooking, and reading fantasy novels. They've mentioned wanting to try new experiences rather than accumulating more stuff, but I'm open to either physical gifts or experiences.\\n\\nMy budget is around $100-200, but I'm flexible for the right gift. I've considered a cooking class, a custom photo album of our memories, or maybe a weekend getaway, but I'm not sure what would be most meaningful.\\n\\nHas anyone had success with similar gifts? What meaningful gifts have you given or received in a relationship that were well-received?\\n\\nThanks in advance for your advice!\")",
+     "wrong_action": "press('138', 'Enter')",
+     "wrong_prob": 0.5656038187930246
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "g": 1.0,
+     "loss": 47.19827212781553,
+     "action": "fill('142', 'I am looking for the current state-of-the-art repositories for web navigation agents. Specifically, I am interested in agents that can autonomously navigate websites and perform tasks. Any recommendations for GitHub repositories, research papers, or projects in this area would be greatly appreciated.')",
+     "wrong_action": "click('396')",
+     "wrong_prob": 0.8070566389407021
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 18.70950529874802,
+   "top1_rate": 0.47368421052631576,
+   "per_demo_loss": {
+    "reddit:623": 43.02836905609266,
+    "reddit:604": 12.326872483596787,
+    "reddit:583": 3.3355930625822405
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: When creating a submission in a forum and the body textbox is empty or unfilled  \nAction: fill the body textbox; avoid pressing Enter or performing actions on the title textbox when the body is unfilled  \nEvidence: In both cases, the expert filled the body textbox with detailed content, while the model incorrectly interacted with the title or irrelevant elements.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 6.170307495883032,
+   "alpha": 1.0,
+   "scoring_loss_before": 59.08921061319388,
+   "scoring_loss_after": 53.24011854301404,
+   "reduction": 5.849092070179836,
+   "top1": {
+    "fixed": 0,
+    "broke": 1,
+    "of": 17
+   },
+   "edge": {
+    "value": -1,
+    "to_expert": 0,
+    "off_expert": 1,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 0.9629094189387313,
+     "after": 1.5579756982471848
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.3949661007174681,
+     "after": 0.8294068924035697
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": 0.0005654524323643078,
+     "after": 0.006301328337936964
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 7.618387666863466,
+     "after": 4.428347568435089
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": 0.0002677624009772451,
+     "after": 0.017636652414462127
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 6.588407409806099,
+     "after": 2.5119593453633766
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 3.976995761660237e-05,
+     "after": 8.493882890167247e-06
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 5.558096934502295,
+     "after": 7.348132375575233
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 14.616418659499175,
+     "after": 11.461792928685703
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 7.970572048822816,
+     "after": 11.31852243299078
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 5.50387571535316,
+     "after": 4.51080935424856
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": 9.874703673899708,
+     "after": 9.249225472429254
+    }
+   ],
+   "writer_prompt_chars": 7387,
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 296.39139006301843,
+    "after": 280.7336393607188
+   },
+   "mean_loss_after": 17.57756620545963,
+   "per_demo_loss_after": {
+    "reddit:623": 41.1941607014214,
+    "reddit:604": 10.288372739255975,
+    "reddit:583": 3.582651037095513
+   },
+   "excluded_steps": 0,
+   "taken_steps": 2
+  }
+ ],
+ "started_utc": "2026-12-11T15:07:05.103859+00:00",
+ "completed_utc": "2026-12-11T15:07:10.681127+00:00",
+ "final": {
+  "mean_step_loss": 17.57756620545963,
+  "top1_rate": 0.42105263157894735,
+  "n_feedbacks": 1,
+  "rounds": 1,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_at_1": 1.0,
+  "alpha_between": 0.0,
+  "demos_read": 2,
+  "excluded_steps": 0,
+  "taken_steps": 2,
+  "alpha_sum": 1.0
+ },
+ "llm_stats": {
+  "requests": 144,
+  "sequences": 102,
+  "prompt_tokens": 268459,
+  "tokenize_calls": 201,
+  "cached_tokens": 266160,
+  "cache_fallbacks": 4,
+  "warmups": 38,
+  "reused_positions": 135,
+  "chat_calls": 1,
+  "chat_prompt_tokens": 2099,
+  "chat_completion_tokens": 74,
+  "complete_calls": 0,
+  "boundary_moved": 0
+ }
+}
