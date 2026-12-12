@@ -62,6 +62,12 @@ class Method:
         """Fill the memory from D. demos: dict(goal, transcript, steps) per expert demonstration (all successful)."""
         return [self.learn_demo(d['goal'], d['transcript'], d['steps']) for d in demos] if hasattr(self, 'learn_demo') else []
 
+    def warm_rollouts(self, episodes):
+        """Fill the memory from the shared rollouts (baselines/run.py --warm_rollouts). episodes: dict(id, goal,
+        transcript, steps, success) with the environment's reward; each method uses it as its own design does."""
+        return [dict(id=e['id'], success=e['success'], **(self.learn_rollout(e) or {})) for e in episodes] \
+            if hasattr(self, 'learn_rollout') else []
+
 
 class ReAct(Method):
     name = 'react'
@@ -198,6 +204,10 @@ class AWM(Method):
         """AWM offline induction: an expert demonstration is a solved task."""
         return dict(goal=goal, induced=self.induce(goal, transcript))
 
+    def learn_rollout(self, e):
+        """AWM induces workflows from successful episodes only (the reward replaces the judge)."""
+        return dict(induced=self.induce(e['goal'], e['transcript']) if e['success'] else None)
+
 
 
 class ACE(Method):
@@ -244,6 +254,13 @@ class ACE(Method):
     def learn_demo(self, goal, transcript, steps):
         """ACE offline pass over D (one epoch, label-free prompts as online), then online on the test tasks."""
         return dict(goal=goal, **self.after_task(goal, transcript, steps))
+
+    def learn_rollout(self, e):
+        """ACE offline pass over the rollouts (one epoch); the Reflector and Curator also see the environment's outcome,
+        appended to the trajectory (ACE's ground-truth feedback)."""
+        outcome = ('OUTCOME (from the environment): the task was completed successfully.' if e['success'] else
+                   'OUTCOME (from the environment): the task was NOT completed.')
+        return self.after_task(e['goal'], e['transcript'] + '\n\n' + outcome, e['steps'])
 
 
 class ReasoningBank(Method):
@@ -303,6 +320,10 @@ class ReasoningBank(Method):
     def learn_demo(self, goal, transcript, steps):
         """An expert demonstration enters the bank as a success (the success instruction, no judge)."""
         return dict(goal=goal, memory=self.extract(goal, steps, True))
+
+    def learn_rollout(self, e):
+        """A rollout enters the bank with the environment's outcome (the success or failure instruction, no judge)."""
+        return dict(memory=self.extract(e['goal'], e['steps'], e['success']))
 
 
 METHODS = {m.name: m for m in (ReAct, Reflexion, EvoTest, AWM, ACE, ReasoningBank)}

@@ -111,16 +111,37 @@ def warm_jitrl(jit, env, D):
     return logs
 
 
+def rollout_episodes(path, group):
+    """The shared rollouts of a group (ver1/rl_room.py export: data/alf_rollouts_pibar.json) as learning episodes:
+    dict(id, goal, init_obs, task_type, success, transcript, steps), steps shaped as a test episode's (action,
+    observation, think) plus the admissible commands and next_obs (warm_jitrl). success is the environment's reward."""
+    out = []
+    for ins in json.loads(Path(path).read_text())['groups'][group]:
+        for k, run in enumerate(ins['runs']):
+            steps = [dict(action=s['action'], observation=s['observation'], next_obs=s['observation'], think=s.get('think', ''),
+                          admissible=s['admissible']) for s in run['steps']]
+            out.append(dict(id=f"{ins['id']}#r{k + 1}", goal=ins['goal'], init_obs=ins['init_obs'], task_type=ins['task_type'],
+                            success=bool(run['success']), steps=steps, transcript=alf_transcript(ins['init_obs'], steps)))
+    return out
+
+
 def warm_start(args, D, method, jit):
-    """Fill the memory from D once per stream (reused from warm_start.json after a restart)."""
+    """Fill the memory from D (or from the shared rollouts, --warm_rollouts) once per stream (reused from
+    warm_start.json after a restart)."""
     path = args.dir / 'warm_start.json'
     obj = jit or method
     if path.exists():
         obj.load(json.loads(path.read_text())['state_after'])
         return
     started = time.time()
-    logs = warm_jitrl(jit, args.env, D) if jit else method.warm_start(demo_episodes(args.env, D))
+    if args.warm_rollouts:
+        assert args.env == 'alfworld', '--warm_rollouts: ALFWorld only'
+        D = rollout_episodes(args.warm_rollouts, args.group)
+        logs = warm_jitrl(jit, args.env, D) if jit else method.warm_rollouts(D)
+    else:
+        logs = warm_jitrl(jit, args.env, D) if jit else method.warm_start(demo_episodes(args.env, D))
     atomic_json(path, dict(method=args.method, group=args.group, demos=[d['id'] for d in D], log=logs,
+                           warm_rollouts=str(args.warm_rollouts) if args.warm_rollouts else None,
                            state_after=obj.state(), elapsed_seconds=round(time.time() - started, 1), completed_utc=now()))
     print(f'warm start from {len(D)} demonstrations: {len(logs)} updates, {time.time() - started:.0f}s', flush=True)
 
@@ -259,6 +280,8 @@ def main(argv=None):
     p.add_argument('--K', type=int, default=3)
     p.add_argument('--eval_demos', default='all', choices=('all', 'none'))
     p.add_argument('--no_warm_start', action='store_true', help='memory starts empty (D only in the prompt)')
+    p.add_argument('--warm_rollouts', type=Path, default=None,
+                   help='ALFWorld: warm start from the shared rollouts of the group (data/alf_rollouts_pibar.json) instead of D')
     p.add_argument('--split', default='valid_unseen_all', help='ALFWorld plan split')
     p.add_argument('--site_set', default='a')
     p.add_argument('--proposals', type=int, default=5, help='WebArena JitRL: class set = distinct valid proposals of n samples')
