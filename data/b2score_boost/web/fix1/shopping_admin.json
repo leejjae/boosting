@@ -1,0 +1,359 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "shopping_admin",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping_admin:185",
+  "shopping_admin:677",
+  "shopping_admin:203"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "no_repick": true,
+  "candidates": 1,
+  "adopt": "loss"
+ },
+ "stage0": {
+  "mean_step_loss": 5.996768621259883,
+  "top1_rate": 0.7333333333333333,
+  "n_steps": 15,
+  "per_demo": {
+   "shopping_admin:185": {
+    "mean_loss": 9.684883280510073,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.00010698641829501823,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 3.149196578507043e-05,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 2,
+      "loss": 0.009916870227967155,
+      "top1": true,
+      "n_cands": 4
+     },
+     {
+      "t": 3,
+      "loss": 9.946122698830337,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 5,
+      "loss": 0.0639089156737047,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 6,
+      "loss": 57.77409600045442,
+      "top1": false,
+      "n_cands": 6
+     }
+    ]
+   },
+   "shopping_admin:677": {
+    "mean_loss": 0.7043481396895855,
+    "top1_rate": 0.8,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 7.680904762842794e-06,
+      "top1": true,
+      "n_cands": 6
+     },
+     {
+      "t": 3,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 4,
+      "loss": 3.521733017543165,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   },
+   "shopping_admin:203": {
+    "mean_loss": 6.2118685522932715,
+    "top1_rate": 0.6666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.0002647110586228325,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 0.6389826981301706,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 17.99635824769102,
+      "top1": false,
+      "n_cands": 4
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: When the task requires providing information based on filtered or observed data directly visible in the interface  \nAction: send_msg_to_user; do not perform click or navigation actions  \nEvidence: The expert used send_msg_to_user after observing the filtered results or most recent order data on the page.",
+   "alpha": 1.0,
+   "round": 1,
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "B": [
+    [
+     "shopping_admin:185",
+     6
+    ],
+    [
+     "shopping_admin:203",
+     2
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "g": 1.0,
+     "loss": 57.77409600045442,
+     "action": "send_msg_to_user('Based on the filtered results showing products with 3 units, I can identify the following brands:\\n\\n1. Eos (Eos V-Neck Hoodie-S-Blue)\\n2. Minerva LumaTech™ (Minerva LumaTech™ V-Tee-XS-Blue)\\n3. Troy (Troy Yoga Short-36-Black)')",
+     "wrong_action": "send_msg_to_user('The brands of the products that have 3 units left are: Eos, Minerva, and Troy.')",
+     "wrong_prob": 0.8385570416718917
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "g": 0.9999999847144553,
+     "loss": 17.99635824769102,
+     "action": "send_msg_to_user('The most recent pending order has the Order ID: 000000299 and the Purchase Date: May 31, 2023 2:55:09 AM.')",
+     "wrong_action": "click('1404')",
+     "wrong_prob": 0.9994575860305323
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 5.996768621259883,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 9.684883280510073,
+    "shopping_admin:677": 0.7043481396895855,
+    "shopping_admin:203": 6.2118685522932715
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: When the task requires providing information based on filtered or observed data directly visible in the interface  \nAction: send_msg_to_user; do not perform click or navigation actions  \nEvidence: The expert used send_msg_to_user after observing the filtered results or most recent order data on the page.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 12.31523101197796,
+   "alpha": 1.0,
+   "scoring_loss_before": 14.18107507075281,
+   "scoring_loss_after": 5.2736815140306765,
+   "reduction": 8.907393556722134,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 13
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 13
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.00010698641829501823,
+     "after": 1.7087394971381597e-05
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 3.149196578507043e-05,
+     "after": 6.3867147378733915e-06
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.009916870227967155,
+     "after": 0.07806603864552698
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 9.946122698830337,
+     "after": 5.0334746561174555
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 0.0639089156737047,
+     "after": 0.007056056816898902
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 7.680904762842794e-06,
+     "after": 1.0967031884032768e-06
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": 3.521733017543165,
+     "after": 0.1438622048437749
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "before": 0.0002647110586228325,
+     "after": 0.00019015135703713413
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "before": 0.6389826981301706,
+     "after": 0.011007835437083904
+    }
+   ],
+   "writer_prompt_chars": 5671,
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 75.77045424814544,
+    "after": 57.857077723867896
+   },
+   "mean_loss_after": 4.208717282526572,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 8.714444209331072,
+    "shopping_admin:677": 0.028772660309392663,
+    "shopping_admin:203": 0.6619288236780339
+   },
+   "excluded_steps": 0,
+   "taken_steps": 2
+  }
+ ],
+ "started_utc": "2026-12-11T15:08:05.816169+00:00",
+ "completed_utc": "2026-12-11T15:08:52.691985+00:00",
+ "final": {
+  "mean_step_loss": 4.208717282526572,
+  "top1_rate": 0.8,
+  "n_feedbacks": 1,
+  "rounds": 1,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_at_1": 1.0,
+  "alpha_between": 0.0,
+  "demos_read": 2,
+  "excluded_steps": 0,
+  "taken_steps": 2,
+  "alpha_sum": 1.0
+ },
+ "llm_stats": {
+  "requests": 127,
+  "sequences": 78,
+  "prompt_tokens": 503479,
+  "tokenize_calls": 155,
+  "cached_tokens": 501984,
+  "cache_fallbacks": 19,
+  "warmups": 30,
+  "reused_positions": 115,
+  "chat_calls": 1,
+  "chat_prompt_tokens": 1966,
+  "chat_completion_tokens": 60,
+  "complete_calls": 0,
+  "boundary_moved": 0
+ }
+}
