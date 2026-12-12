@@ -1,27 +1,27 @@
-# thought를 sampling해서 feedback을 고르는 boosting2 실험 (b2ts, ALFWorld와 WebArena-Lite) — 서버별 실행 안내
+# thought를 sampling해서 boosting하는 실험 (b2ts, ALFWorld와 WebArena-Lite) — 서버별 실행 안내
 
-이 문서는 각 서버의 Claude Code가 읽고 그대로 따라 하는 runbook입니다. 실행 스크립트는 `scripts/run_b2ts.sh`이고, 구현은 `ver1/boost2.py`(`--adopt sedge`)와 `boost/think.py`(`sampled_probs`)입니다. 여기 없는 규칙(실패했을 때, 하지 않는 것)은 `GUIDE_b2.md` 7절과 8절을 그대로 따릅니다.
+이 문서는 각 서버의 Claude Code가 읽고 그대로 따라 하는 runbook입니다. 실행 스크립트는 `scripts/run_b2ts.sh`이고, 구현은 `ver1/boost2.py`(`--sampled_policy`)와 `boost/think.py`(`SampledThinkPolicy`)입니다. 여기 없는 규칙(실패했을 때, 하지 않는 것)은 `GUIDE_b2.md` 7절과 8절을 그대로 따릅니다.
 
 ## 0. 무엇을, 왜 하나
 
-boosting2는 ReAct 형태(`--policy think`)입니다. step마다 thought를 temperature 0으로 한 번 쓰고 그 뒤의 action 확률을 계산합니다. 이 형태에서는 확률이 action 하나에 몰려서(첫 선택 확률이 0.99를 넘는 step이 93%), feedback의 효과가 "첫 선택이 뒤집혔다 / 안 뒤집혔다"로만 보입니다.
+boosting2는 ReAct 형태(`--policy think`)입니다. step마다 thought를 temperature 0으로 한 번 쓰고 그 뒤의 action 확률을 계산합니다. 이 형태에서는 확률이 action 하나에 몰려서(첫 선택 확률이 0.99를 넘는 step이 93%), 행동을 바꾸지 못하는 feedback도 꼬리 값만 움직여 loss를 줄였습니다. 지난 수정판(`fix12`)은 이를 거르려고 "첫 선택 순이득" 채택 기준을 따로 넣었습니다.
 
-thought를 8번 sampling하면 사정이 달라집니다. ALFWorld 학습 171 step에서 8개의 thought가 서로 다른 action으로 간 step이 43%였고, feedback을 넣으면 전문가 action으로 가는 thought의 비율이 움직였습니다.
+이번 실험은 그 기준을 빼고, **boosting 계산에 쓰는 확률을 thought 8개의 평균으로 바꿉니다.**
 
-이번 실험은 이 비율을 **후보 feedback을 채택할지 정하는 데만** 씁니다.
+- step마다 thought를 temperature 0.7로 8번 뽑고, 각 thought 뒤의 action 확률을 평균합니다. 모든 action에 고르게 퍼진 가상의 thought 하나를 더해 9개로 평균합니다(8개로는 1/8보다 작은 확률을 구분할 수 없기 때문입니다).
+- step별 loss, feedback의 효과 h, 계수 α의 line search를 모두 이 평균한 확률로 계산합니다.
+- 채택은 boosting 원래 규칙입니다. round마다 후보 3개를 쓰고, line search가 α > 0을 준 후보 중 loss를 가장 많이 줄인 것을 채택합니다. 순이득(edge) 기준은 쓰지 않습니다.
 
 | 단계 | thought | 지난 수정판(`fix12`)과의 차이 |
 |---|---|---|
-| 후보 feedback의 채택 판정 | step마다 8번 sampling (temperature 0.7) | **바뀜** |
-| 계수 α의 line search | temperature 0으로 1번 | 같음 |
-| 평가(`ens`, `fewshot`) | temperature 0으로 1번 | 같음 |
+| boosting (loss, h, α, 채택) | step마다 8번 sampling한 평균 | **바뀜** |
+| 평가(`ens`, `fewshot`), held-out 비교 | temperature 0으로 1번 | 같음 |
 
 평가하는 정책이 그대로이므로 baseline은 다시 돌리지 않습니다.
 
 | 항목 | 값 |
 |---|---|
-| 구성 | `fix12s` 하나: `--score_unit step --alpha_sum_cap 1 --no_repick --candidates 3 --adopt sedge --thought_samples 8 --edge_z 2` |
-| 채택 기준 | round마다 후보 3개. 후보마다 feedback이 있을 때와 없을 때 전문가 action 확률의 평균(thought 8개)을 step별로 구하고, 그 차이를 step에 걸쳐 더한 값이 edge입니다. α > 0이고 edge가 표준오차의 2배를 넘는 후보 중 edge가 가장 큰 것을 채택합니다 |
+| 구성 | `fix1ts` 하나: `--score_unit step --alpha_sum_cap 1 --no_repick --candidates 3 --sampled_policy --thought_samples 8` |
 | 평가 arm | `ens`(boosting 결과), `fewshot`(feedback 없는 policy) |
 | 평가 세트 | ALFWorld valid_unseen 134 task, WebArena-Lite 129 task, task마다 1회 |
 
@@ -64,7 +64,7 @@ a3090, b3090, r4090은 WebArena만 합니다(`STAGE` 기본값이 `web`). 서버
 
 ```bash
 scripts/run_b2ts.sh <server> serve    # 이 서버의 32B vLLM(bf16). 이미 떠 있으면 건너뜁니다
-scripts/run_b2ts.sh <server> check    # 마지막 줄이 "check passed (web fix12s: <옵션>)"
+scripts/run_b2ts.sh <server> check    # 마지막 줄이 "check passed (web fix1ts: <옵션>)"
 scripts/run_b2ts.sh <server> smoke    # 첫 사이트의 boosting 1 round(thought sampling 포함) + 복원 1회 + fewshot task 1개 (runs/b2ts_smoke)
 setsid nohup scripts/run_b2ts.sh <server> all > logs/<server>_b2ts.out 2>&1 &
 ```
@@ -72,7 +72,9 @@ setsid nohup scripts/run_b2ts.sh <server> all > logs/<server>_b2ts.out 2>&1 &
 - **`check`가 확인하는 것:** 포트마다 `qwen3-32b`가 떠 있는지, bf16인지, KV cache(32,768 token 이상), 데이터 파일의 sha256, webarena venv, set별 사이트 URL, 복원 연결(plan만), 디스크, 단위 테스트.
   - b3090은 shopping_admin과 reddit 둘 다, r4090은 gitlab이 set a와 b에서 응답해야 합니다. `DOWN`이 나오면 사이트를 직접 띄우지 말고 보고합니다.
 - **`smoke`가 통과해야 `all`을 시작합니다.** `smoke`가 찍는 다음 줄들을 보고합니다.
-  - `candidate N: alpha …, sampled edge … (se …, 8 thoughts per step), chosen …`: thought sampling이 돌았다는 표시입니다. `chosen`이 셋 다 `False`여도 정상입니다.
+  - `boosting on the mean over 8 sampled thoughts (T = 0.7, smoothing 0.111)`: thought sampling이 돌았다는 표시입니다.
+  - `candidate N: alpha …, loss reduction …, chosen …`: 후보 3개의 결과입니다. `chosen`이 셋 다 `False`이면 셋 모두 α = 0이었다는 뜻이고, 고장이 아닙니다.
+  - `T = 0 policy on the training steps: loss A -> B, first choice C -> D`: 평가에 쓰일 정책(thought 하나)으로 학습 step을 다시 잰 값입니다.
   - `restored <site> set <set> (disk free on /: A GB -> B GB)`: 이 실험의 복원은 교체된 container를 남기지 않습니다. A에서 B로 5 GB 넘게 줄었으면 `all`을 시작하지 말고 보고합니다.
 - **`all`은 서버에서 한 번에 하나만 실행합니다.** 시작할 때 이전 실행의 job 점유 기록(`logs/b2ts/<server>/web_claims`)을 지웁니다.
 - **재시작:** 끝난 boosting, 끝난 task, 끝난 arm은 건너뜁니다. 멈췄으면 같은 `all` 명령을 다시 실행합니다. 멈출 때는 PID를 지정해 `kill -TERM`으로 내립니다.
@@ -88,7 +90,7 @@ scripts/run_b2ts.sh <server> summary         # boosting, held-out, 성공률 표
 ```
 
 - **보고는 한국어로, 시각은 KST로 씁니다.** 로그의 시각은 서버 시계(UTC일 수 있음)입니다.
-- **boosting이 끝나면 먼저 보고합니다.** 채택된 feedback 수, 계수와 그 합, 학습 loss와 첫 선택의 전후, edge 기준으로 기각된 round 수입니다(`logs/b2ts/<server>/boost_fix12s_<site>.log`).
+- **boosting이 끝나면 먼저 보고합니다.** 채택된 feedback 수, 계수와 그 합, 학습 loss와 첫 선택의 전후(평균한 분포의 값과 `T = 0 policy` 줄의 값 둘 다)입니다(`logs/b2ts/<server>/boost_fix1ts_<site>.log`의 마지막 두 줄).
 - **held-out 비교가 끝나면 그 숫자를 보고합니다.** `(i)`가 feedback 없음, `(c)`가 이 구성입니다.
 - **중간 결과로 결론을 내리지 않습니다.** 쉬운 task가 먼저 끝납니다.
 
@@ -96,18 +98,18 @@ scripts/run_b2ts.sh <server> summary         # boosting, held-out, 성공률 표
 
 고장이 아니므로 고치려 하지 말고 숫자를 그대로 보고합니다.
 
-- **채택되는 feedback이 적거나 없을 수 있습니다.** 로그의 `edge=-2.57 (+3 -9, se 0.75)`는 그 feedback 하나만 넣었을 때 전문가 action 확률의 평균이 step에 걸쳐 합 2.57만큼 줄었고, 오른 step이 3개, 내린 step이 9개라는 뜻입니다. edge가 `2 × se`를 넘지 못하면 `not adopted (edge)`로 끝나고, 그 round에 읽은 두 step은 후보에서 빠집니다.
-  - 지난 측정에서 loss 기준으로 채택됐던 feedback 13개 중 9개가 edge 음수였습니다.
-  - **한 사이트에서 feedback이 하나도 채택되지 않으면** `ens`는 `fewshot`과 같은 정책입니다. 그대로 끝까지 돌리고 그 사실을 보고합니다.
-- **후보의 α가 0이면 그 후보는 sampling하지 않습니다.** 로그에는 `edge=+0 (+0 -0, se 0.00)`으로 찍힙니다.
-- **결과 파일(`<site>.json`)의 `edge_t0`는 지난 수정판의 기준입니다.** temperature 0의 thought 하나에서 첫 선택이 전문가 action으로 바뀐 step 수 − 벗어난 step 수이고, 기록만 하고 판정에는 쓰지 않습니다.
-- **boosting이 지난 실험보다 오래 걸립니다.** 후보마다 step × 8번의 thought 생성과 채점이 더 붙습니다.
+- **loss의 크기가 지난 실험과 다릅니다.** 평균한 분포에서는 step당 loss가 2~6 수준입니다(thought 하나일 때는 20 안팎). 꼬리 값이 빠졌기 때문이고, 두 값을 직접 비교하지 않습니다. 지난 실험과 비교할 값은 `T = 0 policy` 줄입니다.
+- **평균한 분포에서 loss가 줄어도 `T = 0 policy`의 loss나 첫 선택은 안 좋아질 수 있습니다.** 계수는 평균한 분포에서 정하고 평가는 thought 하나로 하기 때문입니다. 이 차이가 이번 실험이 보려는 것 중 하나이니 두 값을 그대로 보고합니다.
+- **로그의 `edge=+2 (+6 -4)`는 기록일 뿐입니다.** 평균한 분포에서 그 feedback 하나만 넣었을 때 첫 선택이 전문가 action으로 바뀐 step이 6개, 벗어난 step이 4개라는 뜻이고, 채택에는 쓰지 않습니다.
+- **boosting이 10 round 전에 끝날 수 있습니다.** 계수 합이 1에 닿으면 `coefficient sum at the cap`으로 끝납니다.
+- **boosting이 지난 실험보다 오래 걸립니다.** 후보마다 step × 8번의 thought 생성과 채점이 붙습니다.
+- **WebArena는 class set이 커집니다.** sampling한 thought가 고른 action이 모두 들어가기 때문입니다(결과 파일의 `class_sets`).
 - **b3090은 두 사이트의 arm 4개가 vLLM 두 대를 나눠 씁니다.** task당 시간이 사이트 하나일 때보다 깁니다.
 - **같은 구성을 다시 돌려도 숫자가 조금 다를 수 있습니다.**
 
 ## 6. 예상 시간
 
-어림값입니다. ReAct 형태 실측(WebArena task당 `fewshot` 3~4분, `ens` 5~8분)과 s5090의 smoke(8B, 36 step, 후보 3개의 1 round가 6.5분)에서 잡았습니다.
+어림값입니다. ReAct 형태 실측(WebArena task당 `fewshot` 3~4분, `ens` 5~8분)과 s5090의 smoke(8B, 38 step, 후보 3개의 1 round가 7분)에서 잡았습니다.
 
 | 단계 | 예상 |
 |---|---|
@@ -119,18 +121,18 @@ scripts/run_b2ts.sh <server> summary         # boosting, held-out, 성공률 표
 
 ## 7. 끝난 뒤
 
-`progress.txt`에 `COMPLETE <server> web fix12s`가 찍히면 다음을 합니다.
+`progress.txt`에 `COMPLETE <server> web fix1ts`가 찍히면 다음을 합니다.
 
 ```bash
 scripts/run_b2ts.sh <server> summary
-scripts/run_b2ts.sh <server> export    # data/b2ts_boost/<env>/fix12s/ 와 docs/results/b2ts_<server>.json 을 씁니다
+scripts/run_b2ts.sh <server> export    # data/b2ts_boost/<env>/fix1ts/ 와 docs/results/b2ts_<server>.json 을 씁니다
 ```
 
 - **`export`가 쓴 파일을 사용자에게 알리고, 커밋할지 묻습니다.** 이 두 가지만 커밋 대상입니다. `runs/`는 커밋하지 않습니다.
   - `main`에 바로 커밋합니다. 서버마다 파일 이름이 달라 충돌하지 않습니다.
-  - 커밋 메시지 형식: `b2ts: <server> WebArena results (fix12s, sampled-thought edge: <site> boosting, held-out, ens/fewshot N tasks each; run at <hash>)`.
+  - 커밋 메시지 형식: `b2ts: <server> WebArena results (fix1ts, boosting on sampled thoughts: <site> boosting, held-out, ens/fewshot N tasks each; run at <hash>)`.
   - 커밋 메시지에 Claude 관련 trailer를 넣지 않습니다. `git push`는 사용자가 합니다.
-- **함께 보고할 것:** `summary` 결과, 채택된 feedback과 기각된 round 수, 실패했다가 다시 돌린 job, `progress.txt`에 찍힌 git commit, 복원 줄의 디스크 변화, 시작과 끝 시각(KST).
+- **함께 보고할 것:** `summary` 결과, 채택된 feedback 수와 `T = 0 policy` 줄, 실패했다가 다시 돌린 job, `progress.txt`에 찍힌 git commit, 복원 줄의 디스크 변화, 시작과 끝 시각(KST).
 - **32B 서버는 내리지 않고 둡니다.** 내릴지는 사용자가 정합니다.
 
-네 서버의 파일이 모이면 s5090에서 표를 하나로 만듭니다. 비교 기준은 각 서버의 `fewshot`과, ReAct 형태의 이전 결과(ALFWorld `fix12`: 75 → 83, 70 → 70; WebArena 원안: 39 → 36)입니다.
+네 서버의 파일이 모이면 s5090에서 표를 하나로 만듭니다. 비교 기준은 각 서버의 `fewshot`과, ReAct 형태의 이전 결과(ALFWorld `fix1`: 69 → 75, `fix12`: 75 → 83, 70 → 70; WebArena 원안: 39 → 36)입니다.

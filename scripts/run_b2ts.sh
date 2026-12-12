@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# boosting2 revision with the adoption rule measured on SAMPLED THOUGHTS, in ReAct form (--policy think): config fix12s.
-# Thoughts are sampled during boosting only, to decide which candidate feedback is adopted; the coefficients, the
-# ensemble and the evaluated policy use one T = 0 thought per step, exactly as in fix12, so no baseline changes.
-# ALFWorld (Qwen3-8B, valid_unseen 134) and WebArena-Lite (Qwen3-32B-AWQ, 129) on four servers. N = 3 demonstrations in
-# the prompt (D = pool[:3]), B = 2, 10 rounds, one attempt per task; arms `ens` (the boosted policy) and `fewshot` (the
-# policy without feedback, on the same server). GUIDE_b2ts.md is the runbook.
+# boosting2 on SAMPLED THOUGHTS, in ReAct form (--policy think): config fix1ts.
+# During boosting every distribution (pi_theta's and each teacher's) is the mean over 8 thoughts sampled at T = 0.7
+# (boost/think.py SampledThinkPolicy), so it is no longer one-hot and the spec's own adoption rule is used: a candidate
+# is adopted when its line search gives alpha > 0 (of the 3 candidates of a round, the one with the largest loss
+# reduction). No edge rule. The evaluated policy writes ONE T = 0 thought per prompt, exactly as before, so no baseline
+# changes. ALFWorld (Qwen3-8B, valid_unseen 134) and WebArena-Lite (Qwen3-32B-AWQ, 129) on four servers. N = 3
+# demonstrations in the prompt (D = pool[:3]), B = 2, 10 rounds, one attempt per task; arms `ens` (the boosted policy)
+# and `fewshot` (the policy without feedback, on the same server). GUIDE_b2ts.md is the runbook.
 #
-# Configs (ver1/boost2.py flags); default fix12s, chosen with CFG_OVERRIDE=...:
+# Configs (ver1/boost2.py flags); default fix1ts, chosen with CFG_OVERRIDE=...:
+#   fix1ts    --score_unit step --alpha_sum_cap 1 --no_repick --candidates 3 --sampled_policy --thought_samples 8
+#             the three procedure fixes; boosting on the mean over 8 sampled thoughts; adopted when alpha > 0
 #   fix12s    --score_unit step --alpha_sum_cap 1 --no_repick --candidates 3 --adopt sedge --thought_samples 8 --edge_z 2
-#             3 candidates per round; per scoring step 8 thoughts are sampled (T = 0.7) with and without the candidate;
-#             edge = sum over the steps of the change of the mean probability of the expert action; a candidate is
-#             adopted when its alpha > 0 and edge > 2 standard errors (the largest edge wins)
+#             boosting on the T = 0 thought; sampled thoughts only to measure the edge of a candidate (edge > 2 se)
 #   fix12     the same with --adopt edge: the edge counted on the T = 0 thought (the earlier revision, for reference)
 #
 #   server  STAGE          vLLM (scripts/serve_vllm.sh)                work
@@ -85,11 +87,12 @@ case "$STAGE" in
 esac
 uses_alf() { [[ $STAGE == alf ]]; }
 uses_web() { [[ $STAGE == web ]]; }
-CFG=${CFG_OVERRIDE:-fix12s}
+CFG=${CFG_OVERRIDE:-fix1ts}
 case $CFG in
+  fix1ts) FLAGS=(--score_unit step --alpha_sum_cap 1 --no_repick --candidates 3 --sampled_policy --thought_samples 8) ;;
   fix12s) FLAGS=(--score_unit step --alpha_sum_cap 1 --no_repick --candidates 3 --adopt sedge --thought_samples 8 --edge_z 2) ;;
   fix12)  FLAGS=(--score_unit step --alpha_sum_cap 1 --no_repick --candidates 3 --adopt edge) ;;
-  *) echo "unknown config: $CFG (fix12s | fix12)" >&2; exit 1 ;;
+  *) echo "unknown config: $CFG (fix1ts | fix12s | fix12)" >&2; exit 1 ;;
 esac
 
 LOGS=${LOGS:-logs/b2ts/$SERVER}
@@ -360,12 +363,12 @@ phase_smoke_offline() {  # no GPU (CUDA hidden), no vLLM, no site
   if uses_alf; then
     CUDA_VISIBLE_DEVICES= "$PY" tests/smoke_b2_offline.py alfworld "$out/alf" > "$LOGS/smoke_offline_alf.log" 2>&1 \
       || { say "offline ALFWorld path FAILED (see $LOGS/smoke_offline_alf.log)"; return 1; }
-    grep -E "^alfworld (boost2|sedge)" "$LOGS/smoke_offline_alf.log" || true
+    grep -E "^alfworld (boost2|sedge|sampled)" "$LOGS/smoke_offline_alf.log" || true
   fi
   if uses_web; then
     CUDA_VISIBLE_DEVICES= "$PYW" tests/smoke_b2_offline.py webarena "$out/web" > "$LOGS/smoke_offline_web.log" 2>&1 \
       || { say "offline WebArena path FAILED (see $LOGS/smoke_offline_web.log)"; return 1; }
-    grep -E "^webarena (boost2|sedge)" "$LOGS/smoke_offline_web.log" || true
+    grep -E "^webarena (boost2|sedge|sampled)" "$LOGS/smoke_offline_web.log" || true
   fi
   say "smoke_offline done (fake LLM; outputs in $out)"
 }
@@ -398,10 +401,15 @@ for f in sorted(glob.glob(f'{sys.argv[1]}/*/boost/*.json')):
     r = json.load(open(f))
     print(f"stage 0 {r['env']} {r['group']}: {r['stage0']['n_steps']} steps, mean step loss {r['stage0']['mean_step_loss']:.2f}, "
           f"expert first choice {r['stage0']['top1_rate']:.2f}")
+    sp = r['params'].get('sampled_policy')
+    if sp:
+        print(f"  boosting on the mean over {sp['n']} sampled thoughts (T = {sp['temperature']}, smoothing {sp['smooth']:.3f})")
     for c in (r['rounds'][0].get('candidates', []) if r['rounds'] else []):
-        e = c['edge']
-        print(f"  candidate {c['candidate']}: alpha {c['alpha']:.3f}, sampled edge {e['value']:+.2f} (se {e.get('se', 0):.2f}"
-              + (', not sampled: alpha = 0' if e.get('skipped') else f", {e.get('samples')} thoughts per step") + f"), chosen {c['chosen']}")
+        print(f"  candidate {c['candidate']}: alpha {c['alpha']:.3f}, loss reduction {c['reduction']:.2f}, chosen {c['chosen']}")
+    if 't0' in r.get('final', {}):
+        t = r['final']['t0']
+        print(f"  T = 0 policy on the training steps: loss {t['mean_step_loss_before']:.2f} -> {t['mean_step_loss']:.2f}, "
+              f"first choice {t['top1_rate_before']:.2f} -> {t['top1_rate']:.2f}")
 for f in sorted(glob.glob(f'{sys.argv[1]}/**/task_*.json', recursive=True)):
     d = json.load(open(f))
     print(f"{d['arm']} {d['env']}: task {d.get('index', d.get('task_id'))} success={d['success']} steps={len(d['steps'])} "

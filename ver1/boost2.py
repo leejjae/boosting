@@ -56,6 +56,14 @@ Revisions after the first four-server run (scripts/run_b2fix.sh; all off by defa
                               0.0, +0.4 on the four ALFWorld rooms); the largest edge is adopted. The sampled thoughts are
                               used for this decision only: the coefficients, the ensemble and the evaluated policy use the
                               T = 0 thought as before. A candidate with alpha = 0 is not sampled.
+  --sampled_policy            (--policy think) the whole boosting runs on the policy with the thought marginalized by
+                              sampling (boost/think.py SampledThinkPolicy): every distribution, pi_theta's and each
+                              teacher's, is the mean over --thought_samples thoughts sampled at --thought_temperature,
+                              with add-one smoothing. The distributions are no longer one-hot, so the spec's own rule
+                              (one candidate, adopted when alpha > 0) is used: no --candidates, no --adopt edge. The
+                              group file is read by ver1/evaluate.py and ver1/stage1.py as before: the evaluated policy
+                              writes ONE T = 0 thought per prompt and combines the feedbacks with the coefficients found
+                              here. final.t0 reports that T = 0 ensemble on the training steps.
 
 Output: <out>/<group>.json. The file keeps the keys ver1/evaluate.py and ver1/stage1.py read (version 'ver1',
 K = number of demonstrations, prompt_mode, demos, params.smooth, policy, feedbacks[{text, alpha}]) and adds
@@ -74,8 +82,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from v1common import (View, build_positions, demo_seed, greedy_moves, h_matrix, load_demos, parallel_map, rows, select_D,  # noqa: E402
-                      think_positions)
+from v1common import (View, build_positions, demo_seed, extend_positions, greedy_moves, h_matrix, load_demos,  # noqa: E402
+                      parallel_map, rows, select_D, think_positions)
 from boost import writer  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402
@@ -228,6 +236,9 @@ def run_group(args, envmod, group, pool, policy, log):
     if think:
         record.update(policy='think')
         record['params'].update(proposals=args.proposals, proposal_temperature=args.proposal_temperature)
+    sampled = hasattr(policy, 'samples')
+    if sampled:
+        record['params'].update(sampled_policy=dict(n=policy.n, temperature=policy.temperature, smooth=policy.eps))
     atomic_json(out_path, record)
     log(f"[{group}] stage0: mean step loss {record['stage0']['mean_step_loss']:.3f}, expert top-1 {record['stage0']['top1_rate']:.3f}")
 
@@ -379,6 +390,18 @@ def run_group(args, envmod, group, pool, policy, log):
         alpha_between=float(np.mean((a > 0) & (a < 1.0 - 1e-6))) if len(a) else None,
         demos_read=len(ever_read), excluded_steps=len(excluded), taken_steps=len(taken), alpha_sum=float(a.sum())),
         llm_stats=dict(policy.llm.stats))
+    if sampled:  # what the evaluated policy (one T = 0 thought per prompt) does with these feedbacks on the training steps
+        plain = make_policy('think', policy.llm, envmod, policy.kv)
+        pos = list(view.positions)
+        if grows:
+            extend_positions(plain, pos, range(n), texts, args.workers)
+        V0 = View(pos, rows(plain, pos, range(n), [], args.workers), [rows(plain, pos, range(n), [t], args.workers) for t in texts])
+        b0, f0 = V0.P.scores(), V0.P.scores(V0.hs, alphas)
+        record['final']['t0'] = dict(mean_step_loss_before=float(V0.P.losses(b0).mean()), mean_step_loss=float(V0.P.losses(f0).mean()),
+                                     top1_rate_before=float(V0.P.top1(b0).mean()), top1_rate=float(V0.P.top1(f0).mean()))
+        log(f"[{group}] T = 0 policy on the training steps: mean step loss {record['final']['t0']['mean_step_loss_before']:.3f} -> "
+            f"{record['final']['t0']['mean_step_loss']:.3f}, expert top-1 {record['final']['t0']['top1_rate_before']:.3f} -> "
+            f"{record['final']['t0']['top1_rate']:.3f}")
     atomic_json(out_path, record)
     log(f"[{group}] done: {len(alphas)} feedbacks in {n_rounds} rounds, mean step loss {record['stage0']['mean_step_loss']:.3f} -> "
         f"{record['final']['mean_step_loss']:.3f}, expert top-1 {record['stage0']['top1_rate']:.3f} -> {record['final']['top1_rate']:.3f}")
@@ -409,6 +432,8 @@ def main():
     p.add_argument('--thought_samples', type=int, default=8, help='--adopt sedge: thoughts sampled per scoring step and prompt')
     p.add_argument('--thought_temperature', type=float, default=0.7, help='--adopt sedge')
     p.add_argument('--edge_z', type=float, default=2.0, help='--adopt sedge: a candidate needs edge > edge_z * se')
+    p.add_argument('--sampled_policy', action='store_true',
+                   help='--policy think: boosting on the mean over --thought_samples sampled thoughts (evaluation stays T = 0)')
     p.add_argument('--policy', default='score', choices=('score', 'think'),
                    help='score: the action right after the prompt (3.1); think: ReAct form, a thought first (boost/think.py)')
     p.add_argument('--proposals', type=int, default=5, help='--policy think, WebArena: samples of the action after the thought')
@@ -422,6 +447,7 @@ def main():
     assert all(x in PROBES for x in args.probes), f'--probes: {sorted(PROBES)}'
     assert args.candidates >= 1 and not (args.refit and args.alpha_sum_cap), '--refit ignores --alpha_sum_cap: use one of them'
     assert args.adopt != 'sedge' or (args.policy == 'think' and args.thought_samples >= 2), '--adopt sedge: --policy think, >= 2 thoughts'
+    assert not args.sampled_policy or (args.policy == 'think' and args.adopt != 'sedge'), '--sampled_policy: --policy think, not with --adopt sedge'
 
     envmod = load_env(args.env)
     data = load_demos(args.demos)
@@ -430,6 +456,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     llm = LLM.from_port(args.port, read_cache=not args.no_read_cache)
     policy = make_policy(args.policy, llm, envmod, KV(args.out / 'cache.sqlite'))
+    if args.sampled_policy:
+        from boost.think import SampledThinkPolicy
+        policy = SampledThinkPolicy(llm, envmod, policy.kv, n=args.thought_samples, temperature=args.thought_temperature, seed=args.seed)
 
     def log(msg):
         print(msg, flush=True)

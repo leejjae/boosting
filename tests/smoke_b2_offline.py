@@ -88,8 +88,42 @@ def sedge(env, out, demos, group, extra=()):
           f"{[round(c['edge']['value'], 2) for r in rec['rounds'] for c in r['candidates']]}")
 
 
+def sampled(env, out, demos, group, extra=(), eval_extra=()):
+    """--sampled_policy: boosting on the mean over sampled thoughts, then the usual T = 0 held-out report and arms."""
+    B, St, E = S.load('boost2'), S.load('stage1'), S.load('evaluate')
+    d = out / 'boost_sampled'
+    S.run(B, '--env', env, '--demos', demos, '--n_demos', 3, '--B', 2, '--rounds', 4, '--groups', group, '--workers', 2,
+          '--policy', 'think', '--score_unit', 'step', '--alpha_sum_cap', 1, '--no_repick', '--sampled_policy',
+          '--thought_samples', 4, '--out', d, *extra)
+    rec = json.loads((d / f'{group}.json').read_text())
+    sp = rec['params']['sampled_policy']
+    assert rec['status'] == 'complete' and rec['policy'] == 'think' and rec['params']['smooth'] == 0.0, rec['params']
+    assert sp['n'] == 4 and abs(sp['smooth'] - 0.2) < 1e-12 and rec['params']['adopt'] == 'loss' and rec['params']['candidates'] == 1
+    worst = max(s['loss'] for v in rec['stage0']['per_demo'].values() for s in v['steps'])
+    most = max(s['n_cands'] for v in rec['stage0']['per_demo'].values() for s in v['steps'])
+    import math
+    assert worst <= math.log(5 * most) + 1e-9, (worst, most)  # add-one smoothing bounds a step's loss by log((n + 1) |A|)
+    for r in rec['rounds']:
+        assert r['scoring_loss_after'] <= r['scoring_loss_before'] + 1e-9 and r['adopted'] == (r['alpha'] > 0), r['round']
+    assert sum(f['alpha'] for f in rec['feedbacks']) <= 1 + 1e-9
+    t0 = rec['final']['t0']
+    assert set(t0) == {'mean_step_loss_before', 'mean_step_loss', 'top1_rate_before', 'top1_rate'}, t0
+    print(f"{env} sampled: {len(rec['feedbacks'])} feedbacks in {len(rec['rounds'])} rounds, alphas "
+          f"{[round(f['alpha'], 3) for f in rec['feedbacks']]}, sampled loss {rec['stage0']['mean_step_loss']:.2f} -> "
+          f"{rec['final']['mean_step_loss']:.2f}, T = 0 loss {t0['mean_step_loss_before']:.2f} -> {t0['mean_step_loss']:.2f}")
+    S.run(St, '--env', env, '--boost', d, '--demos', demos, '--val_from', 3, '--n_val', 2, '--workers', 2, '--policy', 'think')
+    st = json.loads((d / 'stage1.json').read_text())
+    assert st['groups'][group]['n_feedbacks'] == len(rec['feedbacks'])
+    for arm in ('ens', 'fewshot'):
+        S.run(E, '--env', env, '--boost', d, '--demos', demos, '--arm', arm, '--limit', 1, '--policy', 'think', '--out', d / 'eval', *eval_extra)
+        t = json.loads(sorted((d / 'eval' / arm).rglob('task_*.json'))[0].read_text())
+        want = 1 + (len(rec['feedbacks']) if arm == 'ens' else 0)
+        assert t['policy'] == 'think' and all(len(s['greedy']) == want for s in t['steps']), (arm, want)  # one T = 0 thought per prompt
+
+
 def alfworld(out):
     pipeline('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
+    sampled('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
     sedge('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
 
 
@@ -97,6 +131,7 @@ def webarena(out):
     pool = S.web_fixture(out)
     pipeline('webarena', out, pool, 'reddit', boost_extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1))
     sedge('webarena', out, pool, 'reddit', extra=('--proposals', 1))
+    sampled('webarena', out, pool, 'reddit', extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1))
 
 
 if __name__ == '__main__':

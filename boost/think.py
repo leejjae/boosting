@@ -23,7 +23,10 @@ thoughts of pi_theta (no notes) at those steps, state['thoughts'], the same for 
 distributions are conditioned on one state.
 """
 import math
+import zlib
 from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
 
 from baselines.actors import ACTION_RE, ALF_SYSTEM, WEB_FORMAT, alf_ground, first_call, last_action_text, think_of
 
@@ -189,3 +192,73 @@ class ThinkPolicy:
             lp = normalize([x if x == x and x not in (float('inf'), float('-inf')) else -1e9 for x in r])
             return float(math.exp(lp[cands.index(action)]))
         return list(self._pool.map(one, list(raws)))
+
+
+class SampledThinkPolicy(ThinkPolicy):
+    """The ReAct-form policy with the thought marginalized by sampling, for BOOSTING ONLY (ver1/boost2.py
+    --sampled_policy): pi_bar(a | s, D, f) = (1 / n) sum_j pi(a | s, D, f, z_j), z_j = n thoughts sampled at
+    `temperature` for the prompt (s, D, f), each pi(. | ., z_j) exact after its thought.
+
+    Why: after ONE thought almost all the probability sits on one action, so the loss and the line search are carried
+    by the tail values of the steps the policy gets wrong, and a feedback acts only by flipping whole steps. The mean
+    over sampled thoughts moves in steps of 1 / n thoughts, so a feedback that turns some of the thoughts to the expert
+    action lowers the loss before the first choice flips.
+
+    eps = 1 / (n + 1): n samples cannot tell a probability below about 1 / n from 0, so one more thought with the
+    uniform distribution is added to the mean (add-one smoothing). A step where no sampled thought reaches the expert
+    action then has the loss log((n + 1) |A|) whatever its tail values are; without it those steps (half of the
+    ALFWorld training steps at n = 8) would again carry the loss by their tails.
+
+    The evaluated policy is NOT this one: ver1/evaluate.py and ver1/stage1.py use ThinkPolicy (one T = 0 thought) with
+    the feedbacks and coefficients found here. thought() / greedy_actions() are the T = 0 ones of the base class (the
+    WebArena state keeps pi_theta's T = 0 thoughts of the earlier steps, as an episode does).
+    WebArena class sets: besides what ThinkPolicy puts in, the action every sampled thought names (`propose` for
+    pi_theta's samples, `extend` for a teacher's), so no sampled distribution lacks its own choice."""
+
+    def __init__(self, llm, envmod, kv=None, workers=8, n=8, temperature=0.7, seed=0):
+        super().__init__(llm, envmod, kv, workers)
+        assert n >= 2, n
+        self.n, self.temperature, self.seed = n, temperature, seed
+        self.eps = 1.0 / (n + 1)
+
+    def samples(self, state, demos=(), feedbacks=()):
+        """[dict(lead, action, sys, user)] of the n sampled outputs for this prompt (cached)."""
+        sys_p, user = self.prompt(state, demos, feedbacks)
+        seed = (zlib.crc32(user.encode()) + 1000003 * self.seed) % 2 ** 31
+        raws = self._cached(sha('think_samples', self.llm.model, sys_p, user, self.max_tokens, self.n, self.temperature, seed),
+                            lambda: self.llm.chat(sys_p, user, n=self.n, temperature=self.temperature,
+                                                  max_tokens=self.max_tokens, seed=seed))
+        out = []
+        for raw in raws:
+            thought, has_action = split_thought(raw)
+            out.append(dict(lead=(thought + '\n' if thought else '') + 'Action:', sys=sys_p, user=user,
+                            action=self.ground(last_action_text(raw), state) if has_action else None))
+        return out
+
+    def raw(self, state, cands, demos=(), feedback_sets=((),)):
+        """[log of the mean over the sampled thoughts of pi(. | s, D, fs, z_j) over cands, for each feedback set]."""
+        cands = list(cands)
+
+        def one(t):
+            r = self._cached(sha('think_policy', self.llm.model, t['sys'], t['user'], t['lead'], cands),
+                             lambda: self.llm.score_after(t['sys'], t['user'], t['lead'], [' ' + a for a in cands]))
+            return normalize([x if x == x and x not in (float('inf'), float('-inf')) else -1e9 for x in r])
+        out = []
+        for fs in feedback_sets:
+            lps = np.array(list(self._pool.map(one, self.samples(state, demos, list(fs)))))
+            out.append(list(np.logaddexp.reduce(lps, axis=0) - math.log(len(lps))))
+        return out
+
+    def extend(self, state, cands, demos=(), feedback_sets=((),)):
+        if self.kind == 'alfworld':
+            return list(cands)
+        out = list(cands)
+        for fs in feedback_sets:
+            for t in self.samples(state, demos, list(fs)):
+                if t['action'] and t['action'] not in out:
+                    out.append(t['action'])
+        return out
+
+    def propose(self, state, demos=(), n=5, temperature=0.7, seed=None):
+        cands, outs = super().propose(state, demos, n, temperature, seed)
+        return self.extend(state, cands, demos, [[]]), outs
