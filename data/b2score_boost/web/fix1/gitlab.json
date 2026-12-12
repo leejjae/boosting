@@ -1,0 +1,383 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "gitlab",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "gitlab:593",
+  "gitlab:417",
+  "gitlab:171"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "no_repick": true,
+  "candidates": 1,
+  "adopt": "loss"
+ },
+ "stage0": {
+  "mean_step_loss": 7.162480966137516,
+  "top1_rate": 0.17647058823529413,
+  "n_steps": 17,
+  "per_demo": {
+   "gitlab:593": {
+    "mean_loss": 2.7712202832660364,
+    "top1_rate": 0.2857142857142857,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 4.40441401349782,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 3.755457338518971,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 0.04207487811536649,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 3,
+      "loss": 2.4593367219104065,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 1.488561996100655,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 6,
+      "loss": 7.248697034719039,
+      "top1": false,
+      "n_cands": 3
+     }
+    ]
+   },
+   "gitlab:417": {
+    "mean_loss": 6.703903119779791,
+    "top1_rate": 0.125,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": 1.835773994422348,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 13.67109838906032,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 3,
+      "loss": 6.647299138248168,
+      "top1": false,
+      "n_cands": 6
+     },
+     {
+      "t": 4,
+      "loss": 10.423205657368783,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 5,
+      "loss": 5.424372403655243,
+      "top1": false,
+      "n_cands": 6
+     },
+     {
+      "t": 6,
+      "loss": 9.198362488850904,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 7,
+      "loss": 6.431112886632561,
+      "top1": false,
+      "n_cands": 3
+     }
+    ]
+   },
+   "gitlab:171": {
+    "mean_loss": 24.366204741618596,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 1.4938642063867946,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 1,
+      "loss": 47.238545276850395,
+      "top1": false,
+      "n_cands": 4
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: The task requires retrieving or filtering specific repository information, and the visible area does not yet show the needed content.  \nAction: scroll; do not send a response to the user  \nEvidence: After scrolling, no new URL is loaded, implying content is still being loaded or more scrolling is needed.",
+   "alpha": 1.0,
+   "round": 1,
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "B": [
+    [
+     "gitlab:171",
+     1
+    ],
+    [
+     "gitlab:417",
+     2
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "g": 1.0,
+     "loss": 47.238545276850395,
+     "action": "send_msg_to_user('Based on the repositories shown on the page, here are the full names of repositories where you made contributions and they got less than 5 stars:\\n\\n1. Byte Blaze / a11y-syntax-highlighting (1 star)\\n2. Byte Blaze / a11y-webring.club (2 stars)\\n3. Byte Blaze / accessible-html-content-patterns (1 star)\\n4. Byte Blaze / cloud-to-butt (0 stars)\\n5. Byte Blaze / dotfiles (0 stars)\\n6. Byte Blaze / ericwbailey.website (2 stars)\\n7. Byte Blaze / gimmiethat.space (0 stars)\\n8. Byte Blaze / remove-board-movement-events-from-the-github-issue-timeline (0 stars)\\n9. Byte Blaze / solarized-prism-theme (0 stars)\\n10. Byte Blaze / timeit (0 stars)')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.9945805003650103
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "g": 0.999998844639786,
+     "loss": 13.67109838906032,
+     "action": "click('114')",
+     "wrong_action": "click('574')",
+     "wrong_prob": 0.996563949322662
+    }
+   ],
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 15
+   },
+   "mean_loss": 7.162480966137516,
+   "top1_rate": 0.17647058823529413,
+   "per_demo_loss": {
+    "gitlab:593": 2.7712202832660364,
+    "gitlab:417": 6.703903119779791,
+    "gitlab:171": 24.366204741618596
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: The task requires retrieving or filtering specific repository information, and the visible area does not yet show the needed content.  \nAction: scroll; do not send a response to the user  \nEvidence: After scrolling, no new URL is loaded, implying content is still being loaded or more scrolling is needed.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 23.640781727539117,
+   "alpha": 1.0,
+   "scoring_loss_before": 60.85253275842705,
+   "scoring_loss_after": 53.98729325831634,
+   "reduction": 6.865239500110711,
+   "top1": {
+    "fixed": 2,
+    "broke": 0,
+    "of": 15
+   },
+   "edge": {
+    "value": 2,
+    "to_expert": 2,
+    "off_expert": 0,
+    "of": 15
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 4.40441401349782,
+     "after": 5.52084594925224
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": 3.755457338518971,
+     "after": 2.575197560991637
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": 0.04207487811536649,
+     "after": 0.000890866747884295
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 2.4593367219104065,
+     "after": 4.464184185140061
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": 1.488561996100655,
+     "after": 1.0253138779790159
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": 7.248697034719039,
+     "after": 3.895290745195826
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.835773994422348,
+     "after": 0.5221750698122402
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 6.647299138248168,
+     "after": 3.4551709574041087
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 10.423205657368783,
+     "after": 5.516971265139112
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 5.424372403655243,
+     "after": 4.9975389811574304
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 9.198362488850904,
+     "after": 12.832049355910323
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 6.431112886632561,
+     "after": 9.18166359507794
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 1.4938642063867946,
+     "after": 8.485085198414493e-07
+    }
+   ],
+   "writer_prompt_chars": 6110,
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 60.909643665910714,
+    "after": 72.48836062676358
+   },
+   "mean_loss_after": 7.439744346181171,
+   "per_demo_loss_after": {
+    "gitlab:593": 2.4973890264723804,
+    "gitlab:417": 6.26333139813989,
+    "gitlab:171": 29.443639757327066
+   },
+   "excluded_steps": 0,
+   "taken_steps": 2
+  }
+ ],
+ "started_utc": "2026-12-11T17:20:03.966572+00:00",
+ "completed_utc": "2026-12-11T17:20:50.071683+00:00",
+ "final": {
+  "mean_step_loss": 7.439744346181171,
+  "top1_rate": 0.29411764705882354,
+  "n_feedbacks": 1,
+  "rounds": 1,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_at_1": 1.0,
+  "alpha_between": 0.0,
+  "demos_read": 2,
+  "excluded_steps": 0,
+  "taken_steps": 2,
+  "alpha_sum": 1.0
+ },
+ "llm_stats": {
+  "requests": 144,
+  "sequences": 106,
+  "prompt_tokens": 490172,
+  "tokenize_calls": 204,
+  "cached_tokens": 377360,
+  "cache_fallbacks": 4,
+  "warmups": 34,
+  "reused_positions": 120,
+  "chat_calls": 1,
+  "chat_prompt_tokens": 2104,
+  "chat_completion_tokens": 63,
+  "complete_calls": 0,
+  "boundary_moved": 0
+ }
+}
