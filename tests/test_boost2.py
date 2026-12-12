@@ -176,6 +176,12 @@ class TestRounds(unittest.TestCase):
         self.assertIsNone(B2.choose(c[:1], 'edge'))  # alpha > 0 but the teacher breaks more steps than it fixes
         self.assertIsNone(B2.choose(c[2:3], 'loss'))
         self.assertIsNone(B2.choose([], 'edge'))
+        s = [dict(alpha=0.4, reduction=5.0, edge=dict(value=1.0, se=0.6)), dict(alpha=0.2, reduction=1.0, edge=dict(value=1.5, se=0.7)),
+             dict(alpha=0.0, reduction=0.0, edge=dict(value=0.0, se=0.0)), dict(alpha=0.3, reduction=3.0, edge=dict(value=3.0, se=2.0))]
+        self.assertEqual(B2.choose(s, 'sedge', 2.0), 1)  # the only one with edge > 2 se
+        self.assertEqual(B2.choose(s, 'sedge', 1.0), 3)  # the largest edge among those above 1 se
+        self.assertIsNone(B2.choose(s[:1], 'sedge', 2.0))
+        self.assertIsNone(B2.choose([dict(alpha=0.5, reduction=1.0, edge=dict(value=0.0, se=0.0))], 'sedge', 0.0))  # no change
 
     def test_defaults_log_the_edge_and_change_nothing(self):
         rec, _ = self.boost(rounds=4)

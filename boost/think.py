@@ -22,6 +22,7 @@ WebArena state: like the ReAct actor, the prompt shows the last 5 thoughts of th
 thoughts of pi_theta (no notes) at those steps, state['thoughts'], the same for pi_theta and every teacher, so all
 distributions are conditioned on one state.
 """
+import math
 from concurrent.futures import ThreadPoolExecutor
 
 from baselines.actors import ACTION_RE, ALF_SYSTEM, WEB_FORMAT, alf_ground, first_call, last_action_text, think_of
@@ -163,3 +164,28 @@ class ThinkPolicy:
     def log_probs(self, state, cands, demos=(), feedback_sets=((),)):
         """[normalized log pi(. | s, D, fs) over cands for fs in feedback_sets]."""
         return [smooth(normalize(r), self.eps) for r in self.raw(state, cands, demos, feedback_sets)]
+
+    # ---- sampled thoughts (boosting only) -----------------------------------------------------------------------------
+    def sampled_probs(self, state, cands, action, demos=(), feedbacks=(), n=8, temperature=0.7, seed=0):
+        """[pi(action | s, D, f, z_j) for n thoughts z_j sampled at `temperature`]: their mean estimates the probability
+        of `action` with the thought marginalized. Used by ver1/boost2.py --adopt sedge to judge a feedback; pi itself
+        (the policy that is boosted and evaluated) stays the T = 0 thought above. Each value is exact after its thought,
+        normalized over cands + the action that output itself names when it is a valid one outside cands (what `extend`
+        does for the T = 0 thoughts). 0.0 for every thought if `action` is not in cands."""
+        cands = list(cands)
+        if action not in cands:
+            return [0.0] * n
+        sys_p, user = self.prompt(state, demos, feedbacks)
+        raws = self._cached(sha('think_samples', self.llm.model, sys_p, user, self.max_tokens, n, temperature, seed),
+                            lambda: self.llm.chat(sys_p, user, n=n, temperature=temperature, max_tokens=self.max_tokens, seed=seed))
+
+        def one(raw):
+            thought, has_action = split_thought(raw)
+            lead = (thought + '\n' if thought else '') + 'Action:'
+            own = self.ground(last_action_text(raw), state) if has_action else None
+            cs = cands + [own] if own and own not in cands else cands
+            r = self._cached(sha('think_policy', self.llm.model, sys_p, user, lead, cs),
+                             lambda: self.llm.score_after(sys_p, user, lead, [' ' + a for a in cs]))
+            lp = normalize([x if x == x and x not in (float('inf'), float('-inf')) else -1e9 for x in r])
+            return float(math.exp(lp[cands.index(action)]))
+        return list(self._pool.map(one, list(raws)))

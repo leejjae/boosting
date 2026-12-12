@@ -62,13 +62,41 @@ def pipeline(env, out, demos, group, boost_extra=(), eval_extra=()):
         print(f"{env} {arm:8s} steps={len(t['steps'])} changed={sum(s['changed'] for s in t['steps'])}")
 
 
+def sedge(env, out, demos, group, extra=()):
+    """--adopt sedge: the adoption rule with sampled thoughts (boosting only)."""
+    B = S.load('boost2')
+    d = out / 'boost_sedge'
+    S.run(B, '--env', env, '--demos', demos, '--n_demos', 3, '--B', 2, '--rounds', 4, '--groups', group, '--workers', 2,
+          '--policy', 'think', '--score_unit', 'step', '--alpha_sum_cap', 1, '--no_repick', '--candidates', 3, '--adopt', 'sedge',
+          '--thought_samples', 4, '--out', d, *extra)
+    rec = json.loads((d / f'{group}.json').read_text())
+    assert rec['status'] == 'complete' and rec['params']['adopt'] == 'sedge' and rec['params']['thought_samples'] == 4
+    n_s = 0
+    for r in rec['rounds']:
+        for c in r['candidates']:
+            e = c['edge']
+            assert 'edge_t0' in c and e['of'] == r['scoring']['n_steps'], c
+            if c['alpha'] > 0:
+                assert e['samples'] == 4 and e['se'] >= 0 and 0 <= e['base_mean'] <= 1 and 0 <= e['teacher_mean'] <= 1, e
+                n_s += 1
+            else:
+                assert e.get('skipped') == 'alpha = 0', e
+            assert c['chosen'] <= (c['alpha'] > 0 and e['value'] > 0 and e['value'] > 2.0 * e['se']), c
+        assert r['adopted'] == any(c['chosen'] for c in r['candidates'])
+    assert sum(f['alpha'] for f in rec['feedbacks']) <= 1 + 1e-9
+    print(f"{env} sedge: {len(rec['feedbacks'])} feedbacks in {len(rec['rounds'])} rounds, {n_s} candidates sampled, edges "
+          f"{[round(c['edge']['value'], 2) for r in rec['rounds'] for c in r['candidates']]}")
+
+
 def alfworld(out):
     pipeline('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
+    sedge('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
 
 
 def webarena(out):
     pool = S.web_fixture(out)
     pipeline('webarena', out, pool, 'reddit', boost_extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1))
+    sedge('webarena', out, pool, 'reddit', extra=('--proposals', 1))
 
 
 if __name__ == '__main__':

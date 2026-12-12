@@ -46,6 +46,16 @@ Revisions after the first four-server run (scripts/run_b2fix.sh; all off by defa
                               probability sits on one action, so the loss is carried by the tail values of the steps
                               the policy gets wrong, and a feedback acts by switching the first choice of whole steps:
                               the edge counts exactly that (the weak-learning condition of AdaBoost on hard labels).
+  --adopt sedge               (--policy think) the edge measured with sampled thoughts. With one T = 0 thought per step a
+                              feedback is seen only where it flips the first choice of a whole step. Here, per scoring
+                              step, --thought_samples thoughts are sampled at --thought_temperature with and without the
+                              feedback, and the edge is the sum over the scoring steps of (mean probability of the expert
+                              action over the thoughts with the feedback) - (the same without it); se is its standard
+                              error from the spread over the thoughts. A candidate needs alpha > 0 AND edge > --edge_z * se
+                              (a null comparison, the same prompts under two sampling seeds, gave edge / se = +1.2, -0.8,
+                              0.0, +0.4 on the four ALFWorld rooms); the largest edge is adopted. The sampled thoughts are
+                              used for this decision only: the coefficients, the ensemble and the evaluated policy use the
+                              T = 0 thought as before. A candidate with alpha = 0 is not sampled.
 
 Output: <out>/<group>.json. The file keeps the keys ver1/evaluate.py and ver1/stage1.py read (version 'ver1',
 K = number of demonstrations, prompt_mode, demos, params.smooth, policy, feedbacks[{text, alpha}]) and adds
@@ -64,7 +74,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from v1common import View, build_positions, greedy_moves, h_matrix, load_demos, rows, select_D, think_positions  # noqa: E402
+from v1common import (View, build_positions, demo_seed, greedy_moves, h_matrix, load_demos, parallel_map, rows, select_D,  # noqa: E402
+                      think_positions)
 from boost import writer  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402
@@ -102,15 +113,40 @@ def scoring_mask(positions, A, unit):
     return np.array([j not in inA for j in range(len(positions))], dtype=bool), read
 
 
-def choose(cands, adopt):
+def edge_ok(c, z=0.0):
+    """edge / sedge: a positive edge, above z standard errors when the edge has one (sedge)."""
+    e = c['edge']
+    return e['value'] > 0 and e['value'] > z * e.get('se', 0.0)
+
+
+def choose(cands, adopt, z=0.0):
     """Index of the candidate to adopt among the evaluated ones (dicts with alpha, reduction, edge), or None.
     loss: the largest loss reduction among those with alpha > 0. edge: alpha > 0 and edge > 0; the largest edge, ties
-    by the loss reduction. Earlier candidates win remaining ties."""
-    ok = [i for i, c in enumerate(cands) if c['alpha'] > 0 and (adopt == 'loss' or c['edge']['value'] > 0)]
+    by the loss reduction. sedge: as edge, with the sampled edge and edge > z * se. Earlier candidates win remaining ties."""
+    ok = [i for i, c in enumerate(cands) if c['alpha'] > 0 and (adopt == 'loss' or edge_ok(c, z))]
     if not ok:
         return None
     key = (lambda i: (cands[i]['reduction'], -i)) if adopt == 'loss' else (lambda i: (cands[i]['edge']['value'], cands[i]['reduction'], -i))
     return max(ok, key=key)
+
+
+def sampled_edge(policy, positions, idxs, text, n, temperature, seed, workers):
+    """--adopt sedge: the edge of the teacher alone (pi_theta with the feedback `text`) over pi_theta on the listed steps,
+    with n sampled thoughts per step and prompt (boost/think.py sampled_probs). value = sum over the steps of the change
+    of the mean probability of the expert action; se = its standard error (the two means of a step are independent
+    samples); to_expert / off_expert = the steps where the mean went up / down by more than half a thought (0.5 / n)."""
+    idxs = list(idxs)
+
+    def one(j):
+        p = positions[j]
+        s = (demo_seed(p['demo_id'], p['t']) + 1000003 * seed) % 2 ** 31
+        return [policy.sampled_probs(p['state'], p['cands'], p['action'], p['demos'], fs, n, temperature, s) for fs in ([], [text])]
+    res = parallel_map(one, idxs, workers)
+    d = np.array([np.mean(q) - np.mean(b) for b, q in res]) if res else np.zeros(0)
+    var = sum((np.var(b, ddof=1) + np.var(q, ddof=1)) / n for b, q in res) if n > 1 else 0.0
+    return dict(value=float(d.sum()), se=float(np.sqrt(var)), to_expert=int(np.sum(d > 0.5 / n)), off_expert=int(np.sum(d < -0.5 / n)),
+                of=len(idxs), base_mean=float(np.mean([np.mean(b) for b, _ in res])) if res else None,
+                teacher_mean=float(np.mean([np.mean(q) for _, q in res])) if res else None, samples=n, temperature=temperature)
 
 
 def per_demo_means(losses, positions, ids):
@@ -185,7 +221,9 @@ def run_group(args, envmod, group, pool, policy, log):
                   params=dict(n_demos=N, B=args.B, rounds=args.rounds, seed=args.seed, writer_temperature=args.writer_temperature,
                               format=args.format, show_wrong_action=not args.no_wrong_action, score_unit=unit,
                               probes=args.probes, refit=args.refit, line_search_iters=LINE_SEARCH_ITERS, smooth=0.0,
-                              alpha_sum_cap=args.alpha_sum_cap, no_repick=args.no_repick, candidates=args.candidates, adopt=args.adopt),
+                              alpha_sum_cap=args.alpha_sum_cap, no_repick=args.no_repick, candidates=args.candidates, adopt=args.adopt,
+                              **(dict(thought_samples=args.thought_samples, thought_temperature=args.thought_temperature,
+                                      edge_z=args.edge_z) if args.adopt == 'sedge' else {})),
                   stage0=stage0(view.P, view.P.scores(), positions), feedbacks=[], rounds=[], started_utc=now())
     if think:
         record.update(policy='think')
@@ -242,15 +280,21 @@ def run_group(args, envmod, group, pool, policy, log):
             if not text or text in [x['feedback'] for x in cands]:
                 continue
             entry, sc_steps, v, q_rows = line_search_eval(view, policy, text, texts, alphas, outside, sel, args.workers, grows, hi)
+            if args.adopt == 'sedge':  # the edge with sampled thoughts; the T = 0 edge stays in the log
+                entry['edge_t0'] = entry['edge']
+                entry['edge'] = (sampled_edge(policy, v.positions, outside, text, args.thought_samples, args.thought_temperature,
+                                              args.seed, args.workers) if entry['alpha'] > 0 else
+                                 dict(value=0.0, se=0.0, to_expert=0, off_expert=0, of=len(outside), skipped='alpha = 0'))
             cand = dict(candidate=c, feedback=text, well_formed=well, writer_samples=tries, **entry)
             if think:  # how the feedback changes the action written after the thought, on the scoring steps
                 cand['greedy'] = greedy_moves(policy, v.positions, outside, text, args.workers)
             cands.append(cand)
             evs.append(dict(view=v, q_rows=q_rows, scoring_steps=sc_steps))
             log(f"[{group}] round {k} candidate {c} B={[(s['demo'], s['t']) for s in shown]} check={entry['check']:+.3f} "
-                f"alpha={entry['alpha']:.3f} reduction={entry['reduction']:.4f} edge={entry['edge']['value']:+d} "
-                f"(+{entry['edge']['to_expert']} -{entry['edge']['off_expert']}) well_formed={well} | {text[:100]!r}")
-        pick = choose(cands, args.adopt)
+                f"alpha={entry['alpha']:.3f} reduction={entry['reduction']:.4f} edge={entry['edge']['value']:+.3g} "
+                f"(+{entry['edge']['to_expert']} -{entry['edge']['off_expert']}"
+                + (f", se {entry['edge']['se']:.2f}" if 'se' in entry['edge'] else '') + f") well_formed={well} | {text[:100]!r}")
+        pick = choose(cands, args.adopt, args.edge_z)
         # the round's own fields: the adopted candidate, else the one the rule ranks first among all (logged only)
         shown_c = pick if pick is not None else (max(range(len(cands)), key=lambda i: (
             (cands[i]['reduction'],) if args.adopt == 'loss' else (cands[i]['edge']['value'], cands[i]['reduction'])) + (-i,)) if cands else None)
@@ -287,7 +331,7 @@ def run_group(args, envmod, group, pool, policy, log):
         adopted = pick is not None
         rnd['adopted'] = adopted
         if ev is not None and ev['alpha'] > 0 and not adopted:
-            rnd['rejected_by'] = 'edge'  # --adopt edge: a positive alpha but no candidate with a positive edge
+            rnd['rejected_by'] = 'edge'  # --adopt edge / sedge: a positive alpha but no candidate passes the edge rule
         if adopted:
             rest = [j for j in range(n) if not sel[j]]
             view, q_rest, _ = ev['view'].with_teacher(policy, text, texts, rest, args.workers, grows)
@@ -360,7 +404,11 @@ def main():
     p.add_argument('--alpha_sum_cap', type=float, default=0.0, help='line search on [0, min(1, cap - sum of the coefficients)]; 0 = no cap')
     p.add_argument('--no_repick', action='store_true', help='the steps of an adopted round are not read again')
     p.add_argument('--candidates', type=int, default=1, help='feedbacks written per round for the same B_k; one at most is adopted')
-    p.add_argument('--adopt', default='loss', choices=('loss', 'edge'), help='edge: alpha > 0 and more scoring steps fixed than broken by the teacher alone')
+    p.add_argument('--adopt', default='loss', choices=('loss', 'edge', 'sedge'),
+                   help='edge: alpha > 0 and more scoring steps fixed than broken by the teacher alone; sedge: the edge with sampled thoughts')
+    p.add_argument('--thought_samples', type=int, default=8, help='--adopt sedge: thoughts sampled per scoring step and prompt')
+    p.add_argument('--thought_temperature', type=float, default=0.7, help='--adopt sedge')
+    p.add_argument('--edge_z', type=float, default=2.0, help='--adopt sedge: a candidate needs edge > edge_z * se')
     p.add_argument('--policy', default='score', choices=('score', 'think'),
                    help='score: the action right after the prompt (3.1); think: ReAct form, a thought first (boost/think.py)')
     p.add_argument('--proposals', type=int, default=5, help='--policy think, WebArena: samples of the action after the thought')
@@ -373,6 +421,7 @@ def main():
     args.probes = [x for x in args.probes.split(',') if x]
     assert all(x in PROBES for x in args.probes), f'--probes: {sorted(PROBES)}'
     assert args.candidates >= 1 and not (args.refit and args.alpha_sum_cap), '--refit ignores --alpha_sum_cap: use one of them'
+    assert args.adopt != 'sedge' or (args.policy == 'think' and args.thought_samples >= 2), '--adopt sedge: --policy think, >= 2 thoughts'
 
     envmod = load_env(args.env)
     data = load_demos(args.demos)
