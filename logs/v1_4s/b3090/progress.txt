@@ -1,0 +1,411 @@
+[2026-12-08 00:33:24] === b3090 phase smoke_offline (git 91930b4)
+[2026-12-08 00:33:25] unit tests ok
+[2026-12-08 00:33:25] script syntax ok
+[2026-12-08 00:34:14] smoke_offline done (fake LLM; outputs in runs/v1_4s_smoke_offline)
+[2026-12-08 00:40:59] === b3090 phase serve (git 91930b4)
+[2026-12-08 00:43:20] embedding server :8010 up (loaded Qwen/Qwen3-Embedding-8B@1d8ad4ca bfloat16 on CPU in 129s)
+[2026-12-08 00:44:40] vLLM :8000 up (qwen3-32b)
+[2026-12-08 00:44:40] vLLM :8002 up (qwen3-32b)
+[2026-12-08 00:44:42] === b3090 phase check (git 91930b4)
+[2026-12-08 00:44:42] ok   vLLM :8000 qwen3-32b
+[2026-12-08 00:44:43] ok   vLLM :8002 qwen3-32b
+[2026-12-08 00:44:43] ok   vllm_wa0.log bfloat16
+[2026-12-08 00:44:43] ok   vllm_wa0.log KV cache 100672 tokens
+[2026-12-08 00:44:43] ok   vllm_wa1.log bfloat16
+[2026-12-08 00:44:43] ok   vllm_wa1.log KV cache 100672 tokens
+[2026-12-08 00:44:43] ok   embedding server :8010 ({"ok": true, "model": "Qwen/Qwen3-Embedding-8B", "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af", "dtype": "bfloat16"})
+[2026-12-08 00:44:43] ok   data/alfworld_room_demos.json
+[2026-12-08 00:44:43] ok   data/alfworld_valid_unseen_134.json
+[2026-12-08 00:44:43] ok   data/webarena_lite_129.json
+[2026-12-08 00:44:43] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/site_restore.py
+[2026-12-08 00:44:43] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json
+[2026-12-08 00:44:43] ok   /workspace/venvs/webarena/bin/python (browsergym)
+[2026-12-08 00:44:43] ok   gitlab set a (302)
+[2026-12-08 00:44:52] ok   shopping_admin set a (200)
+[2026-12-08 00:44:52] ok   shopping set a (200)
+[2026-12-08 00:44:52] ok   gitlab set b (302)
+[2026-12-08 00:44:54] ok   shopping_admin set b (200)
+[2026-12-08 00:44:54] ok   shopping set b (200)
+[2026-12-08 00:44:55] ok   restore connection (plan only)
+[2026-12-08 00:44:55] check passed
+[2026-12-08 00:44:58] === b3090 phase smoke (git 91930b4)
+[2026-12-08 00:44:59] unit tests ok
+[2026-12-08 00:44:59] script syntax ok
+[2026-12-08 00:45:48] smoke_offline done (fake LLM; outputs in runs/v1_4s_smoke_offline)
+[2026-12-08 00:45:48] WebArena imports ok
+[2026-12-08 00:47:28] start smoke_web_base
+[2026-12-08 00:47:48] done  smoke_web_base
+[2026-12-08 00:47:48] smoke done (outputs in runs/v1_4s_smoke)
+[2026-12-08 00:47:58] === b3090 phase all (git 91930b4)
+[2026-12-08 00:47:58] ok   vLLM :8000 qwen3-32b
+[2026-12-08 00:47:58] ok   vLLM :8002 qwen3-32b
+[2026-12-08 00:47:58] ok   vllm_wa0.log bfloat16
+[2026-12-08 00:47:58] ok   vllm_wa0.log KV cache 100672 tokens
+[2026-12-08 00:47:58] ok   vllm_wa1.log bfloat16
+[2026-12-08 00:47:58] ok   vllm_wa1.log KV cache 100672 tokens
+[2026-12-08 00:47:58] ok   embedding server :8010 ({"ok": true, "model": "Qwen/Qwen3-Embedding-8B", "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af", "dtype": "bfloat16"})
+[2026-12-08 00:47:58] ok   data/alfworld_room_demos.json
+[2026-12-08 00:47:58] ok   data/alfworld_valid_unseen_134.json
+[2026-12-08 00:47:58] ok   data/webarena_lite_129.json
+[2026-12-08 00:47:58] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/site_restore.py
+[2026-12-08 00:47:58] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json
+[2026-12-08 00:47:58] ok   /workspace/venvs/webarena/bin/python (browsergym)
+[2026-12-08 00:47:58] ok   gitlab set a (302)
+[2026-12-08 00:47:58] ok   shopping_admin set a (200)
+[2026-12-08 00:47:59] ok   shopping set a (200)
+[2026-12-08 00:47:59] ok   gitlab set b (302)
+[2026-12-08 00:47:59] ok   shopping_admin set b (200)
+[2026-12-08 00:47:59] ok   shopping set b (200)
+[2026-12-08 00:47:59] ok   restore connection (plan only)
+[2026-12-08 00:47:59] check passed
+[2026-12-08 00:48:00] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 00:48:00] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 00:48:00] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 00:48:00] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 00:48:00] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 00:48:00] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 00:48:00] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 00:48:00] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 00:48:00] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 00:48:00] start web_boost_main_gitlab
+[2026-12-08 00:48:00] start web_boost_nofs_gitlab
+[2026-12-08 00:48:00] restore shopping_admin set b before base:jitrl
+[2026-12-08 00:48:00] restore shopping set a before base:reasoningbank
+[2026-12-08 00:48:00] restore shopping_admin set a before base:ace
+[2026-12-08 00:48:44] start web base:ace shopping_admin set a :8002
+[2026-12-08 00:48:44] start web base:jitrl shopping_admin set b :8000
+[2026-12-08 00:48:48] start web base:reasoningbank shopping set a :8000
+[2026-12-08 00:49:49] FAILED web_boost_main_gitlab (see logs/v1_4s/b3090/web_boost_main_gitlab.log)
+[2026-12-08 00:49:50] FAILED web_boost_nofs_gitlab (see logs/v1_4s/b3090/web_boost_nofs_gitlab.log)
+[2026-12-08 00:49:50] WebArena boosting FAILED
+[2026-12-08 00:50:00] FAILED web base:ace shopping_admin (see logs/v1_4s/b3090/web_base_ace_shopping_admin.log)
+[2026-12-08 00:50:01] web gitlab set b: boosting failed, ver1's arms not run
+[2026-12-08 00:50:01] web gitlab set a: boosting failed, ver1's arms not run
+[2026-12-08 00:50:03] FAILED web base:reasoningbank shopping (see logs/v1_4s/b3090/web_base_reasoningbank_shopping.log)
+[2026-12-08 00:50:35] === b3090 phase serve (git 91930b4)
+[2026-12-08 00:50:35] embedding server already up on :8010
+[2026-12-08 00:51:55] vLLM :8000 up (qwen3-32b)
+[2026-12-08 00:51:55] vLLM :8002 up (qwen3-32b)
+[2026-12-08 00:54:39] === b3090 phase all (git 91930b4)
+[2026-12-08 00:54:39] ok   vLLM :8000 qwen3-32b
+[2026-12-08 00:54:39] ok   vLLM :8002 qwen3-32b
+[2026-12-08 00:54:39] ok   vllm_wa0.log bfloat16
+[2026-12-08 00:54:39] ok   vllm_wa0.log KV cache 101840 tokens
+[2026-12-08 00:54:39] ok   vllm_wa1.log bfloat16
+[2026-12-08 00:54:39] ok   vllm_wa1.log KV cache 101840 tokens
+[2026-12-08 00:54:39] ok   embedding server :8010 ({"ok": true, "model": "Qwen/Qwen3-Embedding-8B", "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af", "dtype": "bfloat16"})
+[2026-12-08 00:54:39] ok   data/alfworld_room_demos.json
+[2026-12-08 00:54:39] ok   data/alfworld_valid_unseen_134.json
+[2026-12-08 00:54:39] ok   data/webarena_lite_129.json
+[2026-12-08 00:54:39] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/site_restore.py
+[2026-12-08 00:54:39] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json
+[2026-12-08 00:54:39] ok   /workspace/venvs/webarena/bin/python (browsergym)
+[2026-12-08 00:54:40] ok   gitlab set a (302)
+[2026-12-08 00:54:41] ok   shopping_admin set a (200)
+[2026-12-08 00:54:41] ok   shopping set a (200)
+[2026-12-08 00:54:41] ok   gitlab set b (302)
+[2026-12-08 00:54:43] ok   shopping_admin set b (200)
+[2026-12-08 00:54:43] ok   shopping set b (200)
+[2026-12-08 00:54:43] ok   restore connection (plan only)
+[2026-12-08 00:54:43] check passed
+[2026-12-08 00:54:43] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 00:54:44] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 00:54:44] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 00:54:44] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 00:54:44] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 00:54:44] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 00:54:44] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 00:54:44] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 00:54:44] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 00:54:44] start web_boost_main_gitlab
+[2026-12-08 00:54:44] start web_boost_nofs_gitlab
+[2026-12-08 00:54:44] restore shopping_admin set b before base:jitrl
+[2026-12-08 00:54:44] restore shopping set a before base:reasoningbank
+[2026-12-08 00:54:44] restore shopping_admin set a before base:ace
+[2026-12-08 00:55:28] start web base:ace shopping_admin set a :8002
+[2026-12-08 00:55:28] start web base:jitrl shopping_admin set b :8000
+[2026-12-08 00:55:32] start web base:reasoningbank shopping set a :8000
+[2026-12-08 00:59:34] done  web_boost_main_gitlab
+[2026-12-08 00:59:34] done  web_boost_nofs_gitlab
+[2026-12-08 00:59:34] start web_stage1_main
+[2026-12-08 00:59:34] start web_stage1_nofs
+[2026-12-08 00:59:45] restore gitlab set b before main:fewshot
+[2026-12-08 00:59:45] restore gitlab set a before main:ens
+[2026-12-08 01:01:35] start web main:fewshot gitlab set b :8002
+[2026-12-08 01:01:39] start web main:ens gitlab set a :8000
+[2026-12-08 01:11:27] done  web_stage1_main
+[2026-12-08 01:11:27] done  web_stage1_nofs
+[2026-12-08 01:19:06] === b3090 phase status (git 91930b4)
+[2026-12-08 01:49:13] === b3090 phase status (git 91930b4)
+[2026-12-08 02:19:17] === b3090 phase status (git 91930b4)
+[2026-12-08 02:19:20] === b3090 phase status (git 91930b4)
+[2026-12-08 02:49:20] === b3090 phase status (git 91930b4)
+[2026-12-08 03:19:24] === b3090 phase status (git 91930b4)
+[2026-12-08 03:22:58] done  web main:fewshot gitlab
+[2026-12-08 03:22:58] restore gitlab set b before main:context
+[2026-12-08 03:24:44] start web main:context gitlab set b :8002
+[2026-12-08 03:49:27] === b3090 phase status (git 91930b4)
+[2026-12-08 03:51:35] done  web base:ace shopping_admin
+[2026-12-08 03:51:35] restore shopping_admin set a before base:awm
+[2026-12-08 03:52:18] start web base:awm shopping_admin set a :8002
+[2026-12-08 04:01:41] === b3090 phase status (git 91930b4)
+[2026-12-08 04:02:14] === b3090 phase serve (git 5c10cc4)
+[2026-12-08 04:02:14] embedding server already up on :8010
+[2026-12-08 04:03:34] vLLM :8000 up (qwen3-32b)
+[2026-12-08 04:03:34] vLLM :8002 up (qwen3-32b)
+[2026-12-08 04:03:35] === b3090 phase check (git 5c10cc4)
+[2026-12-08 04:03:35] ok   vLLM :8000 qwen3-32b
+[2026-12-08 04:03:35] ok   vLLM :8002 qwen3-32b
+[2026-12-08 04:03:35] ok   vllm_wa0.log bfloat16
+[2026-12-08 04:03:35] ok   vllm_wa0.log KV cache 94112 tokens
+[2026-12-08 04:03:35] ok   vllm_wa1.log bfloat16
+[2026-12-08 04:03:35] ok   vllm_wa1.log KV cache 94112 tokens
+[2026-12-08 04:03:35] ok   embedding server :8010 ({"ok": true, "model": "Qwen/Qwen3-Embedding-8B", "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af", "dtype": "bfloat16"})
+[2026-12-08 04:03:35] ok   data/alfworld_room_demos.json
+[2026-12-08 04:03:35] ok   data/alfworld_valid_unseen_134.json
+[2026-12-08 04:03:35] ok   data/webarena_lite_129.json
+[2026-12-08 04:03:35] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/site_restore.py
+[2026-12-08 04:03:35] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json
+[2026-12-08 04:03:35] ok   /workspace/venvs/webarena/bin/python (browsergym)
+[2026-12-08 04:03:35] ok   gitlab set a (302)
+[2026-12-08 04:03:37] ok   shopping_admin set a (200)
+[2026-12-08 04:03:37] ok   shopping set a (200)
+[2026-12-08 04:03:37] ok   gitlab set b (302)
+[2026-12-08 04:03:39] ok   shopping_admin set b (200)
+[2026-12-08 04:03:39] ok   shopping set b (200)
+[2026-12-08 04:03:39] ok   restore connection (plan only)
+[2026-12-08 04:03:39] check passed
+[2026-12-08 04:03:46] === b3090 phase all (git 5c10cc4)
+[2026-12-08 04:03:46] ok   vLLM :8000 qwen3-32b
+[2026-12-08 04:03:46] ok   vLLM :8002 qwen3-32b
+[2026-12-08 04:03:46] ok   vllm_wa0.log bfloat16
+[2026-12-08 04:03:46] ok   vllm_wa0.log KV cache 94112 tokens
+[2026-12-08 04:03:46] ok   vllm_wa1.log bfloat16
+[2026-12-08 04:03:46] ok   vllm_wa1.log KV cache 94112 tokens
+[2026-12-08 04:03:46] ok   embedding server :8010 ({"ok": true, "model": "Qwen/Qwen3-Embedding-8B", "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af", "dtype": "bfloat16"})
+[2026-12-08 04:03:46] ok   data/alfworld_room_demos.json
+[2026-12-08 04:03:46] ok   data/alfworld_valid_unseen_134.json
+[2026-12-08 04:03:46] ok   data/webarena_lite_129.json
+[2026-12-08 04:03:46] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/site_restore.py
+[2026-12-08 04:03:46] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json
+[2026-12-08 04:03:46] ok   /workspace/venvs/webarena/bin/python (browsergym)
+[2026-12-08 04:03:46] ok   gitlab set a (302)
+[2026-12-08 04:03:46] ok   shopping_admin set a (200)
+[2026-12-08 04:03:47] ok   shopping set a (200)
+[2026-12-08 04:03:47] ok   gitlab set b (302)
+[2026-12-08 04:03:47] ok   shopping_admin set b (200)
+[2026-12-08 04:03:47] ok   shopping set b (200)
+[2026-12-08 04:03:47] ok   restore connection (plan only)
+[2026-12-08 04:03:47] check passed
+[2026-12-08 04:03:48] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 04:03:48] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 04:03:48] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 04:03:48] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 04:03:48] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 04:03:48] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 04:03:48] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 04:03:48] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 04:03:48] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 04:03:48] start web_boost_main_gitlab
+[2026-12-08 04:03:48] start web_boost_nofs_gitlab
+[2026-12-08 04:03:48] restore shopping_admin set a before base:jitrl
+[2026-12-08 04:03:48] restore shopping set a before base:reasoningbank
+[2026-12-08 04:03:48] restore shopping_admin set b before base:awm
+[2026-12-08 04:03:48] restore gitlab set a before main:ens
+[2026-12-08 04:03:48] restore gitlab set b before main:context
+[2026-12-08 04:03:48] done  web_boost_main_gitlab
+[2026-12-08 04:03:48] done  web_boost_nofs_gitlab
+[2026-12-08 04:03:48] start web_stage1_main
+[2026-12-08 04:03:48] start web_stage1_nofs
+[2026-12-08 04:03:49] done  web_stage1_main
+[2026-12-08 04:03:49] done  web_stage1_nofs
+[2026-12-08 04:04:34] start web base:awm shopping_admin set b :8000
+[2026-12-08 04:04:35] start web base:jitrl shopping_admin set a :8002
+[2026-12-08 04:04:37] start web base:reasoningbank shopping set a :8000
+[2026-12-08 04:05:40] start web main:context gitlab set b :8002
+[2026-12-08 04:05:41] start web main:ens gitlab set a :8000
+[2026-12-08 04:11:12] === b3090 phase status (git 5c10cc4)
+[2026-12-08 04:20:45] done  web main:ens gitlab
+[2026-12-08 04:20:45] restore gitlab set a before main:ens1
+[2026-12-08 04:22:35] start web main:ens1 gitlab set a :8000
+[2026-12-08 04:49:33] === b3090 phase status (git 5c10cc4)
+[2026-12-08 04:50:38] done  web base:reasoningbank shopping
+[2026-12-08 05:19:36] === b3090 phase status (git 5c10cc4)
+[2026-12-08 05:20:58] === b3090 phase status (git 5c10cc4)
+[2026-12-08 05:21:15] === b3090 phase all (git 5c10cc4)
+[2026-12-08 05:21:15] ok   vLLM :8000 qwen3-32b
+[2026-12-08 05:21:15] ok   vLLM :8002 qwen3-32b
+[2026-12-08 05:21:15] ok   vllm_wa0.log bfloat16
+[2026-12-08 05:21:15] ok   vllm_wa0.log KV cache 94112 tokens
+[2026-12-08 05:21:15] ok   vllm_wa1.log bfloat16
+[2026-12-08 05:21:15] ok   vllm_wa1.log KV cache 94112 tokens
+[2026-12-08 05:21:15] ok   embedding server :8010 ({"ok": true, "model": "Qwen/Qwen3-Embedding-8B", "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af", "dtype": "bfloat16"})
+[2026-12-08 05:21:15] ok   data/alfworld_room_demos.json
+[2026-12-08 05:21:15] ok   data/alfworld_valid_unseen_134.json
+[2026-12-08 05:21:15] ok   data/webarena_lite_129.json
+[2026-12-08 05:21:15] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/site_restore.py
+[2026-12-08 05:21:15] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json
+[2026-12-08 05:21:15] ok   /workspace/venvs/webarena/bin/python (browsergym)
+[2026-12-08 05:21:15] ok   gitlab set a (302)
+[2026-12-08 05:21:15] ok   shopping_admin set a (200)
+[2026-12-08 05:21:16] ok   shopping set a (200)
+[2026-12-08 05:21:16] ok   gitlab set b (302)
+[2026-12-08 05:21:17] ok   shopping_admin set b (200)
+[2026-12-08 05:21:17] ok   shopping set b (200)
+[2026-12-08 05:21:18] ok   restore connection (plan only)
+[2026-12-08 05:21:18] check passed
+[2026-12-08 05:21:18] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 05:21:18] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 05:21:18] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 05:21:18] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 05:21:18] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 05:21:18] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 05:21:18] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 05:21:18] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 05:21:18] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 05:21:18] restore shopping_admin set b before base:jitrl
+[2026-12-08 05:21:18] start web_boost_main_gitlab
+[2026-12-08 05:21:18] restore shopping_admin set a before base:awm
+[2026-12-08 05:21:18] start web_boost_nofs_gitlab
+[2026-12-08 05:21:18] restore gitlab set b before main:context
+[2026-12-08 05:21:18] restore gitlab set a before main:ens1
+[2026-12-08 05:21:19] done  web_boost_main_gitlab
+[2026-12-08 05:21:19] done  web_boost_nofs_gitlab
+[2026-12-08 05:21:19] start web_stage1_main
+[2026-12-08 05:21:19] start web_stage1_nofs
+[2026-12-08 05:21:20] done  web_stage1_main
+[2026-12-08 05:21:20] done  web_stage1_nofs
+[2026-12-08 05:22:02] start web base:jitrl shopping_admin set b :8000
+[2026-12-08 05:22:03] start web base:awm shopping_admin set a :8002
+[2026-12-08 05:23:04] start web main:context gitlab set b :8002
+[2026-12-08 05:23:10] start web main:ens1 gitlab set a :8000
+[2026-12-08 05:47:59] done  web main:context gitlab
+[2026-12-08 05:48:00] restore gitlab set b before nofs:fewshot
+[2026-12-08 05:49:46] start web nofs:fewshot gitlab set b :8002
+[2026-12-08 06:19:43] === b3090 phase status (git 5c10cc4)
+[2026-12-08 06:49:46] === b3090 phase status (git 5c10cc4)
+[2026-12-08 06:54:44] done  web base:awm shopping_admin
+[2026-12-08 06:54:44] restore shopping_admin set a before base:reasoningbank
+[2026-12-08 06:55:29] start web base:reasoningbank shopping_admin set a :8002
+[2026-12-08 07:02:24] done  web main:ens1 gitlab
+[2026-12-08 07:02:24] restore gitlab set a before nofs:ens
+[2026-12-08 07:04:12] start web nofs:ens gitlab set a :8000
+[2026-12-08 07:19:51] === b3090 phase status (git 5c10cc4)
+[2026-12-08 07:37:32] done  web nofs:fewshot gitlab
+[2026-12-08 07:37:32] restore gitlab set b before nofs:context
+[2026-12-08 07:39:18] start web nofs:context gitlab set b :8002
+[2026-12-08 07:39:50] === b3090 phase all (git 5c10cc4)
+[2026-12-08 07:39:50] ok   vLLM :8000 qwen3-32b
+[2026-12-08 07:39:50] ok   vLLM :8002 qwen3-32b
+[2026-12-08 07:39:50] ok   vllm_wa0.log bfloat16
+[2026-12-08 07:39:50] ok   vllm_wa0.log KV cache 94112 tokens
+[2026-12-08 07:39:50] ok   vllm_wa1.log bfloat16
+[2026-12-08 07:39:50] ok   vllm_wa1.log KV cache 94112 tokens
+[2026-12-08 07:39:50] ok   embedding server :8010 ({"ok": true, "model": "Qwen/Qwen3-Embedding-8B", "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af", "dtype": "bfloat16"})
+[2026-12-08 07:39:50] ok   data/alfworld_room_demos.json
+[2026-12-08 07:39:50] ok   data/alfworld_valid_unseen_134.json
+[2026-12-08 07:39:50] ok   data/webarena_lite_129.json
+[2026-12-08 07:39:50] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/site_restore.py
+[2026-12-08 07:39:50] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json
+[2026-12-08 07:39:50] ok   /workspace/venvs/webarena/bin/python (browsergym)
+[2026-12-08 07:39:50] ok   gitlab set a (302)
+[2026-12-08 07:39:52] ok   shopping_admin set a (200)
+[2026-12-08 07:39:52] ok   shopping set a (200)
+[2026-12-08 07:39:52] ok   gitlab set b (302)
+[2026-12-08 07:39:53] ok   shopping_admin set b (200)
+[2026-12-08 07:39:53] ok   shopping set b (200)
+[2026-12-08 07:39:54] ok   restore connection (plan only)
+[2026-12-08 07:39:54] check passed
+[2026-12-08 07:39:54] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 07:39:54] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 07:39:54] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 07:39:54] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 07:39:54] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 07:39:54] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 07:39:54] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 07:39:54] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 07:39:54] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 07:39:55] start web_boost_main_gitlab
+[2026-12-08 07:39:55] start web_boost_nofs_gitlab
+[2026-12-08 07:39:55] restore shopping_admin set a before base:jitrl
+[2026-12-08 07:39:55] restore shopping_admin set b before base:reasoningbank
+[2026-12-08 07:39:55] restore gitlab set a before nofs:ens
+[2026-12-08 07:39:55] restore gitlab set b before nofs:context
+[2026-12-08 07:39:55] done  web_boost_main_gitlab
+[2026-12-08 07:39:55] done  web_boost_nofs_gitlab
+[2026-12-08 07:39:55] start web_stage1_main
+[2026-12-08 07:39:55] start web_stage1_nofs
+[2026-12-08 07:39:56] done  web_stage1_main
+[2026-12-08 07:39:56] done  web_stage1_nofs
+[2026-12-08 07:40:40] start web base:jitrl shopping_admin set a :8002
+[2026-12-08 07:40:40] start web base:reasoningbank shopping_admin set b :8000
+[2026-12-08 07:41:42] start web nofs:context gitlab set b :8002
+[2026-12-08 07:41:42] start web nofs:ens gitlab set a :8000
+[2026-12-08 07:51:34] FAILED web nofs:ens gitlab (see logs/v1_4s/b3090/web_nofs_ens_gitlab.log)
+[2026-12-08 07:52:01] === b3090 phase all (git 5c10cc4)
+[2026-12-08 07:52:01] ok   vLLM :8000 qwen3-32b
+[2026-12-08 07:52:01] ok   vLLM :8002 qwen3-32b
+[2026-12-08 07:52:01] ok   vllm_wa0.log bfloat16
+[2026-12-08 07:52:01] ok   vllm_wa0.log KV cache 94112 tokens
+[2026-12-08 07:52:01] ok   vllm_wa1.log bfloat16
+[2026-12-08 07:52:01] ok   vllm_wa1.log KV cache 94112 tokens
+[2026-12-08 07:52:01] ok   embedding server :8010 ({"ok": true, "model": "Qwen/Qwen3-Embedding-8B", "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af", "dtype": "bfloat16"})
+[2026-12-08 07:52:01] ok   data/alfworld_room_demos.json
+[2026-12-08 07:52:01] ok   data/alfworld_valid_unseen_134.json
+[2026-12-08 07:52:01] ok   data/webarena_lite_129.json
+[2026-12-08 07:52:01] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/site_restore.py
+[2026-12-08 07:52:01] ok   /workspace/boosting/third_party/jitrl/experiments/webarena_sd/host/host_restore_connection.json
+[2026-12-08 07:52:01] ok   /workspace/venvs/webarena/bin/python (browsergym)
+[2026-12-08 07:52:01] ok   gitlab set a (302)
+[2026-12-08 07:52:03] ok   shopping_admin set a (200)
+[2026-12-08 07:52:03] ok   shopping set a (200)
+[2026-12-08 07:52:03] ok   gitlab set b (302)
+[2026-12-08 07:52:05] ok   shopping_admin set b (200)
+[2026-12-08 07:52:05] ok   shopping set b (200)
+[2026-12-08 07:52:05] ok   restore connection (plan only)
+[2026-12-08 07:52:05] check passed
+[2026-12-08 07:52:06] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 07:52:06] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 07:52:06] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 07:52:06] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 07:52:06] web demos gitlab: 18 in data/webarena_demos.json
+[2026-12-08 07:52:06] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 07:52:06] web demos shopping_admin: 19 in data/webarena_demos.json
+[2026-12-08 07:52:06] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 07:52:06] web demos shopping: 24 in data/webarena_demos.json
+[2026-12-08 07:52:06] start web_boost_main_gitlab
+[2026-12-08 07:52:06] restore shopping_admin set b before base:jitrl
+[2026-12-08 07:52:06] start web_boost_nofs_gitlab
+[2026-12-08 07:52:06] restore shopping_admin set a before base:reasoningbank
+[2026-12-08 07:52:06] restore gitlab set b before nofs:ens
+[2026-12-08 07:52:06] restore gitlab set a before nofs:context
+[2026-12-08 07:52:06] done  web_boost_main_gitlab
+[2026-12-08 07:52:06] done  web_boost_nofs_gitlab
+[2026-12-08 07:52:06] start web_stage1_main
+[2026-12-08 07:52:06] start web_stage1_nofs
+[2026-12-08 07:52:07] done  web_stage1_main
+[2026-12-08 07:52:07] done  web_stage1_nofs
+[2026-12-08 07:52:51] start web base:reasoningbank shopping_admin set a :8002
+[2026-12-08 07:52:51] start web base:jitrl shopping_admin set b :8000
+[2026-12-08 07:53:54] start web nofs:ens gitlab set b :8002
+[2026-12-08 07:53:58] start web nofs:context gitlab set a :8000
+[2026-12-08 08:12:39] done  web base:jitrl shopping_admin
+[2026-12-08 08:12:39] restore shopping_admin set b before base:react
+[2026-12-08 08:13:22] start web base:react shopping_admin set b :8000
+[2026-12-08 08:19:56] === b3090 phase status (git 5c10cc4)
+[2026-12-08 08:50:01] === b3090 phase status (git 5c10cc4)
+[2026-12-08 09:10:39] done  web base:reasoningbank shopping_admin
+[2026-12-08 09:11:48] done  web nofs:ens gitlab
+[2026-12-08 09:11:48] restore gitlab set b before nofs:ens1
+[2026-12-08 09:13:29] start web nofs:ens1 gitlab set b :8002
+[2026-12-08 09:20:04] === b3090 phase status (git 5c10cc4)
+[2026-12-08 09:50:09] === b3090 phase status (git 5c10cc4)
+[2026-12-08 09:56:02] done  web nofs:context gitlab
+[2026-12-08 10:05:59] done  web base:react shopping_admin
+[2026-12-08 10:20:12] === b3090 phase status (git 5c10cc4)
+[2026-12-08 10:50:16] === b3090 phase status (git 5c10cc4)
+[2026-12-08 11:00:37] done  web nofs:ens1 gitlab
+[2026-12-08 11:00:37] COMPLETE b3090
+[2026-12-08 11:00:41] === b3090 phase summary (git 5c10cc4)
+[2026-12-08 11:00:41] === b3090 phase status (git 5c10cc4)
+[2026-12-08 12:23:21] === b3090 phase summary (git 5c10cc4)

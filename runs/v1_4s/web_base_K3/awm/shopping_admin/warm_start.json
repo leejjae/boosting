@@ -1,0 +1,28 @@
+{
+ "method": "awm",
+ "group": "shopping_admin",
+ "demos": [
+  "shopping_admin:185",
+  "shopping_admin:677",
+  "shopping_admin:203"
+ ],
+ "log": [
+  {
+   "goal": "Give me the brand of the products that have 3 units left",
+   "induced": "<<<WORKFLOWS_START>>>\n\nWorkflow: Filter Products by Quantity\nWhen to use: To find products with a specific quantity in stock\nSteps:\n1. Click on the \"Filters\" button (to open the filter panel)\n2. Fill the \"from\" quantity field with {quantity} (to set the minimum quantity filter)\n3. Click to apply the filter (to display products matching the quantity criteria)\n\nWorkflow: Navigate to Product Management\nWhen to use: To access the product management section of the admin dashboard\nSteps:\n1. Click on the \"Catalog\" link (to navigate to the catalog section)\n2. Click on the \"Products\" link (to open the product management page)\n\n<<<WORKFLOWS_END>>>"
+  },
+  {
+   "goal": "Lookup orders that are processing",
+   "induced": "<<<WORKFLOWS_START>>>\n<<<WORKFLOWS_START>>>\n\nWorkflow: Filter Products by Quantity  \nWhen to use: To find products with a specific quantity in stock  \nSteps:  \n1. Click on the \"Filters\" button (to open the filter panel)  \n2. Fill the \"from\" quantity field with {quantity} (to set the minimum quantity filter)  \n3. Click to apply the filter (to display products matching the quantity criteria)  \n\nWorkflow: Navigate to Product Management  \nWhen to use: To access the product management section of the admin dashboard  \nSteps:  \n1. Click on the \"Catalog\" link (to navigate to the catalog section)  \n2. Click on the \"Products\" link (to open the product management page)  \n\nWorkflow: Filter Orders by Status  \nWhen to use: To find orders with a specific status (e.g., Processing)  \nSteps:  \n1. Click on the \"Filters\" button (to open the filter panel)  \n2. Select the status {order-status} from the status dropdown (to set the filter criteria)  \n3. Click to apply the filter (to display orders matching the status)  \n\n<<<WORKFLOWS_END>>>  \n<<<WORKFLOWS_END>>>"
+  },
+  {
+   "goal": "Get the purchase date and order id of the most recent pending order",
+   "induced": "<<<WORKFLOWS_START>>>\n\nWorkflow: Filter Products by Quantity  \nWhen to use: To find products with a specific quantity in stock  \nSteps:  \n1. Click on the \"Filters\" button (to open the filter panel)  \n2. Fill the \"from\" quantity field with {quantity} (to set the minimum quantity filter)  \n3. Click to apply the filter (to display products matching the quantity criteria)  \n\nWorkflow: Navigate to Product Management  \nWhen to use: To access the product management section of the admin dashboard  \nSteps:  \n1. Click on the \"Catalog\" link (to navigate to the catalog section)  \n2. Click on the \"Products\" link (to open the product management page)  \n\nWorkflow: Filter Orders by Status  \nWhen to use: To find orders with a specific status (e.g., Processing)  \nSteps:  \n1. Click on the \"Filters\" button (to open the filter panel)  \n2. Select the status {order-status} from the status dropdown (to set the filter criteria)  \n3. Click to apply the filter (to display orders matching the status)  \n\nWorkflow: Navigate to Orders  \nWhen to use: To access the orders section of the admin dashboard  \nSteps:  \n1. Click on the \"Sales\" link (to navigate to the sales section)  \n2. Click on the \"Orders\" link (to open the orders page)  \n\nWorkflow: Retrieve Most Recent Order Details  \nWhen to use: To get the order ID and purchase date of the most recent order with a specific status  \nSteps:  \n1. Click on the \"Sales\" link (to navigate to the sales section)  \n2. Click on the \"Orders\" link (to open the orders page)  \n3. The system displays the most recent order details, including the order ID {order-id} and purchase date {purchase-date}  \n\n<<<WORKFLOWS_END>>>"
+  }
+ ],
+ "state_after": {
+  "workflows": "<<<WORKFLOWS_START>>>\n\nWorkflow: Filter Products by Quantity  \nWhen to use: To find products with a specific quantity in stock  \nSteps:  \n1. Click on the \"Filters\" button (to open the filter panel)  \n2. Fill the \"from\" quantity field with {quantity} (to set the minimum quantity filter)  \n3. Click to apply the filter (to display products matching the quantity criteria)  \n\nWorkflow: Navigate to Product Management  \nWhen to use: To access the product management section of the admin dashboard  \nSteps:  \n1. Click on the \"Catalog\" link (to navigate to the catalog section)  \n2. Click on the \"Products\" link (to open the product management page)  \n\nWorkflow: Filter Orders by Status  \nWhen to use: To find orders with a specific status (e.g., Processing)  \nSteps:  \n1. Click on the \"Filters\" button (to open the filter panel)  \n2. Select the status {order-status} from the status dropdown (to set the filter criteria)  \n3. Click to apply the filter (to display orders matching the status)  \n\nWorkflow: Navigate to Orders  \nWhen to use: To access the orders section of the admin dashboard  \nSteps:  \n1. Click on the \"Sales\" link (to navigate to the sales section)  \n2. Click on the \"Orders\" link (to open the orders page)  \n\nWorkflow: Retrieve Most Recent Order Details  \nWhen to use: To get the order ID and purchase date of the most recent order with a specific status  \nSteps:  \n1. Click on the \"Sales\" link (to navigate to the sales section)  \n2. Click on the \"Orders\" link (to open the orders page)  \n3. The system displays the most recent order details, including the order ID {order-id} and purchase date {purchase-date}  \n\n<<<WORKFLOWS_END>>>"
+ },
+ "elapsed_seconds": 53.7,
+ "completed_utc": "2026-12-08T03:53:12.474951+00:00"
+}
