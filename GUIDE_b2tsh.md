@@ -41,12 +41,12 @@ WebArena에서는 네 사이트 중 세 곳이 **round 1의 feedback 하나로 �
 
 | 서버 | vLLM | 맡는 것 |
 |---|---|---|
-| `s5090` | `wa2`: 32B :8000, :8002, set a b c | WebArena **reddit** 19 task |
+| `s5090` | `wa2`: 32B :8000, :8002, set a b c | WebArena **shopping_admin** 35 task |
 | `a3090` | `wa_pairs`: 32B :8000, :8002, set a b | WebArena **shopping** 45 task |
-| `b3090` | `wa_pairs`: 32B :8000, :8002, set a b | WebArena **shopping_admin** 35 task |
-| `r4090` | `wa_tp`: 32B :8000, set a b | WebArena **gitlab** 30 task |
+| `b3090` | `wa_pairs`: 32B :8000, :8002, set a b | WebArena **gitlab** 30 task |
+| `r4090` | `wa_tp`: 32B :8000, set a b | WebArena **reddit** 19 task |
 
-지난 실험과 달리 reddit을 s5090이 맡고, b3090은 shopping_admin 하나만 합니다. 네 서버 모두 `STAGE` 기본값이 `web`입니다.
+지난 실험과 배정이 다릅니다. 가장 무거운 사이트(shopping_admin: round당 boosting이 가장 길고 `ens`가 task당 가장 느림)를 가장 빠른 s5090에, 가장 가벼운 reddit을 가장 느린 r4090에 둡니다. 네 서버 모두 `STAGE` 기본값이 `web`입니다.
 
 서버마다 하는 일은 같습니다.
 
@@ -125,12 +125,12 @@ scripts/run_b2tsh.sh <server> summary         # boosting, held-out, 성공률 �
 
 | 서버 | boosting | arm 둘 (두 set에서 동시에) | 합계 |
 |---|---|---|---|
-| s5090 reddit 19 | 0.5~1.5시간 | 약 1.5시간 | 2~3시간 |
-| a3090 shopping 45 | 1~2.5시간 | 약 2.5시간 | 3.5~5시간 |
-| b3090 shopping_admin 35 | 1~2.5시간 | 약 2.5시간 | 3.5~5시간 |
-| r4090 gitlab 30 | 1~2.5시간 | 약 2.5시간 | 3.5~5시간 |
+| s5090 shopping_admin 35 | 1.5~2.5시간 | 2.5~3시간 | 4~5.5시간 |
+| a3090 shopping 45 | 0.5~1.5시간 | 3~4시간 | 4~5.5시간 |
+| b3090 gitlab 30 | 1.5~3시간 | 3~4시간 | 4.5~6.5시간 |
+| r4090 reddit 19 | 0.5~1.5시간 | 2~2.5시간 | 3~4시간 |
 
-서버 전체가 7시간을 넘길 것 같으면 그때의 `status`와 함께 사용자에게 알립니다.
+서버 전체가 8시간을 넘길 것 같으면 그때의 `status`와 함께 사용자에게 알립니다.
 
 ## 7. 끝난 뒤
 

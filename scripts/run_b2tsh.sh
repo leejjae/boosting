@@ -16,10 +16,11 @@
 #   fix1ts    the same without --shrink (scripts/run_b2ts.sh ran it; for reference)
 #
 #   server  STAGE          vLLM (scripts/serve_vllm.sh)                work
-#   s5090   web (default)  wa2: 32B :8000 :8002, sets a b c            WebArena reddit (19)
+#   s5090   web (default)  wa2: 32B :8000 :8002, sets a b c            WebArena shopping_admin (35)
 #   a3090   web            wa_pairs: 32B tp2 :8000 :8002, sets a b     WebArena shopping (45)
-#   b3090   web            wa_pairs: 32B tp2 :8000 :8002, sets a b     WebArena shopping_admin (35)
-#   r4090   web            wa_tp: 32B tp2 :8000, sets a b              WebArena gitlab (30)
+#   b3090   web            wa_pairs: 32B tp2 :8000 :8002, sets a b     WebArena gitlab (30)
+#   r4090   web            wa_tp: 32B tp2 :8000, sets a b              WebArena reddit (19)
+#   (the heaviest site on the fastest server, the lightest on the slowest: fix1ts timings per site and server)
 #   (STAGE=alf: ALFWorld, 4 rooms, 134 tasks, on s5090's alf2 8B :8004 :8006)
 #
 # ALFWorld: the rooms' boostings spread over the vLLM servers, then one worker per vLLM server takes the next unclaimed
@@ -71,13 +72,13 @@ WEB_ARMS=(ens fewshot)                                        # queue order with
 PORTS=(); WA_PORTS=(); SETS=(); WEB_SITES=()
 case "$SERVER" in
   s5090) STAGE=${STAGE:-web}; ALF_SERVE=alf2; ALF_ALL=(8004 8006); SHARDS=${SHARDS:-8}
-         WA_SERVE=wa2; WA_ALL=(8000 8002); SETS_ALL=(a b c); SITES_DEFAULT="reddit" ;;
+         WA_SERVE=wa2; WA_ALL=(8000 8002); SETS_ALL=(a b c); SITES_DEFAULT="shopping_admin" ;;
   a3090) STAGE=${STAGE:-web}; ALF_SERVE=alf4; ALF_ALL=(8004 8006 8012 8014)
          WA_SERVE=wa_pairs; WA_ALL=(8000 8002); SETS_ALL=(a b); SITES_DEFAULT="shopping" ;;
   b3090) STAGE=${STAGE:-web}; ALF_SERVE=alf4; ALF_ALL=(8004 8006 8012 8014)
-         WA_SERVE=wa_pairs; WA_ALL=(8000 8002); SETS_ALL=(a b); SITES_DEFAULT="shopping_admin" ;;
+         WA_SERVE=wa_pairs; WA_ALL=(8000 8002); SETS_ALL=(a b); SITES_DEFAULT="gitlab" ;;
   r4090) STAGE=${STAGE:-web}; ALF_SERVE=alf2; ALF_ALL=(8004 8006)
-         WA_SERVE=wa_tp; WA_ALL=(8000); SETS_ALL=(a b); SITES_DEFAULT="gitlab" ;;
+         WA_SERVE=wa_tp; WA_ALL=(8000); SETS_ALL=(a b); SITES_DEFAULT="reddit" ;;
   *) echo "unknown server: $SERVER (s5090 | a3090 | b3090 | r4090)" >&2; exit 1 ;;
 esac
 SHARDS=${SHARDS:-6}
