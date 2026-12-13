@@ -1,6 +1,6 @@
 # rl2 실험 (ALFWorld): instruction별 feedback으로 RL boosting, variation 4개, kitchen baseline 재실행 — 서버별 실행 안내
 
-이 문서는 각 서버의 Claude Code가 읽고 그대로 따라 하는 runbook입니다. 실행 스크립트는 `scripts/run_rl2.sh`, 우리 방법은 `ver1/rl2.py`, baseline은 `baselines/run.py --warm_rollouts`입니다.
+이 문서는 각 서버의 Claude Code가 읽고 그대로 따라 하는 runbook입니다. 실행 순서만 짧게 모은 것은 `guideline.md`입니다. 실행 스크립트는 `scripts/run_rl2.sh`, 우리 방법은 `ver1/rl2.py`, baseline은 `baselines/run.py --warm_rollouts`입니다.
 
 ## 0. 무엇을, 왜 하나
 
@@ -79,7 +79,7 @@ setsid nohup scripts/run_rl2.sh <server> all > logs/rl2_<server>.out 2>&1 &
 
 - `check`는 `data/alf_rollouts_pibar_v2.json`의 sha256을 스크립트에 적힌 값과 비교합니다. 다르면 멈춥니다.
 - **`smoke`가 통과해야 `all`을 시작합니다.** `all`은 서버에서 한 번만 실행합니다.
-  - smoke의 boosting은 본 실행과 같은 캐시(`runs/rl2/`)를 채우므로 다시 계산하지 않습니다. 10~20분 걸립니다.
+  - smoke의 boosting은 본 실행과 같은 캐시(`runs/rl2/`)를 채우므로 다시 계산하지 않습니다. s5090에서는 GPU 한 장으로 29분 걸렸습니다.
   - **smoke가 끝나면 보고합니다:** smoke가 찍은 표의 bathroom 줄(후보 3개의 cosine, α, 걸린 시간).
 - **재시작:** 끝난 task, 끝난 boosting, warm start는 건너뜁니다. 멈췄으면 같은 `all`을 다시 실행합니다. 멈출 때는 PID를 지정해 `kill -TERM`.
 - **실행 중에는 스크립트와 코드를 고치지 않습니다.** bash는 스크립트를 읽어 가며 실행합니다. 틀려 보이면 보고만 합니다.
@@ -103,7 +103,7 @@ scripts/run_rl2.sh <server> summary    # feedback 문장까지
 
 ## 5. 예상 시간 (어림)
 
-계산량의 단위는 "prompt 하나에 대해 thought 8개 생성 + 확률 계산 8번"입니다. 첫 실험에서 s5090은 초당 1.0~1.3단위였습니다. 다른 서버의 속도는 재지 않았습니다.
+계산량의 단위는 "prompt 하나에 대해 thought 8개 생성 + 확률 계산 8번"입니다. 첫 실험에서 s5090은 초당 1.0~1.3단위였고, 이번 smoke에서는 5090 한 장으로 초당 0.47단위였습니다. 다른 서버의 속도는 재지 않았습니다.
 
 | 서버 | 모든 instruction이 두 round 모두 feedback을 얻는 경우 | 절반만 채택되는 경우 |
 |---|---|---|
