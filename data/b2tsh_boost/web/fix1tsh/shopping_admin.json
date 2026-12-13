@@ -1,0 +1,2388 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "shopping_admin",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping_admin:185",
+  "shopping_admin:677",
+  "shopping_admin:203"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "shrink": 0.5,
+  "no_repick": true,
+  "candidates": 3,
+  "adopt": "loss",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 0.9053319371802071,
+  "top1_rate": 0.7333333333333333,
+  "n_steps": 15,
+  "per_demo": {
+   "shopping_admin:185": {
+    "mean_loss": 1.5010504238373292,
+    "top1_rate": 0.5714285714285714,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.1823215496303815,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 0.25708478464532547,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 3,
+      "loss": 2.8886114112836387,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": 0.9931562668204331,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 5,
+      "loss": 3.2958071965853626,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 6,
+      "loss": 2.8903717578961645,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   },
+   "shopping_admin:677": {
+    "mean_loss": 0.03645086660107691,
+    "top1_rate": 1.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 0.18225433300538454,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "shopping_admin:203": {
+    "mean_loss": 0.9634572526121388,
+    "top1_rate": 0.6666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 2.8903717578364163,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: The task asks for retrieving specific data (e.g., order ID, product brand) and the expert sends the result directly to the user or takes an action that involves reading and reporting, not interacting with UI elements  \nAction: send_msg_to_user or click relevant data nodes; do not click arbitrary buttons or fill unrelated fields  \nEvidence: In both cases, the expert either clicked on the correct data or sent the answer directly, while the model interacted with irrelevant UI elements.",
+   "alpha": 0.11255288124084473,
+   "alpha_line_search": 0.22510576248168945,
+   "round": 2,
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "B": [
+    [
+     "shopping_admin:203",
+     2
+    ],
+    [
+     "shopping_admin:185",
+     3
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task is to filter products by quantity and the page contains a textbox labeled 'from' under the 'Quantity' group  \nAction: fill('textbox', 'value'); avoid scrolling or clicking unrelated buttons  \nEvidence: Filling the 'from' textbox with '3' correctly initiated the filter for products with 3 units left",
+   "alpha": 0.1790221797031677,
+   "alpha_line_search": 0.3580443594063354,
+   "round": 3,
+   "read_demos": [
+    "shopping_admin:185"
+   ],
+   "B": [
+    [
+     "shopping_admin:185",
+     4
+    ],
+    [
+     "shopping_admin:185",
+     2
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task involves searching for or filtering orders, and the page has a visible filter UI with input fields and controls.  \nAction: click on the filter UI elements; do not assume inventory levels without navigating to relevant sections.  \nEvidence: Clicking on the filter UI triggered its expansion, revealing fields to input criteria like dates and totals.",
+   "alpha": 0.13531472630501012,
+   "alpha_line_search": 0.27062945261002025,
+   "round": 4,
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:677"
+   ],
+   "B": [
+    [
+     "shopping_admin:677",
+     2
+    ],
+    [
+     "shopping_admin:185",
+     0
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task involves filtering or searching for specific items, and the relevant controls such as filters or search fields are present.  \nAction: click or interact with the filter or search control; do not generate a fabricated response with made-up data.  \nEvidence: The expert interacted with the \"Filters\" button and selected an option, while the model incorrectly sent a fake summary to the user.",
+   "alpha": 0.28655510637548876,
+   "alpha_line_search": 0.5731102127509775,
+   "round": 5,
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:677"
+   ],
+   "B": [
+    [
+     "shopping_admin:185",
+     1
+    ],
+    [
+     "shopping_admin:677",
+     4
+    ]
+   ]
+  },
+  {
+   "text": "Situation: The task involves navigating to a specific sub-section under a main menu item, and the menu item has a nested vertical menu with relevant links.  \nAction: click a relevant link in the vertical menu; send_msg_to_user when unsure of navigation options  \nEvidence: The expert clicked on the 'Orders' link in the vertical menu under 'SALES', leading to the correct orders page.",
+   "alpha": 0.14327755318774438,
+   "alpha_line_search": 0.28655510637548876,
+   "round": 6,
+   "read_demos": [
+    "shopping_admin:677"
+   ],
+   "B": [
+    [
+     "shopping_admin:677",
+     0
+    ],
+    [
+     "shopping_admin:677",
+     1
+    ]
+   ]
+  },
+  {
+   "text": "Situation: A filter dropdown for order status exists on the orders page  \nAction: select_option; do not click  \nEvidence: The combobox accepted a status selection and applied the filter.",
+   "alpha": 0.07163877659387219,
+   "alpha_line_search": 0.14327755318774438,
+   "round": 7,
+   "read_demos": [
+    "shopping_admin:677",
+    "shopping_admin:203"
+   ],
+   "B": [
+    [
+     "shopping_admin:677",
+     3
+    ],
+    [
+     "shopping_admin:203",
+     0
+    ]
+   ]
+  },
+  {
+   "text": "Situation: A top-level menu item is selected and a sub-menu is available with relevant links  \nAction: click a sub-menu item; do not wait for unrelated UI elements  \nEvidence: The URL changed to \"/admin/sales/order/\" after clicking the \"Orders\" sub-menu item",
+   "alpha": 0.035819388296936094,
+   "alpha_line_search": 0.07163877659387219,
+   "round": 8,
+   "read_demos": [
+    "shopping_admin:203"
+   ],
+   "B": [
+    [
+     "shopping_admin:203",
+     1
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "g": 0.9629618640792923,
+     "loss": 3.2958071965853626,
+     "action": "click('1375')",
+     "wrong_action": "fill('957', '3')",
+     "wrong_prob": 0.6495424396989762
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "g": 0.9444444444444444,
+     "loss": 2.8903717578961645,
+     "action": "send_msg_to_user('Based on the filtered results showing products with 3 units, I can identify the following brands:\\n\\n1. Eos (Eos V-Neck Hoodie-S-Blue)\\n2. Minerva LumaTech™ (Minerva LumaTech™ V-Tee-XS-Blue)\\n3. Troy (Troy Yoga Short-36-Black)')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.9444444444444444
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:185"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 0.9053319371802071,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.5010504238373292,
+    "shopping_admin:677": 0.03645086660107691,
+    "shopping_admin:203": 0.9634572526121388
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: After filtering products by quantity, the task is to retrieve brand information from displayed results  \nAction: send_msg_to_user; do not scroll or interact with UI elements  \nEvidence: Expert used send_msg_to_user to list brands from the filtered results while the model attempted UI interactions",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": -1.2568897735934426,
+   "alpha": 0.0,
+   "scoring_loss_before": 8.419063197494136,
+   "scoring_loss_after": 8.419063197494136,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "edge": {
+    "value": -4,
+    "to_expert": 0,
+    "off_expert": 4,
+    "of": 13
+   },
+   "grown_class_sets": 7,
+   "greedy": {
+    "moved": 5,
+    "fixed": 1,
+    "broke": 2,
+    "of": 13
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.22778393247705528,
+     "after": 0.22778393247705528
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.0870113770822235,
+     "after": 0.0870113770822235
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.2900546945409787,
+     "after": 0.2900546945409787
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 2.7294592706776983,
+     "after": 2.7294592706776983
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 1.0444860810507277,
+     "after": 1.0444860810507277
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.23360535204513513,
+     "after": 0.23360535204513513
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "before": 3.8066624896203187,
+     "after": 3.8066624896203187
+    }
+   ],
+   "writer_prompt_chars": 6188,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: After filtering products by quantity, the task is to retrieve brand information from displayed results  \nAction: send_msg_to_user; do not scroll or interact with UI elements  \nEvidence: Expert used send_msg_to_user to list brands from the filtered results while the model attempted UI interactions",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -1.2568897735934426,
+     "alpha": 0.0,
+     "scoring_loss_before": 8.419063197494136,
+     "scoring_loss_after": 8.419063197494136,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -4,
+      "to_expert": 0,
+      "off_expert": 4,
+      "of": 13
+     },
+     "grown_class_sets": 7,
+     "greedy": {
+      "moved": 5,
+      "fixed": 1,
+      "broke": 2,
+      "of": 13
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task asks for identifying product brands based on inventory filters, and the filters have been successfully applied  \nAction: send_msg_to_user; do not perform scrolling or further UI interactions  \nEvidence: The expert provided the final answer as a message to the user after applying filters and observing the results",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -2.8553175831394646,
+     "alpha": 0.0,
+     "scoring_loss_before": 8.541587827589483,
+     "scoring_loss_after": 8.541587827589483,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -3,
+      "to_expert": 0,
+      "off_expert": 3,
+      "of": 13
+     },
+     "grown_class_sets": 7,
+     "greedy": {
+      "moved": 4,
+      "fixed": 1,
+      "broke": 1,
+      "of": 13
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The task requires retrieving specific product information after filtering, and the necessary data is visible in the current page content.  \nAction: send_msg_to_user; scroll  \nEvidence: The expert directly provided the answer from the filtered results shown on the page without needing to interact with additional elements.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -0.48639163278456987,
+     "alpha": 0.0,
+     "scoring_loss_before": 9.430897126116243,
+     "scoring_loss_after": 9.430897126116243,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 13
+     },
+     "grown_class_sets": 6,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 2,
+      "of": 13
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 0.9053319371802071,
+   "excluded_steps": 2,
+   "taken_steps": 0
+  },
+  {
+   "round": 2,
+   "B": [
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "g": 0.9444444444411251,
+     "loss": 2.8903717578364163,
+     "action": "send_msg_to_user('The most recent pending order has the Order ID: 000000299 and the Purchase Date: May 31, 2023 2:55:09 AM.')",
+     "wrong_action": "click('845')",
+     "wrong_prob": 0.9444444444411252
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "g": 0.9443465612815449,
+     "loss": 2.8886114112836387,
+     "action": "click('952')",
+     "wrong_action": "fill('952', '3')",
+     "wrong_prob": 0.8097462662527318
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 0.9053319371802071,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.5010504238373292,
+    "shopping_admin:677": 0.03645086660107691,
+    "shopping_admin:203": 0.9634572526121388
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: The task asks for retrieving specific data (e.g., order ID, product brand) and the expert sends the result directly to the user or takes an action that involves reading and reporting, not interacting with UI elements  \nAction: send_msg_to_user or click relevant data nodes; do not click arbitrary buttons or fill unrelated fields  \nEvidence: In both cases, the expert either clicked on the correct data or sent the answer directly, while the model interacted with irrelevant UI elements.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 0.9045887031868722,
+   "alpha": 0.22510576248168945,
+   "scoring_loss_before": 9.210628800390857,
+   "scoring_loss_after": 9.102256192482539,
+   "reduction": 0.10837260790831849,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "edge": {
+    "value": -2,
+    "to_expert": 0,
+    "off_expert": 2,
+    "of": 13
+   },
+   "grown_class_sets": 7,
+   "greedy": {
+    "moved": 5,
+    "fixed": 0,
+    "broke": 2,
+    "of": 13
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.2047944067397947,
+     "after": 0.23100101227136693
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.07696505577699536,
+     "after": 0.10455894306122211
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.28319158827057245,
+     "after": 0.35611561059843516
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 0.9931562668204331,
+     "after": 1.0062626762438462
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 3.2958071965853626,
+     "after": 2.9695691671907722
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 3.9889840465642745,
+     "after": 3.8493206454007525
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": 0.05715841383994863,
+     "after": 0.05715843853842224
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.2336107846392442,
+     "after": 0.4211196904048159
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": 0.07696104115423058,
+     "after": 0.10715000877290716
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 5192,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task asks for retrieving specific data (e.g., order ID, product brand) and the expert sends the result directly to the user or takes an action that involves reading and reporting, not interacting with UI elements  \nAction: send_msg_to_user or click relevant data nodes; do not click arbitrary buttons or fill unrelated fields  \nEvidence: In both cases, the expert either clicked on the correct data or sent the answer directly, while the model interacted with irrelevant UI elements.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.9045887031868722,
+     "alpha": 0.22510576248168945,
+     "scoring_loss_before": 9.210628800390857,
+     "scoring_loss_after": 9.102256192482539,
+     "reduction": 0.10837260790831849,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -2,
+      "to_expert": 0,
+      "off_expert": 2,
+      "of": 13
+     },
+     "grown_class_sets": 7,
+     "greedy": {
+      "moved": 5,
+      "fixed": 0,
+      "broke": 2,
+      "of": 13
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: When the task is to retrieve information directly known to the expert without interacting with the UI  \nAction: send_msg_to_user; do not perform click or fill actions  \nEvidence: The URL remained unchanged after sending the message, indicating no UI navigation was needed.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.4461256647750764,
+     "alpha": 0.09235239028930664,
+     "scoring_loss_before": 9.698411293865439,
+     "scoring_loss_after": 9.67705972374468,
+     "reduction": 0.021351570120758723,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 13
+     },
+     "grown_class_sets": 8,
+     "greedy": {
+      "moved": 5,
+      "fixed": 0,
+      "broke": 2,
+      "of": 13
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The task requires retrieving specific data (e.g., order ID, product brand) from a system where the information is not visible in the UI and must be extracted from a message or system response  \nAction: send_msg_to_user; do not perform click or fill actions  \nEvidence: The expert action resulted in a direct message with the requested data, while the model attempted UI interactions that did not yield new content or data",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.1825045990669396,
+     "alpha": 0.07770013809204102,
+     "scoring_loss_before": 9.780199832663449,
+     "scoring_loss_after": 9.73259237314529,
+     "reduction": 0.0476074595181597,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -4,
+      "to_expert": 0,
+      "off_expert": 4,
+      "of": 13
+     },
+     "grown_class_sets": 9,
+     "greedy": {
+      "moved": 6,
+      "fixed": 1,
+      "broke": 3,
+      "of": 13
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.11255288124084473,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 5.798612540410321,
+    "after": 5.859619422151504
+   },
+   "mean_loss_after": 0.9993761946051163,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.61044063430491,
+    "shopping_admin:677": 0.0925062565094271,
+    "shopping_admin:203": 1.0850090654650792
+   },
+   "excluded_steps": 2,
+   "taken_steps": 2
+  },
+  {
+   "round": 3,
+   "B": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "g": 0.6314587948449688,
+     "loss": 0.998202755001453,
+     "action": "fill('952', '3')",
+     "wrong_action": "fill('957', '3')",
+     "wrong_prob": 0.35002716888647795
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "g": 0.27216202965353054,
+     "loss": 0.317676823762829,
+     "action": "click('890')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.21371175481768215
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:185"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 0.9993761946051163,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.61044063430491,
+    "shopping_admin:677": 0.0925062565094271,
+    "shopping_admin:203": 1.0850090654650792
+   },
+   "line_search_hi": 0.8874471187591553,
+   "feedback": "Situation: The task is to filter products by quantity and the page contains a textbox labeled 'from' under the 'Quantity' group  \nAction: fill('textbox', 'value'); avoid scrolling or clicking unrelated buttons  \nEvidence: Filling the 'from' textbox with '3' correctly initiated the filter for products with 3 units left",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 0.8067336352588877,
+   "alpha": 0.3580443594063354,
+   "scoring_loss_before": 14.451475342801302,
+   "scoring_loss_after": 14.30135976826376,
+   "reduction": 0.15011557453754243,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 13
+   },
+   "grown_class_sets": 6,
+   "greedy": {
+    "moved": 2,
+    "fixed": 0,
+    "broke": 1,
+    "of": 13
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.22919841963052417,
+     "after": 0.1884593514651297
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.09802379126838143,
+     "after": 0.13150830366833732
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 3.0732411437052773,
+     "after": 3.3118522343713432
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 3.1319703331562643,
+     "after": 2.575622540080458
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 4.067633693560979,
+     "after": 4.049162848342109
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": 0.05715842618918415,
+     "after": 0.05715842618918415
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.4375336839027484,
+     "after": 0.6005535312372905
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": 0.10168865499270598,
+     "after": 0.13201533661550507
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "before": 3.255027196395238,
+     "after": 3.2550271962944026
+    }
+   ],
+   "writer_prompt_chars": 5641,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task is to filter products by quantity and the page contains a textbox labeled 'from' under the 'Quantity' group  \nAction: fill('textbox', 'value'); avoid scrolling or clicking unrelated buttons  \nEvidence: Filling the 'from' textbox with '3' correctly initiated the filter for products with 3 units left",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.8067336352588877,
+     "alpha": 0.3580443594063354,
+     "scoring_loss_before": 14.451475342801302,
+     "scoring_loss_after": 14.30135976826376,
+     "reduction": 0.15011557453754243,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 6,
+     "greedy": {
+      "moved": 2,
+      "fixed": 0,
+      "broke": 1,
+      "of": 13
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: When the task is to filter products by inventory quantity, and a textbox with label 'from' is present.  \nAction: fill('from', quantity); avoid scrolling  \nEvidence: After clicking the 'Filters' button, the expert filled the 'from' textbox to set the quantity filter.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -1.1732262650175471,
+     "alpha": 0.0,
+     "scoring_loss_before": 13.939265595328338,
+     "scoring_loss_after": 13.939265595328338,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 2,
+     "greedy": {
+      "moved": 0,
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The task involves filtering products based on a specific inventory condition, and the page contains a textbox labeled 'from'.  \nAction: fill('textbox', 'value'); scroll  \nEvidence: Filling the 'from' textbox correctly initiated the filtering process for products with 3 units left.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -1.1566921531162608,
+     "alpha": 0.0,
+     "scoring_loss_before": 14.03456127404954,
+     "scoring_loss_after": 14.03456127404954,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 3,
+     "greedy": {
+      "moved": 0,
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.1790221797031677,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 1.3413901862584512,
+    "after": 1.197393425429435
+   },
+   "mean_loss_after": 1.0358554074725828,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.657500018287984,
+    "shopping_admin:677": 0.13606075754560693,
+    "shopping_admin:203": 1.0850090654482736
+   },
+   "excluded_steps": 2,
+   "taken_steps": 4
+  },
+  {
+   "round": 4,
+   "B": [
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "g": 0.3984022508759917,
+     "loss": 0.5081662478362052,
+     "action": "click('845')",
+     "wrong_action": "click('1434')",
+     "wrong_prob": 0.0939656902322289
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "g": 0.18337311920453425,
+     "loss": 0.20257298269151205,
+     "action": "click('189')",
+     "wrong_action": "send_msg_to_user('There are no products with exactly 3 units left.')",
+     "wrong_prob": 0.11272321190640648
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:677"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 1.0358554074725828,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.657500018287984,
+    "shopping_admin:677": 0.13606075754560693,
+    "shopping_admin:203": 1.0850090654482736
+   },
+   "line_search_hi": 0.7084249390559876,
+   "feedback": "Situation: The task involves searching for or filtering orders, and the page has a visible filter UI with input fields and controls.  \nAction: click on the filter UI elements; do not assume inventory levels without navigating to relevant sections.  \nEvidence: Clicking on the filter UI triggered its expansion, revealing fields to input criteria like dates and totals.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 0.6370894937999828,
+   "alpha": 0.27062945261002025,
+   "scoring_loss_before": 14.831859233979902,
+   "scoring_loss_after": 14.74953036341615,
+   "reduction": 0.08232887056375127,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 13
+   },
+   "grown_class_sets": 1,
+   "greedy": {
+    "moved": 4,
+    "fixed": 2,
+    "broke": 1,
+    "of": 13
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.11730268537904975,
+     "after": 0.14235688236843994
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.35298926780113543,
+     "after": 0.2578620786095991
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 3.188214994025057,
+     "after": 3.4026193133956997
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 0.8444041576282996,
+     "after": 0.6461073744989602
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 2.8455111247132536,
+     "after": 2.8170393965135565
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 4.056272268196457,
+     "after": 4.056380581826867
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": 0.05715842618918415,
+     "after": 0.05715842618918415
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": 0.11497911370264509,
+     "after": 0.11497911374312081
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "before": 3.2550271963448205,
+     "after": 3.2550271962707225
+    }
+   ],
+   "writer_prompt_chars": 5559,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task involves searching for or filtering orders, and the page has a visible filter UI with input fields and controls.  \nAction: click on the filter UI elements; do not assume inventory levels without navigating to relevant sections.  \nEvidence: Clicking on the filter UI triggered its expansion, revealing fields to input criteria like dates and totals.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.6370894937999828,
+     "alpha": 0.27062945261002025,
+     "scoring_loss_before": 14.831859233979902,
+     "scoring_loss_after": 14.74953036341615,
+     "reduction": 0.08232887056375127,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 1,
+     "greedy": {
+      "moved": 4,
+      "fixed": 2,
+      "broke": 1,
+      "of": 13
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task involves looking up orders or product-related information, and the interface includes a 'Sales' or 'Catalog' menu item.  \nAction: click on the relevant menu item; do not assume no data exists without exploring the interface.  \nEvidence: Clicking on 'SALES' or 'CATALOG' leads to pages with filters or product listings necessary for the task.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.032646599493564216,
+     "alpha": 0.025997006838230967,
+     "scoring_loss_before": 14.955168803138072,
+     "scoring_loss_after": 14.954743578835565,
+     "reduction": 0.0004252243025071323,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 1,
+     "greedy": {
+      "moved": 2,
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When the task involves retrieving or filtering product/order data and the current page is a dashboard or overview page with a top navigation bar containing a \"CATALOG\" or \"SALES\" link.  \nAction: Click on relevant top-level navigation links; do not give up or send premature conclusions to the user.  \nEvidence: Clicking the \"SALES\" or \"CATALOG\" links opened the relevant data interfaces with filtering options necessary for completing the task.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -0.356853913185517,
+     "alpha": 0.0,
+     "scoring_loss_before": 15.257030240978768,
+     "scoring_loss_after": 15.257030240978768,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 13
+     },
+     "grown_class_sets": 4,
+     "greedy": {
+      "moved": 2,
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.13531472630501012,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 0.7156572214756125,
+    "after": 0.6604173244056655
+   },
+   "mean_loss_after": 1.0286383580402476,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.645629548373604,
+    "shopping_admin:677": 0.13102826713614296,
+    "shopping_admin:203": 1.085009065435924
+   },
+   "excluded_steps": 2,
+   "taken_steps": 6
+  },
+  {
+   "round": 5,
+   "B": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "g": 0.12089873976309307,
+     "loss": 0.1288551885725031,
+     "action": "click('201')",
+     "wrong_action": "click('801')",
+     "wrong_prob": 0.045479356338490026
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "g": 0.10861523857844968,
+     "loss": 0.11497911372288294,
+     "action": "click('1060')",
+     "wrong_action": "send_msg_to_user('Based on the filtered results showing orders with the \"Processing\" status, I can identify the following orders:\\n\\n1. Order ID: 000000125, Purchase Date: May 24, 2023 8:28:12 AM.')",
+     "wrong_prob": 0.04120916503543021
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:677"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 1.0286383580402476,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.645629548373604,
+    "shopping_admin:677": 0.13102826713614296,
+    "shopping_admin:203": 1.085009065435924
+   },
+   "line_search_hi": 0.5731102127509775,
+   "feedback": "Situation: The task involves filtering or searching for specific items, and the relevant controls such as filters or search fields are present.  \nAction: click or interact with the filter or search control; do not generate a fabricated response with made-up data.  \nEvidence: The expert interacted with the \"Filters\" button and selected an option, while the model incorrectly sent a fake summary to the user.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.0467098023764314,
+   "alpha": 0.5731102127509775,
+   "scoring_loss_before": 15.664259438011705,
+   "scoring_loss_after": 14.8913659876273,
+   "reduction": 0.7728934503844052,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 13
+   },
+   "grown_class_sets": 3,
+   "greedy": {
+    "moved": 2,
+    "fixed": 1,
+    "broke": 0,
+    "of": 13
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.17741352863701784,
+     "after": 0.1127452330451727
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.29844005803503476,
+     "after": 0.18479828479095428
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 3.7379575797065,
+     "after": 3.4529286404307173
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 0.745309573755637,
+     "after": 0.6019875990106643
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 2.827056520186239,
+     "after": 2.8219846930004833
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 4.056326316072155,
+     "after": 4.0564000910715965
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": 0.05715842618918415,
+     "after": 0.05715842618918415
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.5095702391221655,
+     "after": 0.348335823961347
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "before": 3.2550271963077715,
+     "after": 3.2550271961271777
+    }
+   ],
+   "writer_prompt_chars": 5990,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: When the task requires filtering data by a specific status or condition, and the interface includes a filter button or dropdown.  \nAction: click(filter_control); do not send_msg_to_user  \nEvidence: The expert clicked on the '\\ue605Filters' button to filter orders by \"Processing\" status, and the environment displayed the filter controls.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.9131118754584184,
+     "alpha": 0.32586401012319677,
+     "scoring_loss_before": 15.758444014827624,
+     "scoring_loss_after": 15.611374659180717,
+     "reduction": 0.1470693556469076,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 13
+     },
+     "grown_class_sets": 2,
+     "greedy": {
+      "moved": 3,
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task involves filtering or searching for specific items, and the relevant controls such as filters or search fields are present.  \nAction: click or interact with the filter or search control; do not generate a fabricated response with made-up data.  \nEvidence: The expert interacted with the \"Filters\" button and selected an option, while the model incorrectly sent a fake summary to the user.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.0467098023764314,
+     "alpha": 0.5731102127509775,
+     "scoring_loss_before": 15.664259438011705,
+     "scoring_loss_after": 14.8913659876273,
+     "reduction": 0.7728934503844052,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 3,
+     "greedy": {
+      "moved": 2,
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The task requires filtering data based on a status, but the filter dropdown is not expanded.  \nAction: click on the filter button; do not assume or generate the result.  \nEvidence: URL remained unchanged and new content included 'Active filters' and 'Status:' after the click.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.12838383451248875,
+     "alpha": 0.04803692821843818,
+     "scoring_loss_before": 15.89621252678295,
+     "scoring_loss_after": 15.893140444894517,
+     "reduction": 0.003072081888433331,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 13
+     },
+     "grown_class_sets": 5,
+     "greedy": {
+      "moved": 3,
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.28655510637548876,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 0.2502230123259503,
+    "after": 0.274568574482443
+   },
+   "mean_loss_after": 1.0305952910634575,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.6605670817591023,
+    "shopping_admin:677": 0.11598651948413523,
+    "shopping_admin:203": 1.0850090654058249
+   },
+   "excluded_steps": 2,
+   "taken_steps": 8
+  },
+  {
+   "round": 6,
+   "B": [
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "g": 0.055555567218722346,
+     "loss": 0.05715842618918415,
+     "action": "click('156')",
+     "wrong_action": "send_msg_to_user('I cannot directly determine the status of the orders from this page. I need to go to the Orders section to filter by status.')",
+     "wrong_prob": 0.05555556721872241
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('168')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:677"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 1.0305952910634575,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.6605670817591023,
+    "shopping_admin:677": 0.11598651948413523,
+    "shopping_admin:203": 1.0850090654058249
+   },
+   "line_search_hi": 0.28655510637548876,
+   "feedback": "Situation: The task involves navigating to a specific sub-section under a main menu item, and the menu item has a nested vertical menu with relevant links.  \nAction: click a relevant link in the vertical menu; send_msg_to_user when unsure of navigation options  \nEvidence: The expert clicked on the 'Orders' link in the vertical menu under 'SALES', leading to the correct orders page.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.3096328406735966,
+   "alpha": 0.28655510637548876,
+   "scoring_loss_before": 15.960690561019153,
+   "scoring_loss_after": 15.409349451616468,
+   "reduction": 0.551341109402685,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 13
+   },
+   "grown_class_sets": 5,
+   "greedy": {
+    "moved": 2,
+    "fixed": 2,
+    "broke": 0,
+    "of": 13
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.13826832816048404,
+     "after": 0.11269539153803317
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.15958946072297317,
+     "after": 0.15958820517779881
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.22472370771841205,
+     "after": 0.21129289712960292
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 3.738490289050839,
+     "after": 3.785127052173918
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 0.6623937842730218,
+     "after": 0.43572561588638825
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 2.7875353340234583,
+     "after": 2.4148406120257517
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 4.189622647643217,
+     "after": 4.171897202640034
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.39740423475042574,
+     "after": 0.44615328878171345
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": 0.11937923315319736,
+     "after": 0.14157484194091244
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "before": 3.5432835415231243,
+     "after": 3.530454344322316
+    }
+   ],
+   "writer_prompt_chars": 5755,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task involves navigating to a specific sub-section under a main menu item, and the menu item has a nested vertical menu with relevant links.  \nAction: click a relevant link in the vertical menu; send_msg_to_user when unsure of navigation options  \nEvidence: The expert clicked on the 'Orders' link in the vertical menu under 'SALES', leading to the correct orders page.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.3096328406735966,
+     "alpha": 0.28655510637548876,
+     "scoring_loss_before": 15.960690561019153,
+     "scoring_loss_after": 15.409349451616468,
+     "reduction": 0.551341109402685,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 5,
+     "greedy": {
+      "moved": 2,
+      "fixed": 2,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task is to lookup orders, and a 'Sales' menu is expanded with an 'Orders' link present.  \nAction: click('Orders link'); send_msg_to_user  \nEvidence: The 'Orders' page was opened, confirming it is the correct location to filter and view order statuses.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.3383995640670498,
+     "alpha": 0.09397711375569166,
+     "scoring_loss_before": 16.048085558609245,
+     "scoring_loss_after": 16.03203809946516,
+     "reduction": 0.01604745914408312,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 13
+     },
+     "grown_class_sets": 5,
+     "greedy": {
+      "moved": 1,
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The task is to access a sub-section under a top-level menu item that matches the task context.  \nAction: click on the most relevant link in the vertical submenu; do not send messages to the user when actionable UI elements are present.  \nEvidence: Clicking on the 'Orders' link in the vertical menu under 'SALES' directly leads to the intended page for filtering orders.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.5291355213508435,
+     "alpha": 0.28655510637548876,
+     "scoring_loss_before": 15.381608500567667,
+     "scoring_loss_after": 15.042512263243161,
+     "reduction": 0.33909623732450633,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 3,
+     "greedy": {
+      "moved": 0,
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.14327755318774438,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 0.05715842618918415,
+    "after": 0.05715842618918415
+   },
+   "mean_loss_after": 1.0476468105923664,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.6535624833282563,
+    "shopping_admin:677": 0.12083463909048078,
+    "shopping_admin:203": 1.1785305267117656
+   },
+   "excluded_steps": 2,
+   "taken_steps": 10
+  },
+  {
+   "round": 7,
+   "B": [
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "select_option('967', 'Processing')",
+     "wrong_action": null,
+     "wrong_prob": null
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('156')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:677",
+    "shopping_admin:203"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 13
+   },
+   "mean_loss": 1.0476468105923664,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.6535624833282563,
+    "shopping_admin:677": 0.12083463909048078,
+    "shopping_admin:203": 1.1785305267117656
+   },
+   "line_search_hi": 0.14327755318774438,
+   "feedback": "Situation: A filter dropdown for order status exists on the orders page  \nAction: select_option; do not click  \nEvidence: The combobox accepted a status selection and applied the filter.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 1.7553100563150008,
+   "alpha": 0.14327755318774438,
+   "scoring_loss_before": 16.261810628017354,
+   "scoring_loss_after": 16.096203492658802,
+   "reduction": 0.16560713535855243,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 13
+   },
+   "edge": {
+    "value": -1,
+    "to_expert": 0,
+    "off_expert": 1,
+    "of": 13
+   },
+   "grown_class_sets": 4,
+   "greedy": {
+    "moved": 5,
+    "fixed": 2,
+    "broke": 1,
+    "of": 13
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.12412894263640065,
+     "after": 0.11269538659993937
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.16254192335595544,
+     "after": 0.21778013397124388
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.21679009658597032,
+     "after": 0.20229658224848088
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 3.7605362467505437,
+     "after": 3.493758616917025
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 0.5371374360057909,
+     "after": 0.5131471108771065
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 2.9346508509867606,
+     "after": 2.9282620585099446
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 4.177668786837546,
+     "after": 4.177729337323124
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": 0.05715842618918415,
+     "after": 0.05715842618918415
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.40776539451584376,
+     "after": 0.6618659257818964
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": 0.12942269020519373,
+     "after": 0.12942269063842657
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "before": 3.754009833948165,
+     "after": 3.6020872236024317
+    }
+   ],
+   "writer_prompt_chars": 5404,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: When looking up orders, there is a filter control available for filtering by status  \nAction: select_option; not click  \nEvidence: Selecting 'Processing' updated the filter combobox and its state was confirmed as selected.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.9396400069800339,
+     "alpha": 0.14327755318774438,
+     "scoring_loss_before": 16.3127019579991,
+     "scoring_loss_after": 16.202305989071633,
+     "reduction": 0.11039596892746673,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 4,
+     "greedy": {
+      "moved": 2,
+      "fixed": 2,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: A filter dropdown for order status exists on the orders page  \nAction: select_option; do not click  \nEvidence: The combobox accepted a status selection and applied the filter.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.7553100563150008,
+     "alpha": 0.14327755318774438,
+     "scoring_loss_before": 16.261810628017354,
+     "scoring_loss_after": 16.096203492658802,
+     "reduction": 0.16560713535855243,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 13
+     },
+     "grown_class_sets": 4,
+     "greedy": {
+      "moved": 5,
+      "fixed": 2,
+      "broke": 1,
+      "of": 13
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The task involves filtering or selecting specific order statuses in the Sales section  \nAction: select_option; do not click buttons unrelated to status filtering  \nEvidence: Selecting the 'Processing' option from a dropdown correctly filtered the orders as intended.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -0.17085953381358968,
+     "alpha": 0.0,
+     "scoring_loss_before": 15.707395893778497,
+     "scoring_loss_after": 15.707395893778497,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 13
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 13
+     },
+     "grown_class_sets": 2,
+     "greedy": {
+      "moved": 1,
+      "fixed": 1,
+      "broke": 0,
+      "of": 13
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.07163877659387219,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.0770863567967022,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.682033707826765,
+    "shopping_admin:677": 0.14123295951184972,
+    "shopping_admin:203": 1.225298199867976
+   },
+   "excluded_steps": 2,
+   "taken_steps": 12
+  },
+  {
+   "round": 8,
+   "B": [
+    {
+     "demo": "shopping_admin:203",
+     "t": 1,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('168')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "shopping_admin:203"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping_admin:185",
+     "shopping_admin:203",
+     "shopping_admin:677"
+    ],
+    "n_steps": 14
+   },
+   "mean_loss": 1.0770863567967022,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.682033707826765,
+    "shopping_admin:677": 0.14123295951184972,
+    "shopping_admin:203": 1.225298199867976
+   },
+   "line_search_hi": 0.07163877659387219,
+   "feedback": "Situation: A top-level menu item is selected and a sub-menu is available with relevant links  \nAction: click a sub-menu item; do not wait for unrelated UI elements  \nEvidence: The URL changed to \"/admin/sales/order/\" after clicking the \"Orders\" sub-menu item",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.2862418473150035,
+   "alpha": 0.07163877659387219,
+   "scoring_loss_before": 16.2622995490999,
+   "scoring_loss_after": 16.10217806810726,
+   "reduction": 0.16012148099263968,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 14
+   },
+   "edge": {
+    "value": -1,
+    "to_expert": 0,
+    "off_expert": 1,
+    "of": 14
+   },
+   "grown_class_sets": 1,
+   "greedy": {
+    "moved": 2,
+    "fixed": 2,
+    "broke": 0,
+    "of": 14
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.11811064573453364,
+     "after": 0.11269541123212715
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.18767313284696308,
+     "after": 0.1876729641309017
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.2087699785116207,
+     "after": 0.21045185106675918
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 3.6263979892394986,
+     "after": 3.580727936266658
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 0.5249410653109255,
+     "after": 0.5306916153720915
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 2.93064410295205,
+     "after": 2.807637357012785
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 4.283703237341131,
+     "after": 4.288855706761528
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": 0.05715842618918415,
+     "after": 0.05715842618918415
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.5195836809482545,
+     "after": 0.520970026920267
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": 0.12942269042181015,
+     "after": 0.129422690428569
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:203",
+     "t": 2,
+     "before": 3.675894599603928,
+     "after": 3.67589408272639
+    }
+   ],
+   "writer_prompt_chars": 3334,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A top-level menu item is selected and a sub-menu is available with relevant links  \nAction: click a sub-menu item; do not wait for unrelated UI elements  \nEvidence: The URL changed to \"/admin/sales/order/\" after clicking the \"Orders\" sub-menu item",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.2862418473150035,
+     "alpha": 0.07163877659387219,
+     "scoring_loss_before": 16.2622995490999,
+     "scoring_loss_after": 16.10217806810726,
+     "reduction": 0.16012148099263968,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 14
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 14
+     },
+     "grown_class_sets": 1,
+     "greedy": {
+      "moved": 2,
+      "fixed": 2,
+      "broke": 0,
+      "of": 14
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: A clickable element under a menu labeled \"SALES\" is focused and leads to an orders section  \nAction: Click the sub-menu item corresponding to \"Orders\"; Do not attempt to click unrelated or redundant navigation elements  \nEvidence: The environment responded with a timeout while loading the expected \"Orders\" page, indicating the correct target was not engaged",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.1026227755292886,
+     "alpha": 0.07163877659387219,
+     "scoring_loss_before": 16.714710812672973,
+     "scoring_loss_after": 16.571664137179866,
+     "reduction": 0.1430466754931068,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 14
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 14
+     },
+     "grown_class_sets": 4,
+     "greedy": {
+      "moved": 4,
+      "fixed": 2,
+      "broke": 1,
+      "of": 14
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: A parent menu item is clicked but the corresponding sub-menu is not fully loaded or visible  \nAction: Click sub-menu items directly if they are accessible under a hovered or open menu; do not wait for the default navigation timeout  \nEvidence: The expert clicked on the sub-menu item 'Orders' (168) after clicking the parent 'SALES' link (156) without waiting for the full page reload",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -0.33805864813500697,
+     "alpha": 0.0,
+     "scoring_loss_before": 16.464441668154073,
+     "scoring_loss_after": 16.464441668154073,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 14
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 14
+     },
+     "grown_class_sets": 2,
+     "greedy": {
+      "moved": 3,
+      "fixed": 1,
+      "broke": 0,
+      "of": 14
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.035819388296936094,
+   "read_loss": {
+    "n_steps": 1,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.0787547969019162,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.6855643064482488,
+    "shopping_admin:677": 0.14129549344701028,
+    "shopping_admin:203": 1.2252981137186507
+   },
+   "excluded_steps": 2,
+   "taken_steps": 13
+  }
+ ],
+ "started_utc": "2026-12-13T02:22:29.269357+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 1.8,
+  "mean_final": 5.533333333333333
+ },
+ "completed_utc": "2026-12-13T06:01:06.817387+00:00",
+ "final": {
+  "mean_step_loss": 1.0787547969019162,
+  "top1_rate": 0.7333333333333333,
+  "n_feedbacks": 7,
+  "rounds": 8,
+  "stop": "no candidate step left",
+  "alpha_zero_rounds": 0.125,
+  "alpha_at_1": 0.0,
+  "alpha_between": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 2,
+  "taken_steps": 13,
+  "alpha_sum": 0.9641806117030639,
+  "t0": {
+   "mean_step_loss_before": 7.890327924240315,
+   "mean_step_loss": 7.143577980217615,
+   "top1_rate_before": 0.6,
+   "top1_rate": 0.6666666666666666
+  }
+ },
+ "llm_stats": {
+  "requests": 42282,
+  "sequences": 33618,
+  "prompt_tokens": 237479611,
+  "tokenize_calls": 31664,
+  "cached_tokens": 236362160,
+  "cache_fallbacks": 3519,
+  "warmups": 5145,
+  "reused_positions": 88204,
+  "chat_calls": 697,
+  "chat_prompt_tokens": 4297506,
+  "chat_completion_tokens": 209101,
+  "complete_calls": 15,
+  "boundary_moved": 0
+ }
+}
