@@ -1,0 +1,523 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "reddit",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "reddit:623",
+  "reddit:604",
+  "reddit:583"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "no_repick": true,
+  "candidates": 3,
+  "adopt": "loss",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.8130821596421312,
+  "top1_rate": 0.3684210526315789,
+  "n_steps": 19,
+  "per_demo": {
+   "reddit:623": {
+    "mean_loss": 2.3162767421197814,
+    "top1_rate": 0.3333333333333333,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.8902867984163936,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 1.3403279589335415,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 4.761770916930327,
+      "top1": false,
+      "n_cands": 13
+     },
+     {
+      "t": 4,
+      "loss": 4.90527477843843,
+      "top1": false,
+      "n_cands": 15
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "reddit:604": {
+    "mean_loss": 2.631055089661374,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.8903281020225298,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 2.8902429651841577,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 2.8903717578961645,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": 2.886725990875466,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 3.2842925776644916,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 5,
+      "loss": 0.9443691443254336,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   },
+   "reddit:583": {
+    "mean_loss": 0.6806528632162218,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 1.2805879984880715,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 2.8825851532127467,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 0.6013968908127348,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: The model needs to create a detailed post asking for specific advice in a subreddit, and there is an unfilled textbox labeled 'Body'.  \nAction: Fill the 'Body' textbox with a detailed and contextual explanation; do not use generic or vague descriptions.  \nEvidence: The expert filled the 'Body' with a detailed account of the situation, interests, and specific request for advice, and the environment accepted it as valid content.",
+   "alpha": 1.0,
+   "round": 1,
+   "read_demos": [
+    "reddit:623"
+   ],
+   "B": [
+    [
+     "reddit:623",
+     4
+    ],
+    [
+     "reddit:623",
+     3
+    ]
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "g": 0.9925925925925926,
+     "loss": 4.90527477843843,
+     "action": "fill('143', \"Hi everyone,\\n\\nMy partner's birthday is coming up in a few weeks, and I want to get them something really special and meaningful this year. We've been together for 2 years, and I'm looking for gift ideas that show how much I care.\\n\\nSome background: They enjoy photography, hiking, cooking, and reading fantasy novels. They've mentioned wanting to try new experiences rather than accumulating more stuff, but I'm open to either physical gifts or experiences.\\n\\nMy budget is around $100-200, but I'm flexible for the right gift. I've considered a cooking class, a custom photo album of our memories, or maybe a weekend getaway, but I'm not sure what would be most meaningful.\\n\\nHas anyone had success with similar gifts? What meaningful gifts have you given or received in a relationship that were well-received?\\n\\nThanks in advance for your advice!\")",
+     "wrong_action": "fill('143', 'I need advice on choosing a meaningful birthday gift for my partner. They have very specific interests, and I want to make sure the gift is thoughtful and well-received. Any suggestions or experiences would be greatly appreciated!')",
+     "wrong_prob": 0.5728250650084998
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "g": 0.9914495461616236,
+     "loss": 4.761770916930327,
+     "action": "fill('138', 'Need advice on choosing a meaningful birthday gift for my partner')",
+     "wrong_action": "fill('138', 'Gift advice for a birthday')",
+     "wrong_prob": 0.30513080864740894
+    }
+   ],
+   "read_demos": [
+    "reddit:623"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.8130821596421312,
+   "top1_rate": 0.3684210526315789,
+   "per_demo_loss": {
+    "reddit:623": 2.3162767421197814,
+    "reddit:604": 2.631055089661374,
+    "reddit:583": 0.6806528632162218
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: The model needs to create a detailed post asking for specific advice in a subreddit, and there is an unfilled textbox labeled 'Body'.  \nAction: Fill the 'Body' textbox with a detailed and contextual explanation; do not use generic or vague descriptions.  \nEvidence: The expert filled the 'Body' with a detailed account of the situation, interests, and specific request for advice, and the environment accepted it as valid content.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.0806848951357955,
+   "alpha": 1.0,
+   "scoring_loss_before": 25.75355460703636,
+   "scoring_loss_after": 24.06867773353496,
+   "reduction": 1.6848768735013984,
+   "top1": {
+    "fixed": 1,
+    "broke": 1,
+    "of": 17
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 1,
+    "off_expert": 1,
+    "of": 17
+   },
+   "grown_class_sets": 2,
+   "greedy": {
+    "moved": 1,
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.8902867984163936,
+     "after": 2.890129362575698
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 1.3403279589335415,
+     "after": 0.6511992496852147
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.8903281020225298,
+     "after": 2.8903374641555657
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.8902429651841577,
+     "after": 2.8902878131021437
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 3.58351893845611,
+     "after": 3.5835189384548216
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 2.886725990875466,
+     "after": 1.2808289480018957
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.5631846663091773,
+     "after": 3.5402662362273656
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 0.9443691443254336,
+     "after": 0.9443588419985495
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 1.2805879984880715,
+     "after": 1.791696536811579
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 2.8825851532127467,
+     "after": 2.88865149533272
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.6013968908127348,
+     "after": 0.7174028471894103
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 7067,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: Filling the title or body with vague or minimal details for a submission in a forum  \nAction: Fill the title or body with detailed, context-rich information; Avoid filling with vague or generic summaries  \nEvidence: The expert's submission included rich context, personal background, and specific interests, while the model's choices lacked detail and clarity.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -0.6174902293453772,
+     "alpha": 0.0,
+     "scoring_loss_before": 25.286007936087763,
+     "scoring_loss_after": 25.286007936087763,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "grown_class_sets": 1,
+     "greedy": {
+      "moved": 0,
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task involves writing a detailed and personal submission to a subreddit for relationship advice, requiring the inclusion of context, specific interests, and a request for thoughtful suggestions.  \nAction: Fill the body textbox with a comprehensive narrative; avoid generic or brief statements that lack personal details and context.  \nEvidence: The expert action included a detailed background, personal interests, and a specific request, which resulted in the submission reflecting meaningful intent and structure.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -0.9997365174596979,
+     "alpha": 0.0,
+     "scoring_loss_before": 25.57823711912484,
+     "scoring_loss_after": 25.57823711912484,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "grown_class_sets": 4,
+     "greedy": {
+      "moved": 1,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The model needs to create a detailed post asking for specific advice in a subreddit, and there is an unfilled textbox labeled 'Body'.  \nAction: Fill the 'Body' textbox with a detailed and contextual explanation; do not use generic or vague descriptions.  \nEvidence: The expert filled the 'Body' with a detailed account of the situation, interests, and specific request for advice, and the environment accepted it as valid content.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.0806848951357955,
+     "alpha": 1.0,
+     "scoring_loss_before": 25.75355460703636,
+     "scoring_loss_after": 24.06867773353496,
+     "reduction": 1.6848768735013984,
+     "top1": {
+      "fixed": 1,
+      "broke": 1,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "grown_class_sets": 2,
+     "greedy": {
+      "moved": 1,
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": true
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "read_loss": {
+    "n_steps": 2,
+    "before": 10.419892748267113,
+    "after": 10.344527633039032
+   },
+   "mean_loss_after": 1.8112213350828419,
+   "per_demo_loss_after": {
+    "reddit:623": 2.3143093742166574,
+    "reddit:604": 2.521599706990057,
+    "reddit:583": 0.7711072684762442
+   },
+   "excluded_steps": 0,
+   "taken_steps": 2
+  }
+ ],
+ "started_utc": "2026-12-12T04:49:50.150360+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 3.0,
+  "mean_final": 3.8421052631578947
+ },
+ "completed_utc": "2026-12-12T04:56:03.767985+00:00",
+ "final": {
+  "mean_step_loss": 1.8112213350828419,
+  "top1_rate": 0.3684210526315789,
+  "n_feedbacks": 1,
+  "rounds": 1,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_at_1": 1.0,
+  "alpha_between": 0.0,
+  "demos_read": 1,
+  "excluded_steps": 0,
+  "taken_steps": 2,
+  "alpha_sum": 1.0,
+  "t0": {
+   "mean_step_loss_before": 22.162671567449806,
+   "mean_step_loss": 19.473265589105722,
+   "top1_rate_before": 0.3157894736842105,
+   "top1_rate": 0.3157894736842105
+  }
+ },
+ "llm_stats": {
+  "requests": 2870,
+  "sequences": 2033,
+  "prompt_tokens": 5329792,
+  "tokenize_calls": 3111,
+  "cached_tokens": 5270912,
+  "cache_fallbacks": 201,
+  "warmups": 636,
+  "reused_positions": 7144,
+  "chat_calls": 145,
+  "chat_prompt_tokens": 404567,
+  "chat_completion_tokens": 42073,
+  "complete_calls": 19,
+  "boundary_moved": 0
+ }
+}
