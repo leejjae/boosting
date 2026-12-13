@@ -88,13 +88,14 @@ def sedge(env, out, demos, group, extra=()):
           f"{[round(c['edge']['value'], 2) for r in rec['rounds'] for c in r['candidates']]}")
 
 
-def sampled(env, out, demos, group, extra=(), eval_extra=()):
-    """--sampled_policy: boosting on the mean over sampled thoughts, then the usual T = 0 held-out report and arms."""
+def sampled(env, out, demos, group, extra=(), eval_extra=(), shrink=1.0):
+    """--sampled_policy: boosting on the mean over sampled thoughts, then the usual T = 0 held-out report and arms.
+    shrink < 1: the same with --shrink (an adopted feedback gets shrink times its line search's alpha)."""
     B, St, E = S.load('boost2'), S.load('stage1'), S.load('evaluate')
-    d = out / 'boost_sampled'
+    d = out / ('boost_sampled' if shrink == 1.0 else 'boost_sampled_shrink')
     S.run(B, '--env', env, '--demos', demos, '--n_demos', 3, '--B', 2, '--rounds', 4, '--groups', group, '--workers', 2,
           '--policy', 'think', '--score_unit', 'step', '--alpha_sum_cap', 1, '--no_repick', '--sampled_policy',
-          '--thought_samples', 4, '--out', d, *extra)
+          '--thought_samples', 4, '--shrink', shrink, '--out', d, *extra)
     rec = json.loads((d / f'{group}.json').read_text())
     sp = rec['params']['sampled_policy']
     assert rec['status'] == 'complete' and rec['policy'] == 'think' and rec['params']['smooth'] == 0.0, rec['params']
@@ -106,9 +107,14 @@ def sampled(env, out, demos, group, extra=(), eval_extra=()):
     for r in rec['rounds']:
         assert r['scoring_loss_after'] <= r['scoring_loss_before'] + 1e-9 and r['adopted'] == (r['alpha'] > 0), r['round']
     assert sum(f['alpha'] for f in rec['feedbacks']) <= 1 + 1e-9
+    assert rec['params']['shrink'] == shrink
+    for f in rec['feedbacks']:  # the adopted alpha is shrink times the line search's
+        assert abs(f['alpha'] - shrink * f['alpha_line_search']) < 1e-12, f
+    for r in rec['rounds']:
+        assert not r['adopted'] or abs(r['alpha_used'] - shrink * r['alpha']) < 1e-12, r['round']
     t0 = rec['final']['t0']
     assert set(t0) == {'mean_step_loss_before', 'mean_step_loss', 'top1_rate_before', 'top1_rate'}, t0
-    print(f"{env} sampled: {len(rec['feedbacks'])} feedbacks in {len(rec['rounds'])} rounds, alphas "
+    print(f"{env} sampled (shrink {shrink:g}): {len(rec['feedbacks'])} feedbacks in {len(rec['rounds'])} rounds, alphas "
           f"{[round(f['alpha'], 3) for f in rec['feedbacks']]}, sampled loss {rec['stage0']['mean_step_loss']:.2f} -> "
           f"{rec['final']['mean_step_loss']:.2f}, T = 0 loss {t0['mean_step_loss_before']:.2f} -> {t0['mean_step_loss']:.2f}")
     S.run(St, '--env', env, '--boost', d, '--demos', demos, '--val_from', 3, '--n_val', 2, '--workers', 2, '--policy', 'think')
@@ -124,6 +130,7 @@ def sampled(env, out, demos, group, extra=(), eval_extra=()):
 def alfworld(out):
     pipeline('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
     sampled('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
+    sampled('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room', shrink=0.5)
     sedge('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
 
 
@@ -132,6 +139,7 @@ def webarena(out):
     pipeline('webarena', out, pool, 'reddit', boost_extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1))
     sedge('webarena', out, pool, 'reddit', extra=('--proposals', 1))
     sampled('webarena', out, pool, 'reddit', extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1))
+    sampled('webarena', out, pool, 'reddit', extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1), shrink=0.5)
 
 
 if __name__ == '__main__':

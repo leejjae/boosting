@@ -64,6 +64,10 @@ Revisions after the first four-server run (scripts/run_b2fix.sh; all off by defa
                               group file is read by ver1/evaluate.py and ver1/stage1.py as before: the evaluated policy
                               writes ONE T = 0 thought per prompt and combines the feedbacks with the coefficients found
                               here. final.t0 reports that T = 0 ensemble on the training steps.
+  --shrink NU                 shrinkage (Friedman 2001), NU in (0, 1], default 1: an adopted feedback gets NU times
+                              the alpha its line search found (feedbacks[].alpha; alpha_line_search keeps the found
+                              one). Adoption is unchanged. With --alpha_sum_cap the cap still bounds the sum, so a
+                              feedback that alone would take the whole budget leaves room for later rounds.
 
 Output: <out>/<group>.json. The file keeps the keys ver1/evaluate.py and ver1/stage1.py read (version 'ver1',
 K = number of demonstrations, prompt_mode, demos, params.smooth, policy, feedbacks[{text, alpha}]) and adds
@@ -229,7 +233,7 @@ def run_group(args, envmod, group, pool, policy, log):
                   params=dict(n_demos=N, B=args.B, rounds=args.rounds, seed=args.seed, writer_temperature=args.writer_temperature,
                               format=args.format, show_wrong_action=not args.no_wrong_action, score_unit=unit,
                               probes=args.probes, refit=args.refit, line_search_iters=LINE_SEARCH_ITERS, smooth=0.0,
-                              alpha_sum_cap=args.alpha_sum_cap, no_repick=args.no_repick, candidates=args.candidates, adopt=args.adopt,
+                              alpha_sum_cap=args.alpha_sum_cap, shrink=args.shrink, no_repick=args.no_repick, candidates=args.candidates, adopt=args.adopt,
                               **(dict(thought_samples=args.thought_samples, thought_temperature=args.thought_temperature,
                                       edge_z=args.edge_z) if args.adopt == 'sedge' else {})),
                   stage0=stage0(view.P, view.P.scores(), positions), feedbacks=[], rounds=[], started_utc=now())
@@ -349,10 +353,12 @@ def run_group(args, envmod, group, pool, policy, log):
             view.adopt({**ev['q_rows'], **q_rest})
             P = view.P
             before = P.losses(P.scores(view.hs[:-1], alphas))
+            a_k = args.shrink * ev['alpha']  # --shrink: the line search's alpha scaled by nu (shrinkage)
             texts.append(text)
-            alphas.append(ev['alpha'])
+            alphas.append(a_k)
             sels.append(sel)
-            record['feedbacks'].append(dict(text=text, alpha=ev['alpha'], round=k, read_demos=rnd['read_demos'],
+            rnd['alpha_used'] = a_k
+            record['feedbacks'].append(dict(text=text, alpha=a_k, alpha_line_search=ev['alpha'], round=k, read_demos=rnd['read_demos'],
                                             B=[(s['demo'], s['t']) for s in shown]))
             if args.refit and len(alphas) > 1:
                 new = P.refit(view.hs, alphas, sels, list(range(len(alphas))))
@@ -373,7 +379,9 @@ def run_group(args, envmod, group, pool, policy, log):
         rnd['taken_steps'] = len(taken)
         record['rounds'].append(rnd)
         atomic_json(out_path, record)
-        log(f"[{group}] round {k}: " + (f"adopted alpha={ev['alpha']:.3f}, mean loss {rnd['mean_loss']:.4f} -> {rnd['mean_loss_after']:.4f}"
+        log(f"[{group}] round {k}: " + (f"adopted alpha={rnd['alpha_used']:.3f}"
+                                        + (f" (line search {ev['alpha']:.3f} x {args.shrink:g})" if args.shrink != 1.0 else '')
+                                        + f", mean loss {rnd['mean_loss']:.4f} -> {rnd['mean_loss_after']:.4f}"
                                         if adopted else f"not adopted ({rnd.get('rejected_by', 'alpha = 0')}), {len(A)} steps leave the candidates ({len(excluded)} excluded)"))
 
     P = view.P
@@ -432,6 +440,8 @@ def main():
     p.add_argument('--thought_samples', type=int, default=8, help='--adopt sedge: thoughts sampled per scoring step and prompt')
     p.add_argument('--thought_temperature', type=float, default=0.7, help='--adopt sedge')
     p.add_argument('--edge_z', type=float, default=2.0, help='--adopt sedge: a candidate needs edge > edge_z * se')
+    p.add_argument('--shrink', type=float, default=1.0,
+                   help='shrinkage nu in (0, 1]: an adopted feedback gets nu times the alpha of its line search')
     p.add_argument('--sampled_policy', action='store_true',
                    help='--policy think: boosting on the mean over --thought_samples sampled thoughts (evaluation stays T = 0)')
     p.add_argument('--policy', default='score', choices=('score', 'think'),
@@ -447,6 +457,8 @@ def main():
     assert all(x in PROBES for x in args.probes), f'--probes: {sorted(PROBES)}'
     assert args.candidates >= 1 and not (args.refit and args.alpha_sum_cap), '--refit ignores --alpha_sum_cap: use one of them'
     assert args.adopt != 'sedge' or (args.policy == 'think' and args.thought_samples >= 2), '--adopt sedge: --policy think, >= 2 thoughts'
+    assert 0.0 < args.shrink <= 1.0, '--shrink: nu in (0, 1]'
+    assert args.shrink == 1.0 or not args.refit, '--shrink with --refit: not defined'
     assert not args.sampled_policy or (args.policy == 'think' and args.adopt != 'sedge'), '--sampled_policy: --policy think, not with --adopt sedge'
 
     envmod = load_env(args.env)
