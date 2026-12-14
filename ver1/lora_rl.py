@@ -17,6 +17,13 @@ AdamW lr 1e-4, 4 epochs, 8 steps per update, eps 0.2, bfloat16.
 
   CUDA_VISIBLE_DEVICES=1 /workspace/venvs/lora/bin/python ver1/lora_rl.py train --room kitchen
 Outputs: runs/rl2/lora/grpo/<room>/adapter (peft), runs/rl2/lora/grpo/<room>/train.json (times, counts, loss per epoch)
+
+rl3 (ver1/rl3.py, repeated batches, thought-free actor): --form score trains the action tokens '<action><|im_end|>'
+after the thought-free prompt (boost/envs/alfworld.py policy_prompt); --rollouts gives the round's batch (ver1/rl3.py
+batch), --init_adapter the adapter of the round before (trained further; pi_old = that adapter, the policy that sampled
+the batch), --tag the output folder (runs/rl3/lora/<tag>/<room>):
+  CUDA_VISIBLE_DEVICES=1 /workspace/venvs/lora/bin/python ver1/lora_rl.py train --room kitchen --form score --out runs/rl3 \
+      --rollouts runs/rl3/lora/batches/kitchen_r2.json --init_adapter runs/rl3/lora/score_r1/kitchen/adapter --tag score_r2 --eps 0.2
 """
 import argparse
 import json
@@ -36,9 +43,12 @@ END_TOKEN = '<|im_end|>'
 TARGETS = ['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj']
 
 
-def build_samples(room, path=ROLLOUTS):
-    """[dict(prefix, target, A, instr, attempt, t)]: one per step of the attempts of the instructions with mixed outcomes."""
+def build_samples(room, path=ROLLOUTS, form='think'):
+    """[dict(prefix, target, A, instr, attempt, t)]: one per step of the attempts of the instructions with mixed outcomes.
+    form think: the ReAct output (stored thought + action) after the ReAct prompt; score: the action alone after the
+    thought-free prompt (rl3)."""
     from baselines.actors import ALF_SYSTEM
+    from boost.envs import alfworld as AE
     from boost.llm import render_chat_prefix
     out, groups = [], []
     for ins in json.loads(Path(path).read_text())['groups'][room]:
@@ -51,7 +61,14 @@ def build_samples(room, path=ROLLOUTS):
         for i, run in enumerate(ins['runs']):
             adv = (r[i] - mean) / (std + 1e-4)
             hist = [ins['init_obs'].strip()]
+            done = []
             for t, s in enumerate(run['steps']):
+                if form == 'score':
+                    sys_p, user = AE.policy_prompt(dict(init_obs=ins['init_obs'], steps=list(done), admissible=s['admissible']), (), ())
+                    out.append(dict(prefix=render_chat_prefix(sys_p, user), target=s['action'] + END_TOKEN, A=adv,
+                                    instr=ins['id'], attempt=i, t=t))
+                    done.append((s['action'], s['observation']))
+                    continue
                 user = ('Here is the task.\n' + '\n'.join(hist) + '\n\nADMISSIBLE ACTIONS:\n' + '\n'.join(s['admissible'])
                         + '\n\nThink, then give the next action.')
                 think = (s.get('think') or '').strip()
@@ -81,7 +98,7 @@ def cmd_train(args):
     import torch
     from peft import LoraConfig, get_peft_model
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
-    dest = Path(args.out) / 'lora' / 'grpo' / args.room
+    dest = Path(args.out) / 'lora' / args.tag / args.room
     if (dest / 'train.json').exists():
         print(dest / 'train.json', 'exists')
         return
@@ -99,21 +116,25 @@ def cmd_train(args):
     else:
         model = AutoModelForCausalLM.from_pretrained(BASE, revision=REVISION, torch_dtype=torch.bfloat16, use_kernels=False).to(device)
     load_s = time.time() - t0
-    samples, groups = build_samples(args.room)
+    samples, groups = build_samples(args.room, args.rollouts or ROLLOUTS, args.form)
     if args.limit:
         samples = samples[:args.limit]
     enc = [encode(tok, s, args.max_len) for s in samples]
     n_out = sum(len(ids) - st for ids, st in enc)
     print(f'{args.room}: {len(samples)} steps, {sum(len(i) for i, _ in enc)} tokens ({n_out} output tokens), load {load_s:.0f}s', flush=True)
 
+    if args.init_adapter:  # rl3: the adapter of the round before, trained further; pi_old is that adapter
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.init_adapter, is_trainable=True)
     t1 = time.time()
     model.eval()
     with torch.no_grad():
         old = [token_logps(model, ids, st, device).detach() for ids, st in enc]
     old_s = time.time() - t1
 
-    model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=args.alpha, lora_dropout=args.dropout,
-                                             target_modules=TARGETS, task_type='CAUSAL_LM'))
+    if not args.init_adapter:
+        model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=args.alpha, lora_dropout=args.dropout,
+                                                 target_modules=TARGETS, task_type='CAUSAL_LM'))
     if not args.tiny:
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
@@ -149,7 +170,8 @@ def cmd_train(args):
               f"clipped {log[-1]['clipped_tokens']:.2f} ({log[-1]['seconds']:.0f}s)", flush=True)
     train_s = time.time() - t2
     model.save_pretrained(str(dest / 'adapter'))
-    res = dict(room=args.room, objective='grpo', base=BASE, revision=REVISION, groups=groups, steps=len(samples),
+    res = dict(room=args.room, objective='grpo', form=args.form, tag=args.tag, rollouts=str(args.rollouts or ROLLOUTS),
+               init_adapter=args.init_adapter, base=BASE, revision=REVISION, groups=groups, steps=len(samples),
                tokens=sum(len(i) for i, _ in enc), output_tokens=n_out, epochs=args.epochs, lr=args.lr, rank=args.rank,
                alpha=args.alpha, dropout=args.dropout, accum=args.accum, eps=args.eps, targets=TARGETS,
                load_seconds=round(load_s, 1), old_logp_seconds=round(old_s, 1), train_seconds=round(train_s, 1),
@@ -161,9 +183,42 @@ def cmd_train(args):
     print(f'{args.room}: old log-probs {old_s:.0f}s, training {train_s:.0f}s, {passes} forward+backward passes, wrote {dest}', flush=True)
 
 
+def cmd_merge(args):
+    """Fold the room's adapter into the base weights (W + scale * B A, stored in bf16 like the base) and write a plain
+    model folder that vLLM serves without its LoRA runtime: the adapter served through vLLM 0.25.1's LoRA path crashed the
+    engine (CUDA illegal memory access, 2026-12-13). Config and tokenizer files are copied from the base snapshot."""
+    import shutil
+    import torch
+    from huggingface_hub import snapshot_download
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM
+    src = Path(args.out) / 'lora' / args.tag / args.room / 'adapter'
+    dest = Path(args.out) / 'lora' / args.tag / args.room / 'merged'
+    if (dest / 'merge.json').exists():
+        print(dest / 'merge.json', 'exists')
+        return
+    t0 = time.time()
+    base = AutoModelForCausalLM.from_pretrained(BASE, revision=REVISION, torch_dtype=torch.bfloat16, use_kernels=False).to(args.device)
+    model = PeftModel.from_pretrained(base, str(src)).merge_and_unload()
+    dest.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(str(dest), safe_serialization=True)
+    snap = Path(snapshot_download(BASE, revision=REVISION, local_files_only=True))
+    for f in snap.iterdir():  # everything but the weights: config, generation config, tokenizer
+        if not f.name.startswith('model'):
+            shutil.copyfile(f, dest / f.name)
+    (dest / 'merge.json').write_text(json.dumps(dict(room=args.room, adapter=str(src), base=BASE, revision=REVISION,
+                                                     dtype='bfloat16', seconds=round(time.time() - t0, 1))))
+    print(f'{args.room}: merged into {dest} ({time.time() - t0:.0f}s)', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest='cmd', required=True)
+    q = sub.add_parser('merge')
+    q.add_argument('--room', required=True, choices=ROOMS)
+    q.add_argument('--tag', default='grpo')
+    q.add_argument('--out', default=str(ROOT / 'runs/rl2'))
+    q.add_argument('--device', default='cuda:0')
     q = sub.add_parser('train')
     q.add_argument('--room', required=True, choices=ROOMS)
     q.add_argument('--out', default=str(ROOT / 'runs/rl2'))
@@ -179,8 +234,12 @@ def main():
     q.add_argument('--device', default='cuda:0')
     q.add_argument('--tiny', action='store_true', help='CPU check: a small random model')
     q.add_argument('--limit', type=int, default=0)
+    q.add_argument('--form', default='think', choices=('think', 'score'))
+    q.add_argument('--rollouts', type=Path, default=None, help='the batch to train on (default: the rl2 rollouts)')
+    q.add_argument('--init_adapter', default=None, help='continue from this adapter (rl3: the round before)')
+    q.add_argument('--tag', default='grpo', help='output folder: <out>/lora/<tag>/<room>')
     a = p.parse_args()
-    cmd_train(a)
+    dict(train=cmd_train, merge=cmd_merge)[a.cmd](a)
 
 
 if __name__ == '__main__':

@@ -40,7 +40,7 @@ from boost.envs import load as load_env  # noqa: E402
 from boost.llm import LLM  # noqa: E402
 from boost.models import make_policy  # noqa: E402
 from boost.store import KV, atomic_json, now  # noqa: E402
-from baselines.actors import AlfReAct, WebReAct  # noqa: E402
+from baselines.actors import AlfReAct, AlfScore, WebReAct  # noqa: E402
 from baselines.common import Embedder, alf_transcript, prompts, web_transcript  # noqa: E402
 from baselines.jitrl import AlfAdapter, JitRL, WebAdapter  # noqa: E402
 from baselines.methods import METHODS  # noqa: E402
@@ -146,60 +146,124 @@ def warm_start(args, D, method, jit):
     print(f'warm start from {len(D)} demonstrations: {len(logs)} updates, {time.time() - started:.0f}s', flush=True)
 
 
+TRAIN_ROOMS = ('kitchen', 'living_room', 'bedroom', 'bathroom')
+
+
+def alf_actor(args, envmod, llm, D, plan):
+    if getattr(args, 'actor', 'think') == 'score':
+        return AlfScore(envmod, llm, D)
+    return AlfReAct(envmod, llm, D, plan['eval_temperature'])
+
+
+def alf_episode(envmod, fac, gamefile, seed, max_steps, task_type, D, actor, method, jit, policy):
+    """One ALFWorld episode of the method's agent; the memory is only read. dict(init_obs, goal, steps, admissible, won,
+    guide, guide_log): steps as a task file keeps them, admissible[t] = the commands step t chose from. JitRL: the
+    episode's records stay in jit.records (jit.end_episode judges and stores them)."""
+    adapter = jit.A if jit else None
+    think = policy is not None and policy.form == 'think'
+    random.seed(seed)
+    np.random.seed(seed)
+    env = fac.make(gamefile, step_limit=max_steps)
+    try:
+        init_obs, adm = env.reset()
+        goal = envmod.goal_of(init_obs)
+        state = dict(init_obs=init_obs, steps=[], admissible=adm)
+        guide, guide_log = ('', {}) if jit else method.guide(goal)
+        if jit:
+            adapter.start(init_obs, task_type)
+            jit.start_episode(seed)
+        steps, adms, prev_obs, t = [], [], init_obs, 0
+        while not env.done:
+            t += 1
+            if jit:
+                cands = envmod.candidates(state)
+                lp = policy.log_probs(state, cands, D)[0]
+                action, info = jit.decide(state, cands, list(lp))
+                if think:
+                    info['think'] = policy.thought(state, D, [])['think']
+                jit.record(state, action, state_text=prev_obs, next_text=None, phase=adapter.tracker.phase)
+            else:
+                action, info = actor.act(state, guide, seed * 1000 + t)
+            adms.append(list(state['admissible']))
+            obs, adm = env.step(action)
+            if jit:
+                jit.records[-1]['next_text'] = obs
+                adapter.observe(action, obs, adm)
+            steps.append(dict(action=action, observation=obs, **small(info)))
+            state = dict(init_obs=init_obs, steps=state['steps'] + [(action, obs)], admissible=adm)
+            prev_obs = obs
+        won = bool(env.won)  # evaluation only; never shown to any role at test time
+    finally:
+        env.close()
+    return dict(init_obs=init_obs, goal=goal, steps=steps, admissible=adms, won=won, guide=guide, guide_log=guide_log)
+
+
+def train_batches(args, envmod, llm, D, plan, method, jit, policy):
+    """The rl3 schedule (--train_rollouts FILE --train_rounds N): batch 1 = the shared batch of the base actor (FILE);
+    batches 2 .. N = this method's own agent on the group's instructions of FILE, --train_attempts attempts each, the
+    memory fixed during a batch; after each of the N batches the memory learns from that batch's episodes as it does from
+    shared rollouts (Method.warm_rollouts with the environment's outcome, warm_jitrl). Batch N + 1 is rolled out and only
+    counted. One file train_r<b>.json per batch (a restart continues after the last one)."""
+    obj = jit or method
+    instrs = json.loads(args.train_rollouts.read_text())['groups'][args.group]
+    fac = actor = None
+    for b in range(1, args.train_rounds + 2):
+        path = args.dir / f'train_r{b}.json'
+        if path.exists():
+            obj.load(json.loads(path.read_text())['state_after'])
+            continue
+        started = time.time()
+        if b == 1:
+            eps = rollout_episodes(args.train_rollouts, args.group)
+        else:
+            fac = fac or envmod.AlfFactory(split='eval_out_of_distribution')  # make() pins the game file, whatever the split
+            actor = actor or (alf_actor(args, envmod, llm, D, plan) if jit is None else None)
+            eps = []
+            for g, ins in enumerate(instrs):
+                for i in range(args.train_attempts):
+                    seed = 7_000_000 + 100_000 * b + 10_000 * TRAIN_ROOMS.index(args.group) + 100 * g + i  # ver1/rl3.py roll_seed
+                    e = alf_episode(envmod, fac, ins['gamefile'], seed, plan['max_steps'], ins['task_type'], D, actor, method,
+                                    jit, policy)
+                    steps = [dict(action=s['action'], observation=s['observation'], next_obs=s['observation'],
+                                  think=s.get('think', ''), admissible=a) for s, a in zip(e['steps'], e['admissible'])]
+                    eps.append(dict(id=f"{ins['id']}#b{b}r{i + 1}", goal=ins['goal'], init_obs=e['init_obs'],
+                                    task_type=ins['task_type'], success=e['won'], steps=steps,
+                                    transcript=alf_transcript(e['init_obs'], steps)))
+                    print(f"train batch {b} {ins['id']} attempt {i}: success={e['won']} steps={len(steps)}", flush=True)
+        rolled = time.time() - started
+        learn = b <= args.train_rounds and args.method != 'react'
+        logs = (warm_jitrl(jit, args.env, eps) if jit else method.warm_rollouts(eps)) if learn else []
+        succ = {ins['id']: sum(e['success'] for e in eps if e['id'].startswith(ins['id'] + '#')) for ins in instrs}
+        atomic_json(path, dict(method=args.method, group=args.group, batch=b, learned=learn, successes=succ,
+                               episodes=[dict(id=e['id'], success=e['success'], steps=len(e['steps'])) for e in eps],
+                               log=logs, state_after=obj.state(), roll_seconds=round(rolled, 1),
+                               elapsed_seconds=round(time.time() - started, 1), completed_utc=now()))
+        print(f'train batch {b}: successes {succ}, learned={learn}, {time.time() - started:.0f}s', flush=True)
+
+
 def run_alfworld(args, envmod, llm, D, plan, rows, key, method, jit, policy):
     fac = envmod.AlfFactory(split='eval_out_of_distribution')
-    actor = AlfReAct(envmod, llm, D, plan['eval_temperature']) if jit is None else None
-    adapter = jit.A if jit else None
+    actor = alf_actor(args, envmod, llm, D, plan) if jit is None else None
     think = policy is not None and policy.form == 'think'
     for rec in rows:
         dest = args.dir / f'task_{key(rec):04d}.json'
         if dest.exists():
             continue
         seed = plan['seed'] + rec['index'] * 101 + 1
-        random.seed(seed)
-        np.random.seed(seed)
-        env = fac.make(rec['gamefile'], step_limit=plan['max_steps'])
         started = time.time()
-        try:
-            init_obs, adm = env.reset()
-            goal = envmod.goal_of(init_obs)
-            state = dict(init_obs=init_obs, steps=[], admissible=adm)
-            guide, guide_log = ('', {}) if jit else method.guide(goal)
-            if jit:
-                adapter.start(init_obs, rec['task_type'])
-                jit.start_episode(seed)
-            steps, prev_obs, t = [], init_obs, 0
-            while not env.done:
-                t += 1
-                if jit:
-                    cands = envmod.candidates(state)
-                    lp = policy.log_probs(state, cands, D)[0]
-                    action, info = jit.decide(state, cands, list(lp))
-                    if think:
-                        info['think'] = policy.thought(state, D, [])['think']
-                    jit.record(state, action, state_text=prev_obs, next_text=None, phase=adapter.tracker.phase)
-                else:
-                    action, info = actor.act(state, guide, seed * 1000 + t)
-                obs, adm = env.step(action)
-                if jit:
-                    jit.records[-1]['next_text'] = obs
-                    adapter.observe(action, obs, adm)
-                steps.append(dict(action=action, observation=obs, **small(info)))
-                state = dict(init_obs=init_obs, steps=state['steps'] + [(action, obs)], admissible=adm)
-                prev_obs = obs
-            won = env.won  # evaluation only; never shown to any role
-        finally:
-            env.close()
-        transcript = alf_transcript(init_obs, steps)
+        e = alf_episode(envmod, fac, rec['gamefile'], seed, plan['max_steps'], rec['task_type'], D, actor, method, jit, policy)
+        goal, steps, won, guide = e['goal'], e['steps'], e['won'], e['guide']
+        transcript = alf_transcript(e['init_obs'], steps)
         method_log = jit.end_episode(goal) if jit else method.after_task(goal, transcript, steps)
         state_after = (jit or method).state()
         atomic_json(dest, dict(version='ver1-baseline', env='alfworld', method=args.method, K=args.K,
                                eval_demos=args.eval_demos, demos=[d['id'] for d in D], group=args.group,
                                index=rec['index'], gamefile=rec['gamefile'], task_type=rec['task_type'], room_type=rec.get('room_type'), seed=seed,
-                               goal=goal, success=bool(won), steps=steps, guide_used=guide, guide_log=guide_log,
+                               goal=goal, success=bool(won), steps=steps, guide_used=guide, guide_log=e['guide_log'],
                                method_log=method_log, method_state_after=state_after, model=llm.model,
                                elapsed_seconds=round(time.time() - started, 1), completed_utc=now(),
-                               **({'policy': 'think'} if think else {})))
+                               **({'policy': 'think'} if think else {}),
+                               **({'actor': 'score'} if getattr(args, 'actor', 'think') == 'score' else {})))
         print(f"task {rec['index']} {rec['task_type']} method={args.method} success={won} steps={len(steps)} "
               f"guide_chars={len(guide)}", flush=True)
 
@@ -282,6 +346,13 @@ def main(argv=None):
     p.add_argument('--no_warm_start', action='store_true', help='memory starts empty (D only in the prompt)')
     p.add_argument('--warm_rollouts', type=Path, default=None,
                    help='ALFWorld: warm start from the shared rollouts of the group (data/alf_rollouts_pibar.json) instead of D')
+    p.add_argument('--train_rollouts', type=Path, default=None,
+                   help='ALFWorld rl3: the shared batch of the base actor (data/alf_rollouts_score_v1.json); with --train_rounds')
+    p.add_argument('--train_rounds', type=int, default=0,
+                   help='rl3: batches the memory learns from (the first is --train_rollouts, the others are the own agent\'s)')
+    p.add_argument('--train_attempts', type=int, default=8)
+    p.add_argument('--actor', default='think', choices=('think', 'score'),
+                   help='ALFWorld actor of the non-JitRL methods: think = ReAct form, score = thought-free (actors.AlfScore)')
     p.add_argument('--split', default='valid_unseen_all', help='ALFWorld plan split')
     p.add_argument('--site_set', default='a')
     p.add_argument('--proposals', type=int, default=5, help='WebArena JitRL: class set = distinct valid proposals of n samples')
@@ -321,7 +392,10 @@ def main(argv=None):
         method = METHODS[args.method](args.env, llm, P, embedder)
         if state:
             method.load(state)
-    if not state and not args.no_warm_start and args.method != 'react':
+    if not state and args.train_rounds:
+        assert args.env == 'alfworld' and args.train_rollouts, '--train_rounds: ALFWorld with --train_rollouts'
+        train_batches(args, envmod, llm, demos, plan, method, jit, policy)
+    elif not state and not args.no_warm_start and args.method != 'react':
         warm_start(args, D, method, jit)
     print(f'{args.env} {args.method} {args.group}: {len(rows)} tasks, {n_done} done, K={args.K} '
           f'eval_demos={args.eval_demos} warm_start={not args.no_warm_start and args.method != "react"} model={llm.model} port={args.port}', flush=True)

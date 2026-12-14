@@ -62,6 +62,36 @@ class AlfReAct:
         return action, dict(raw=raw, think=think_of(raw), grounding=how)
 
 
+class AlfScore:
+    """The thought-free actor of rl3 (--actor score): the admissible commands are scored right after the prompt and the
+    action is sampled from that distribution (boost/models.py Policy with boost.envs.alfworld.policy_prompt). A method's
+    guide goes in the system prompt, as for AlfReAct; with no guide and no demonstration this is rl3's base actor."""
+
+    def __init__(self, envmod, llm, demos):
+        self.env, self.llm, self.demos = envmod, llm, demos
+
+    def prompt(self, state, guide):
+        sys_p, user = self.env.policy_prompt(state, self.demos, ())
+        return sys_p + (f'\n\n# Guide\n{guide}' if guide else ''), user
+
+    def dist(self, state, guide):
+        """Probabilities over state['admissible']."""
+        import math
+        sys_p, user = self.prompt(state, guide)
+        lp = [x if math.isfinite(x) else -1e9 for x in self.llm.score_many(sys_p, [user], list(state['admissible']))[0]]
+        m = max(lp)
+        w = [math.exp(max(x - m, -50.0)) for x in lp]
+        z = sum(w)
+        return [x / z for x in w]
+
+    def act(self, state, guide, seed):
+        import random
+        p = self.dist(state, guide)
+        j = random.Random(seed).choices(range(len(p)), weights=p)[0]
+        top = max(range(len(p)), key=lambda i: p[i])
+        return state['admissible'][j], dict(p=round(p[j], 5), top=state['admissible'][top], think='')
+
+
 # ---- WebArena -----------------------------------------------------------------------------------------------------------
 WEB_FORMAT = ('\n\nThink about the current page and the next step, then give exactly one action. Sending a message ends '
               'the task, so only do it once you have the final answer (or once you have completed the requested change).'
