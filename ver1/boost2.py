@@ -33,8 +33,11 @@ Ablations of 6.4:
 Revisions after the first four-server run (scripts/run_b2fix.sh; all off by default, the defaults reproduce the spec):
   --alpha_sum_cap 1           the line search of round k runs on [0, min(1, cap - sum of the adopted coefficients)], so
                               the exponent of pi_theta in pi_k ∝ pi_theta^(1 - sum alpha) prod q_j^alpha_j is never
-                              negative; the run stops when the sum has reached the cap
-  --no_repick                 the steps of B_k also leave the candidates when round k is adopted (no step is read twice)
+                              negative; the run stops when less than 1e-3 is left below the cap (with a 1e-9
+                              tolerance: 1 - (0.9 + 0.09 + 0.009) is 0.0010000000000000009 in floating point)
+  --stop_below r              with --alpha_sum_cap: stop after a round that adopts nothing when less than r is left
+                              below the cap (the next round would have the same budget; 0 = off, b2lr used 0)
+  --no_repick                the steps of B_k also leave the candidates when round k is adopted (no step is read twice)
   --candidates M              M different feedbacks are written per round for the same B_k (seeds seed, seed + 100, ...;
                               an empty or repeated text is drawn again, at most 3 M draws); each gets its own line
                               search on the scoring steps; one of them at most is adopted
@@ -117,6 +120,7 @@ from boost.models import make_policy  # noqa: E402
 from boost.store import KV, atomic_json, now  # noqa: E402
 
 LINE_SEARCH_ITERS = 20  # spec 3.6: 20 halvings of [0, 1], an interval shorter than 1e-6
+CAP_LEFT = 1e-3  # --alpha_sum_cap: the run stops when less than this is left below the cap
 PROBES = {'rule': ('rule', True), 'obs': ('obs', True), 'nowrong': (None, False)}  # name -> (format or the run's, wrong shown)
 
 
@@ -287,7 +291,7 @@ def run_group(args, envmod, group, pool, policy, log):
                   params=dict(n_demos=N, B=args.B, rounds=args.rounds, seed=args.seed, writer_temperature=args.writer_temperature,
                               format=args.format, show_wrong_action=not args.no_wrong_action, score_unit=unit,
                               probes=args.probes, refit=args.refit, line_search_iters=LINE_SEARCH_ITERS, smooth=0.0,
-                              alpha_sum_cap=args.alpha_sum_cap, shrink=args.shrink, learning_rate=args.shrink, alpha_rule=args.alpha_rule,
+                              alpha_sum_cap=args.alpha_sum_cap, stop_below=args.stop_below, shrink=args.shrink, learning_rate=args.shrink, alpha_rule=args.alpha_rule,
                               min_gain=args.min_gain, writer_context=args.writer_context, freeze_classes=args.freeze_classes,
                               no_repick=args.no_repick, candidates=args.candidates, adopt=args.adopt,
                               **(dict(thought_samples=args.thought_samples, thought_temperature=args.thought_temperature,
@@ -310,7 +314,7 @@ def run_group(args, envmod, group, pool, policy, log):
         losses = P.losses(F)
         g = 1.0 - np.exp(-losses)
         hi = min(1.0, args.alpha_sum_cap - sum(alphas)) if args.alpha_sum_cap else 1.0
-        if hi < 1e-3:
+        if hi < CAP_LEFT + 1e-9:  # the tolerance: 1 - (0.9 + 0.09 + 0.009) is 0.0010000000000000009 in floating point
             stop = 'coefficient sum at the cap'
             log(f'[{group}] round {k}: {stop} ({sum(alphas):.3f}); stop')
             break
@@ -467,6 +471,12 @@ def run_group(args, envmod, group, pool, policy, log):
                                            else f" (line search {ev['alpha']:.3f} x {args.shrink:g})" if args.shrink != 1.0 else '')
                                         + f", mean loss {rnd['mean_loss']:.4f} -> {rnd['mean_loss_after']:.4f}"
                                         if adopted else f"not adopted ({rnd.get('rejected_by', 'alpha = 0')}), {len(A)} steps leave the candidates ({len(excluded)} excluded)"))
+        if not adopted and args.alpha_sum_cap and hi < args.stop_below:
+            # nothing was adopted, so the next round has the same small budget: with alpha <= hi a candidate rarely meets
+            # --min_gain, and the remaining rounds would only repeat this one (seen in b2lr, 2026-12-15)
+            stop = f'no adoption with less than {args.stop_below:g} left below the cap'
+            log(f'[{group}] round {k}: {stop} ({sum(alphas):.3f}); stop')
+            break
 
     P = view.P
     F = P.scores(view.hs, alphas)
@@ -517,6 +527,8 @@ def main():
     p.add_argument('--no_fewshot', action='store_true', help='6.4 / 6.6: no demonstrations in any prompt')
     p.add_argument('--refit', action='store_true', help='re-line-search earlier coefficients after each adoption (3.7)')
     p.add_argument('--alpha_sum_cap', type=float, default=0.0, help='line search on [0, min(1, cap - sum of the coefficients)]; 0 = no cap')
+    p.add_argument('--stop_below', type=float, default=0.0,
+                   help='with --alpha_sum_cap: stop after a round that adopts nothing when less than this is left below the cap (0 = off)')
     p.add_argument('--no_repick', action='store_true', help='the steps of an adopted round are not read again')
     p.add_argument('--candidates', type=int, default=1, help='feedbacks written per round for the same B_k; one at most is adopted')
     p.add_argument('--adopt', default='loss', choices=('loss', 'edge', 'sedge'),
