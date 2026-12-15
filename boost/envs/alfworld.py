@@ -193,6 +193,21 @@ def demo_steps(demo):
     return out
 
 
+def writer_header(state):
+    """Cross-fitted writer (ver1/boost_cf.py): the head of one demonstration, the room and the task."""
+    return state['init_obs'].strip()
+
+
+def writer_action(state, action):
+    return action
+
+
+def writer_step(state, action, response, response_chars=200):
+    """One expert step of a whole demonstration as the cross-fitted writer sees it: the action and what it returned."""
+    r = ' '.join(str(response or '').split())
+    return f'> {action}\n   {r[:response_chars]}' + (' ...' if len(r) > response_chars else '')
+
+
 def situation(state, recent=4):
     """The state as shown to the ver1 candidate writer."""
     rows = state['steps'][-recent:]

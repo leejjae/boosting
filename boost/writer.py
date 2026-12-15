@@ -107,6 +107,43 @@ def b2_well_formed(text, fmt='rule_evidence'):
     return bool(re.match(pat, text or '', re.I | re.S)) and len((text or '').strip().splitlines()) <= len(labels) + 2
 
 
+# ---- cross-fitted boosting (ver1/boost_cf.py): whole demonstrations, a free-form note ------------------------------------
+CF_PROMPT = """You are studying expert demonstrations in an environment. Below are the complete expert trajectories of {n} tasks. A model that imitates the expert was asked to predict the expert's action at every step: the bracket after each expert action gives the probability the model gave that action and, when the model preferred another action, that action and its probability. Your note will be put in the model's prompt at EVERY step of OTHER tasks of the same environment.
+
+{trajectories}
+
+Write ONE short note (at most 3 sentences) that would make the model choose the expert's action at the steps where it gave the expert's action a low probability. The note must help in other tasks of this environment: write a general lesson about this environment or about how the expert acts, not a solution of these tasks. Do not use values that belong to one task (object numbers, names, ids, typed texts), and do not mention step numbers or these examples.
+Output only the note."""
+CF_MAX_CHARS = 1200
+
+
+def cf_mark(p_expert, other=None, p_other=None):
+    """The bracket after an expert action: the model's probability of it and, if it preferred another, that one."""
+    s = f'model: {p_expert:.2f}'
+    if other is not None and p_other is not None and p_other > p_expert:
+        s += f'; preferred {other} ({p_other:.2f})'
+    return f'[{s}]'
+
+
+def cf_trajectory_text(i, header, steps):
+    """steps: [(step text whose first line ends with the expert action, bracket)]."""
+    lines = [f'### Task {i}', header]
+    for t, (text, mark) in enumerate(steps, 1):
+        first, _, rest = text.partition('\n')
+        lines.append(f'{t}. {first}  {mark}' + (f'\n{rest}' if rest else ''))
+    return '\n'.join(lines)
+
+
+def cf_prompt(trajectory_texts):
+    return CF_PROMPT.format(n=len(trajectory_texts), trajectories='\n\n'.join(trajectory_texts))
+
+
+def cf_well_formed(text):
+    """A free-form note: not empty, not longer than CF_MAX_CHARS."""
+    t = (text or '').strip()
+    return bool(t) and len(t) <= CF_MAX_CHARS
+
+
 def v2_prompt(transition_texts):
     return V2_PROMPT.format(transitions='\n\n'.join(f'### Transition {i}\n{t}' for i, t in enumerate(transition_texts, 1)))
 

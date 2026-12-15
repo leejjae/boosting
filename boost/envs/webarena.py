@@ -378,6 +378,23 @@ def demo_steps(demo):
     return out
 
 
+def writer_header(state):
+    """Cross-fitted writer (ver1/boost_cf.py): the head of one demonstration, its task."""
+    return f"TASK: {state['goal']}"
+
+
+def writer_action(state, action):
+    """An action with its element (role and name) on the page it was taken on, so bids are readable without the page."""
+    el = element_of(action, state['axtree'])
+    return action + (f'  ({el})' if el else '')
+
+
+def writer_step(state, action, response):
+    """One expert step of a whole demonstration as the cross-fitted writer sees it: the page (path and title) and the
+    action with its element; what the action did shows in the page of the next step (the page itself is not shown)."""
+    return f"[{url_path(state['url'])} | {state['title'][:60]}] {writer_action(state, action)}"
+
+
 def situation(state, tree_chars=1500):
     return (f"TASK: {state['goal']}\nPREVIOUS ACTIONS:\n{history_text(state['history'], cap=8)}\n"
             f"PAGE: {state['url']} | {state['title']}\nTREE (head):\n{state['axtree'][:tree_chars]}")

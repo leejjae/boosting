@@ -38,7 +38,13 @@ def boosting(d):
                   f"{[round(x['alpha'], 2) for x in fb]} (sum {sum(x['alpha'] for x in fb):.2f}) | loss {s0['mean_step_loss']:.2f} -> {fin['mean_step_loss']:.2f} "
                   f"top1 {s0['top1_rate']:.2f} -> {fin['top1_rate']:.2f} | scoring-loss reduction {red:.1f} | demos read "
                   f"{fin['demos_read']}/{r['K']}, excluded steps {fin['excluded_steps']}, stop: {fin['stop']}"
-                  + (f' | {edge} rounds rejected by the edge rule' if edge else '') + (f' | GUARANTEE BROKEN in rounds {bad}' if bad else ''))
+                  + (f' | {edge} rounds rejected by the edge rule' if edge else '') + (f' | GUARANTEE BROKEN in rounds {bad}' if bad else '')
+                  + (f" | cross-fitted, clip {r['params']['clip']:.3f}: bounds {fin['bound']} (at the clip {fin['alpha_at_clip']})"
+                     if r.get('variant') == 'crossfit' and 'bound' in fin else ''))
+            if r.get('variant') == 'crossfit' and 't0' in fin:
+                t = fin['t0']
+                print(f"   {'':15s} T = 0 policy on the training steps: loss {t['mean_step_loss_before']:.2f} -> {t['mean_step_loss']:.2f}, "
+                      f"top1 {t['top1_rate_before']:.2f} -> {t['top1_rate']:.2f}")
             for x in r['rounds']:
                 for p in x.get('probes', []):
                     c = probes[p['probe']]
