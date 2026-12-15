@@ -1,0 +1,953 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "variant": "crossfit",
+ "env": "webarena",
+ "group": "shopping",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping:468",
+  "shopping:126",
+  "shopping:24"
+ ],
+ "params": {
+  "n_demos": 3,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "clip": 0.3333333333333333,
+  "alpha_sum_cap": 1.0,
+  "min_gain": 0.001,
+  "candidates": 3,
+  "adopt": "per-step reduction",
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "score_unit": "held-out demonstration",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 2.5431390821820075,
+  "top1_rate": 0.3,
+  "n_steps": 10,
+  "per_demo": {
+   "shopping:468": {
+    "mean_loss": 1.3770524270595457,
+    "top1_rate": 0.6666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 3.806562622290589,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 1,
+      "loss": 0.32459465888804795,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "shopping:126": {
+    "mean_loss": 2.9697624128305837,
+    "top1_rate": 0.2,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.890357020338158,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 3.295836531735664,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 3.980487284954876,
+      "top1": false,
+      "n_cands": 6
+     },
+     {
+      "t": 4,
+      "loss": 4.68213122712422,
+      "top1": false,
+      "n_cands": 12
+     }
+    ]
+   },
+   "shopping:24": {
+    "mean_loss": 3.2257107382442616,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.056972321816085,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 1,
+      "loss": 4.394449154672438,
+      "top1": false,
+      "n_cands": 9
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "When making selections in combobox or search fields, the expert often completes the action by selecting the full and precise description rather than an incomplete or partial match. The expert also tends to prioritize direct and explicit navigation actions over alternative clickable elements. In ambiguous or low-confidence situations, the expert opts for actions that maintain clarity and accuracy in task execution.",
+   "alpha": 0.3333333333333333,
+   "round": 1,
+   "scored_demo": "shopping:126",
+   "read_demos": [
+    "shopping:468",
+    "shopping:24"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "When faced with a combobox or search field, the expert enters just enough of the full product name to trigger the correct match without over-typing. The expert prefers direct navigation through available UI elements like \"Add to Wish List\" or \"Reviews\" buttons when they are present and actionable. Actions are chosen based on the most relevant and visible interface components, not based on alternative navigation.",
+   "alpha": 0.3333333333333333,
+   "round": 2,
+   "scored_demo": "shopping:126",
+   "read_demos": [
+    "shopping:468",
+    "shopping:24"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "The expert prefers using the search functionality to directly find relevant products or information rather than navigating through links or menus. When given a choice, the expert often selects actions that bring them closer to the final answer in fewer steps. Pay attention to search bars and use them effectively to achieve task goals efficiently.",
+   "alpha": 0.2809634208679199,
+   "round": 3,
+   "scored_demo": "shopping:468",
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "bound": "interior",
+   "line_search_hi": 0.3333333333333333
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean_loss": 2.5431390821820075,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.3770524270595457,
+    "shopping:126": 2.9697624128305837,
+    "shopping:24": 3.2257107382442616
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping:468",
+     "read_demos": [
+      "shopping:126",
+      "shopping:24"
+     ],
+     "feedback": "When multiple actions are available, prioritize using the search functionality to directly reach the desired information, rather than navigating through links. The expert tends to efficiently complete tasks by performing targeted searches and using buttons explicitly meant for initiating searches. In ambiguous or uncertain situations, proceed with the most direct action toward fulfilling the task goal.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3458,
+     "n_scored_steps": 3,
+     "check": 0.3583440475250055,
+     "alpha": 0.30472517013549805,
+     "scoring_loss_before": 4.149086589944226,
+     "scoring_loss_after": 4.096358673641523,
+     "reduction": 0.052727916302703015,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.017575972100901005,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping:126",
+     "read_demos": [
+      "shopping:468",
+      "shopping:24"
+     ],
+     "feedback": "When making selections in combobox or search fields, the expert often completes the action by selecting the full and precise description rather than an incomplete or partial match. The expert also tends to prioritize direct and explicit navigation actions over alternative clickable elements. In ambiguous or low-confidence situations, the expert opts for actions that maintain clarity and accuracy in task execution.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2731,
+     "n_scored_steps": 5,
+     "check": 3.291115413286608,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 15.508251985105328,
+     "scoring_loss_after": 14.506561314805769,
+     "reduction": 1.0016906702995598,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.20033813405991197,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping:24",
+     "read_demos": [
+      "shopping:468",
+      "shopping:126"
+     ],
+     "feedback": "When searching for specific items, the expert prioritizes directly entering the full product title into the search combobox rather than navigating through menus. The expert uses the search functionality efficiently to narrow down results and achieve the goal quickly. Actions such as clicking \"Search\" and interacting with search result elements are consistently chosen with high confidence once the relevant page is reached.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3184,
+     "n_scored_steps": 2,
+     "check": -0.9951017912285186,
+     "alpha": 0.0,
+     "scoring_loss_before": 7.026785621392086,
+     "scoring_loss_after": 7.026785621392086,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 2
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping:126",
+   "read_demos": [
+    "shopping:468",
+    "shopping:24"
+   ],
+   "feedback": "When making selections in combobox or search fields, the expert often completes the action by selecting the full and precise description rather than an incomplete or partial match. The expert also tends to prioritize direct and explicit navigation actions over alternative clickable elements. In ambiguous or low-confidence situations, the expert opts for actions that maintain clarity and accuracy in task execution.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 2731,
+   "n_scored_steps": 5,
+   "check": 3.291115413286608,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 15.508251985105328,
+   "scoring_loss_after": 14.506561314805769,
+   "reduction": 1.0016906702995598,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 5
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 5
+   },
+   "grown_class_sets": 2,
+   "reduction_per_step": 0.20033813405991197,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping:126"
+    ],
+    "n_steps": 5
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "before": 2.890357020338158,
+     "after": 2.5100298992104504
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "before": 3.295836531735664,
+     "after": 2.813790511336689
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "before": 4.485776526080027,
+     "after": 4.404658535919394
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "before": 4.836281906951478,
+     "after": 4.778082368339236
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 5,
+    "before": 11.093404381433151,
+    "after": 11.354992002569684
+   },
+   "mean_loss_after": 2.586155331737545,
+   "per_demo_loss_after": {
+    "shopping:468": 1.3760768388821456,
+    "shopping:126": 2.9013122629611536,
+    "shopping:24": 3.613380742961624
+   }
+  },
+  {
+   "round": 2,
+   "mean_loss": 2.586155331737545,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.3760768388821456,
+    "shopping:126": 2.9013122629611536,
+    "shopping:24": 3.613380742961624
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping:468",
+     "read_demos": [
+      "shopping:126",
+      "shopping:24"
+     ],
+     "feedback": "In this environment, the expert relies on direct navigation and search rather than exploring secondary options. When a search box is available, the expert fills it with the most relevant query and proceeds, even if other actions seem plausible. Consistently, the expert finalizes tasks by delivering concise, accurate responses based on the gathered information.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3451,
+     "n_scored_steps": 3,
+     "check": 0.6354730822991733,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 4.128230516646437,
+     "scoring_loss_after": 3.9892654943353927,
+     "reduction": 0.13896502231104435,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 0.04632167410368145,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping:126",
+     "read_demos": [
+      "shopping:468",
+      "shopping:24"
+     ],
+     "feedback": "When faced with a combobox or search field, the expert enters just enough of the full product name to trigger the correct match without over-typing. The expert prefers direct navigation through available UI elements like \"Add to Wish List\" or \"Reviews\" buttons when they are present and actionable. Actions are chosen based on the most relevant and visible interface components, not based on alternative navigation.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2724,
+     "n_scored_steps": 5,
+     "check": 3.7264683085819175,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 15.220669400962288,
+     "scoring_loss_after": 14.08411329247741,
+     "reduction": 1.1365561084848785,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 0.2273112216969757,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping:24",
+     "read_demos": [
+      "shopping:468",
+      "shopping:126"
+     ],
+     "feedback": "When searching for specific products, the expert typically uses the search combobox to directly type the full product title, rather than navigating through menus or using partial searches. In situations where multiple search-related elements are present, the expert prefers the primary search input and its associated search button for accuracy. The model should prioritize actions that directly contribute to completing the task with precision, especially when dealing with unique or specific product names.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3184,
+     "n_scored_steps": 2,
+     "check": -1.1528821716646749,
+     "alpha": 0.0,
+     "scoring_loss_before": 7.612904208261904,
+     "scoring_loss_after": 7.612904208261904,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 2
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping:126",
+   "read_demos": [
+    "shopping:468",
+    "shopping:24"
+   ],
+   "feedback": "When faced with a combobox or search field, the expert enters just enough of the full product name to trigger the correct match without over-typing. The expert prefers direct navigation through available UI elements like \"Add to Wish List\" or \"Reviews\" buttons when they are present and actionable. Actions are chosen based on the most relevant and visible interface components, not based on alternative navigation.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 2724,
+   "n_scored_steps": 5,
+   "check": 3.7264683085819175,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 15.220669400962288,
+   "scoring_loss_after": 14.08411329247741,
+   "reduction": 1.1365561084848785,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 5
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 5
+   },
+   "grown_class_sets": 3,
+   "reduction_per_step": 0.2273112216969757,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping:126"
+    ],
+    "n_steps": 5
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "before": 2.816707424902405,
+     "after": 2.118953437806514
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "before": 2.813790511336689,
+     "after": 2.349518911110654
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "before": 0.057158918006170886,
+     "after": 0.08446766758546924
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "before": 4.404658535919393,
+     "after": 4.415341522049407
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "before": 5.128354010797631,
+     "after": 5.115831753925365
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 5,
+    "before": 12.020792401650118,
+    "after": 12.430954267727557
+   },
+   "mean_loss_after": 2.651506756020497,
+   "per_demo_loss_after": {
+    "shopping:468": 1.451733264580592,
+    "shopping:126": 2.816822658495482,
+    "shopping:24": 4.037877236992891
+   }
+  },
+  {
+   "round": 3,
+   "mean_loss": 2.651506756020497,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.451733264580592,
+    "shopping:126": 2.816822658495482,
+    "shopping:24": 4.037877236992891
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping:468",
+     "read_demos": [
+      "shopping:126",
+      "shopping:24"
+     ],
+     "feedback": "The expert prefers using the search functionality to directly find relevant products or information rather than navigating through links or menus. When given a choice, the expert often selects actions that bring them closer to the final answer in fewer steps. Pay attention to search bars and use them effectively to achieve task goals efficiently.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3410,
+     "n_scored_steps": 3,
+     "check": 0.40744847706342563,
+     "alpha": 0.2809634208679199,
+     "scoring_loss_before": 4.355199793741776,
+     "scoring_loss_after": 4.300309917216871,
+     "reduction": 0.05488987652490529,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 0.018296625508301762,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping:126",
+     "read_demos": [
+      "shopping:468",
+      "shopping:24"
+     ],
+     "feedback": "When the expert clicks an action like 'Add to Wish List' or navigates to 'Reviews,' it is typically after being directed there by a search or by visiting a product page — do not skip necessary navigational steps. If a precise option is available in a dropdown or combobox, the expert tends to enter the exact full match rather than partial input. Always ensure you follow the flow of the interface, selecting actions that appear after previous interactions have made them available.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2683,
+     "n_scored_steps": 5,
+     "check": 0.45414472470615264,
+     "alpha": 0.25216372807820636,
+     "scoring_loss_before": 14.566695492504465,
+     "scoring_loss_after": 14.507179022789384,
+     "reduction": 0.0595164697150814,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 0.01190329394301628,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping:24",
+     "read_demos": [
+      "shopping:468",
+      "shopping:126"
+     ],
+     "feedback": "When the model is uncertain, prioritize completing the immediate goal directly rather than navigating through intermediate menus. In this environment, using the search functionality with precise input often leads more efficiently to the desired action. The expert typically focuses on the fastest and most accurate path to accomplish the task.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3184,
+     "n_scored_steps": 2,
+     "check": 0.15987406873001342,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 8.27427418982046,
+     "scoring_loss_after": 8.238573702523956,
+     "reduction": 0.03570048729650388,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 2
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.01785024364825194,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping:468",
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "feedback": "The expert prefers using the search functionality to directly find relevant products or information rather than navigating through links or menus. When given a choice, the expert often selects actions that bring them closer to the final answer in fewer steps. Pay attention to search bars and use them effectively to achieve task goals efficiently.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3410,
+   "n_scored_steps": 3,
+   "check": 0.40744847706342563,
+   "alpha": 0.2809634208679199,
+   "scoring_loss_before": 4.355199793741776,
+   "scoring_loss_after": 4.300309917216871,
+   "reduction": 0.05488987652490529,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "reduction_per_step": 0.018296625508301762,
+   "bound": "interior",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 3.918333790678308,
+     "after": 3.9345075189945002
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.43686600306346823,
+     "after": 0.3658023982223703
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.2809634208679199,
+   "read_loss": {
+    "n_steps": 7,
+    "before": 22.59468500226622,
+    "after": 22.843711988492963
+   },
+   "mean_loss_after": 2.714402190570984,
+   "per_demo_loss_after": {
+    "shopping:468": 1.4334366390722904,
+    "shopping:126": 2.833875337473729,
+    "shopping:24": 4.337167650562161
+   }
+  },
+  {
+   "round": 4,
+   "mean_loss": 2.714402190570984,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.4334366390722904,
+    "shopping:126": 2.833875337473729,
+    "shopping:24": 4.337167650562161
+   },
+   "line_search_hi": 0.05236991246541345,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping:468",
+     "read_demos": [
+      "shopping:126",
+      "shopping:24"
+     ],
+     "feedback": "When presented with multiple options, prioritize interacting with relevant interface elements such as search bars and navigation links rather than ambiguous buttons or secondary actions. The expert typically uses direct methods like filling in search terms to reach a goal efficiently. Always favor actions that lead to more specific results or content.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3428,
+     "n_scored_steps": 3,
+     "check": 0.007440408412634741,
+     "alpha": 0.010605899158917971,
+     "scoring_loss_before": 4.300309917216871,
+     "scoring_loss_after": 4.30027057088372,
+     "reduction": 3.934633315072489e-05,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 1.3115444383574962e-05,
+     "bound": "interior",
+     "below_min_gain": true,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping:126",
+     "read_demos": [
+      "shopping:468",
+      "shopping:24"
+     ],
+     "feedback": "In this environment, the expert tends to prioritize completing full searches or queries accurately before proceeding, even when partial matches are available. The expert also consistently performs explicit actions such as clicking visible buttons (e.g., \"Add to Wish List\") rather than skipping steps. Paying close attention to interface elements and ensuring exact matches often leads to the correct task completion path.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2701,
+     "n_scored_steps": 5,
+     "check": -0.020048422064849025,
+     "alpha": 0.0,
+     "scoring_loss_before": 14.588251606758643,
+     "scoring_loss_after": 14.588251606758643,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping:24",
+     "read_demos": [
+      "shopping:468",
+      "shopping:126"
+     ],
+     "feedback": "When the search input is available, prioritize using it to directly fill in and search for the desired item rather than navigating through menus or categories. The expert often uses the most direct action available to achieve the goal efficiently. Pay attention to elements with autocomplete or search functionality as primary interaction points.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3184,
+     "n_scored_steps": 2,
+     "check": -0.608913171581289,
+     "alpha": 0.0,
+     "scoring_loss_before": 8.886518482853335,
+     "scoring_loss_after": 8.886518482853335,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 2
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping:468",
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "feedback": "When presented with multiple options, prioritize interacting with relevant interface elements such as search bars and navigation links rather than ambiguous buttons or secondary actions. The expert typically uses direct methods like filling in search terms to reach a goal efficiently. Always favor actions that lead to more specific results or content.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3428,
+   "n_scored_steps": 3,
+   "check": 0.007440408412634741,
+   "alpha": 0.010605899158917971,
+   "scoring_loss_before": 4.300309917216871,
+   "scoring_loss_after": 4.30027057088372,
+   "reduction": 3.934633315072489e-05,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 3
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 3
+   },
+   "grown_class_sets": 0,
+   "reduction_per_step": 1.3115444383574962e-05,
+   "bound": "interior",
+   "below_min_gain": true,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 3.9345075189945002,
+     "after": 3.9362019946364035
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.3658023982223703,
+     "after": 0.36406857624731703
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 2.714402190570984
+  }
+ ],
+ "started_utc": "2026-12-15T07:06:33.886845+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 4.5,
+  "mean_final": 8.4
+ },
+ "completed_utc": "2026-12-15T08:38:44.855373+00:00",
+ "final": {
+  "mean_step_loss": 2.714402190570984,
+  "top1_rate": 0.3,
+  "n_feedbacks": 3,
+  "rounds": 4,
+  "stop": "no eligible candidate (alpha > 0 and reduction per step >= min_gain)",
+  "alpha_zero_rounds": 0.25,
+  "alpha_sum": 0.9476300875345866,
+  "bound": {
+   "clip": 2,
+   "cap": 0,
+   "interior": 1
+  },
+  "alpha_at_clip": 0.6666666666666666,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 0,
+  "t0": {
+   "mean_step_loss_before": 20.8525276079599,
+   "mean_step_loss": 20.737197040241064,
+   "top1_rate_before": 0.3,
+   "top1_rate": 0.3
+  }
+ },
+ "llm_stats": {
+  "requests": 13397,
+  "sequences": 11232,
+  "prompt_tokens": 65467996,
+  "tokenize_calls": 8595,
+  "cached_tokens": 65122144,
+  "cache_fallbacks": 1181,
+  "warmups": 984,
+  "reused_positions": 77396,
+  "chat_calls": 89,
+  "chat_prompt_tokens": 469502,
+  "chat_completion_tokens": 44886,
+  "complete_calls": 10,
+  "boundary_moved": 0
+ },
+ "seconds": 5674.5
+}
