@@ -1,0 +1,631 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "variant": "crossfit",
+ "env": "webarena",
+ "group": "gitlab",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "gitlab:593",
+  "gitlab:417",
+  "gitlab:171"
+ ],
+ "params": {
+  "n_demos": 3,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "clip": 1.0,
+  "alpha_sum_cap": 1.0,
+  "min_gain": 0.001,
+  "candidates": 3,
+  "adopt": "per-step reduction",
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "score_unit": "held-out demonstration",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.962847255372481,
+  "top1_rate": 0.4117647058823529,
+  "n_steps": 17,
+  "per_demo": {
+   "gitlab:593": {
+    "mean_loss": 0.7862836108401502,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 3.498012407315347,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 2.0059728685657046,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "gitlab:417": {
+    "mean_loss": 2.8212002431724033,
+    "top1_rate": 0.125,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": 2.0163635645230755,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 2,
+      "loss": 3.2958331465974346,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 3,
+      "loss": 3.2958364252860815,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": 3.175159958337643,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 5,
+      "loss": 3.2149865365722623,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 6,
+      "loss": 3.5833300220713125,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 7,
+      "loss": 3.9880922919914155,
+      "top1": false,
+      "n_cands": 6
+     }
+    ]
+   },
+   "gitlab:171": {
+    "mean_loss": 2.6474080600359517,
+    "top1_rate": 0.5,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.6996962699373138,
+      "top1": true,
+      "n_cands": 12
+     },
+     {
+      "t": 1,
+      "loss": 4.59511985013459,
+      "top1": false,
+      "n_cands": 11
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "When navigating GitLab, the expert prioritizes actions directly related to the task goal, such as using \"Milestones\" for planning and focusing on repositories with specific contribution details. The expert avoids actions that are irrelevant or duplicative, even if they appear common. Always ensure actions align with the task's requirements before proceeding.",
+   "alpha": 0.8458094596862793,
+   "round": 1,
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "bound": "interior",
+   "line_search_hi": 1.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean_loss": 1.962847255372481,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.7862836108401502,
+    "gitlab:417": 2.8212002431724033,
+    "gitlab:171": 2.6474080600359517
+   },
+   "line_search_hi": 1.0,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "gitlab:593",
+     "read_demos": [
+      "gitlab:417",
+      "gitlab:171"
+     ],
+     "feedback": "When navigating GitLab, prefer interacting with the page by scrolling to reveal content before clicking or typing. The expert frequently uses scrolling to access relevant elements, even when the model predicts a lower probability for this action. In general, follow the flow of the interface as it is presented and let scrolling guide access to hidden or later elements.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3579,
+     "n_scored_steps": 7,
+     "check": 0.12098257105297794,
+     "alpha": 0.24547815322875977,
+     "scoring_loss_before": 5.89528202170687,
+     "scoring_loss_after": 5.879740747417123,
+     "reduction": 0.015541274289747165,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.002220182041392452,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "gitlab:417",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:171"
+     ],
+     "feedback": "When navigating GitLab, the expert prioritizes actions directly related to the task goal, such as using \"Milestones\" for planning and focusing on repositories with specific contribution details. The expert avoids actions that are irrelevant or duplicative, even if they appear common. Always ensure actions align with the task's requirements before proceeding.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3176,
+     "n_scored_steps": 8,
+     "check": 3.7555342552514244,
+     "alpha": 0.8458094596862793,
+     "scoring_loss_before": 24.09908025255737,
+     "scoring_loss_after": 22.453577792252744,
+     "reduction": 1.6455024603046269,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 8
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 8
+     },
+     "grown_class_sets": 4,
+     "reduction_per_step": 0.20568780753807836,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "gitlab:171",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:417"
+     ],
+     "feedback": "The expert tends to prioritize direct navigation to relevant sections (like \"Milestones\" or specific merge requests) rather than relying on scrolling. When creating or modifying structured items (e.g., milestones), the expert fills in details precisely and follows required formats. For tasks involving user interaction, the expert checks for prior responses before acting, ensuring appropriate follow-up.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3932,
+     "n_scored_steps": 2,
+     "check": 0.6168194028855234,
+     "alpha": 0.31273889541625977,
+     "scoring_loss_before": 5.73859502333748,
+     "scoring_loss_after": 5.6449908860981575,
+     "reduction": 0.09360413723932215,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 2
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.046802068619661075,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "feedback": "When navigating GitLab, the expert prioritizes actions directly related to the task goal, such as using \"Milestones\" for planning and focusing on repositories with specific contribution details. The expert avoids actions that are irrelevant or duplicative, even if they appear common. Always ensure actions align with the task's requirements before proceeding.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3176,
+   "n_scored_steps": 8,
+   "check": 3.7555342552514244,
+   "alpha": 0.8458094596862793,
+   "scoring_loss_before": 24.09908025255737,
+   "scoring_loss_after": 22.453577792252744,
+   "reduction": 1.6455024603046269,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 8
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 8
+   },
+   "grown_class_sets": 4,
+   "reduction_per_step": 0.20568780753807836,
+   "bound": "interior",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "gitlab:417"
+    ],
+    "n_steps": 8
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 2.369179667983853,
+     "after": 1.8820011366798202
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2958331465974346,
+     "after": 3.2430372589511256
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 3.2958364252860815,
+     "after": 3.291151040967893
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 3.175159958337643,
+     "after": 2.0266017710746955
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 3.763816282518839,
+     "after": 3.895727548243161
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 3.80632821670161,
+     "after": 3.7817603894974052
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 4.392926555131913,
+     "after": 4.333298646838642
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.8458094596862793,
+   "read_loss": {
+    "n_steps": 9,
+    "before": 11.765876717888197,
+    "after": 13.271469595573745
+   },
+   "mean_loss_after": 2.101473375754499,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.85794001403312,
+    "gitlab:417": 2.806697224031593,
+    "gitlab:171": 3.632944748670951
+   }
+  },
+  {
+   "round": 2,
+   "mean_loss": 2.101473375754499,
+   "top1_rate": 0.35294117647058826,
+   "per_demo_loss": {
+    "gitlab:593": 0.85794001403312,
+    "gitlab:417": 2.806697224031593,
+    "gitlab:171": 3.632944748670951
+   },
+   "line_search_hi": 0.1541905403137207,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "gitlab:593",
+     "read_demos": [
+      "gitlab:417",
+      "gitlab:171"
+     ],
+     "feedback": "When interacting with GitLab, always focus on navigating directly to the relevant merge request by searching or filtering for the specified issue rather than exploring unrelated options. Prioritize actions that move the task forward, like entering search terms or locating the correct merge request, over scrolling or opening other links. The expert consistently acts with clear intent, selecting options that address the task's goal at every step.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4097,
+     "n_scored_steps": 7,
+     "check": -0.22843941181466015,
+     "alpha": 0.0,
+     "scoring_loss_before": 6.152937289003657,
+     "scoring_loss_after": 6.152937289003657,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "gitlab:417",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:171"
+     ],
+     "feedback": "When completing tasks in this environment, prefer navigating through \"Merge requests\" and properly filling out required fields with the exact phrasing used by the system. Pay close attention to UI elements related to milestones or repository details, as they are central to many workflows. The expert tends to rely on precise paths within the GitLab interface to accomplish goals efficiently.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3560,
+     "n_scored_steps": 8,
+     "check": -0.7996321699736435,
+     "alpha": 0.0,
+     "scoring_loss_before": 22.822920582137066,
+     "scoring_loss_after": 22.822920582137066,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 8
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 8
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "gitlab:171",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:417"
+     ],
+     "feedback": "In this environment, the expert tends to prioritize actions that directly contribute to task completion over exploratory or intermediate steps. For interface elements with similar functions, the expert often selects the most specific or relevant option, especially when task context suggests a clear goal. Consistency in using navigation patterns, like searching for specific keywords or accessing features through direct links, is key to efficient task execution.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4066,
+     "n_scored_steps": 2,
+     "check": -1.3947979295152557,
+     "alpha": 0.0,
+     "scoring_loss_before": 7.8567535163420725,
+     "scoring_loss_after": 7.8567535163420725,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 2
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "gitlab:593",
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "feedback": "When interacting with GitLab, always focus on navigating directly to the relevant merge request by searching or filtering for the specified issue rather than exploring unrelated options. Prioritize actions that move the task forward, like entering search terms or locating the correct merge request, over scrolling or opening other links. The expert consistently acts with clear intent, selecting options that address the task's goal at every step.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 4097,
+   "n_scored_steps": 7,
+   "check": -0.22843941181466015,
+   "alpha": 0.0,
+   "scoring_loss_before": 6.152937289003657,
+   "scoring_loss_after": 6.152937289003657,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 7
+   },
+   "grown_class_sets": 1,
+   "reduction_per_step": 0.0,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "gitlab:593"
+    ],
+    "n_steps": 7
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 3.942147509647337,
+     "after": 3.942147509647337
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 2.21078977935632,
+     "after": 2.21078977935632
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": false,
+   "mean_loss_after": 2.101473375754499
+  }
+ ],
+ "started_utc": "2026-12-15T05:50:54.822499+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 3.7058823529411766,
+  "mean_final": 4.9411764705882355
+ },
+ "completed_utc": "2026-12-15T06:54:17.854009+00:00",
+ "final": {
+  "mean_step_loss": 2.101473375754499,
+  "top1_rate": 0.35294117647058826,
+  "n_feedbacks": 1,
+  "rounds": 2,
+  "stop": "no eligible candidate (alpha > 0 and reduction per step >= min_gain)",
+  "alpha_zero_rounds": 0.5,
+  "alpha_sum": 0.8458094596862793,
+  "bound": {
+   "clip": 0,
+   "cap": 0,
+   "interior": 1
+  },
+  "alpha_at_clip": 0.0,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 0,
+  "t0": {
+   "mean_step_loss_before": 9.754553223972428,
+   "mean_step_loss": 9.11645927908422,
+   "top1_rate_before": 0.35294117647058826,
+   "top1_rate": 0.35294117647058826
+  }
+ },
+ "llm_stats": {
+  "requests": 5433,
+  "sequences": 4250,
+  "prompt_tokens": 24169328,
+  "tokenize_calls": 4473,
+  "cached_tokens": 24025840,
+  "cache_fallbacks": 541,
+  "warmups": 642,
+  "reused_positions": 37597,
+  "chat_calls": 83,
+  "chat_prompt_tokens": 368227,
+  "chat_completion_tokens": 35600,
+  "complete_calls": 17,
+  "boundary_moved": 0
+ },
+ "seconds": 4365.6
+}
