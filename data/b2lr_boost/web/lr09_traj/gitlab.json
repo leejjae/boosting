@@ -1,0 +1,2986 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "gitlab",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "gitlab:593",
+  "gitlab:417",
+  "gitlab:171"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "shrink": 0.9,
+  "learning_rate": 0.9,
+  "alpha_rule": "min",
+  "min_gain": 0.001,
+  "writer_context": "trajectory",
+  "freeze_classes": true,
+  "no_repick": true,
+  "candidates": 3,
+  "adopt": "loss",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.7401236353970972,
+  "top1_rate": 0.47058823529411764,
+  "n_steps": 17,
+  "per_demo": {
+   "gitlab:593": {
+    "mean_loss": 0.7637804617282258,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 3.2276746557459526,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 2.118788576351628,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "gitlab:417": {
+    "mean_loss": 2.396010119839435,
+    "top1_rate": 0.25,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": 2.130816073337348,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 2,
+      "loss": 3.295825498501082,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 3,
+      "loss": 3.2958364359139574,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": 1.7903956581041376,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 4.172480623135427,
+      "top1": false,
+      "n_cands": 8
+     },
+     {
+      "t": 6,
+      "loss": 0.8996178344901431,
+      "top1": true,
+      "n_cands": 9
+     },
+     {
+      "t": 7,
+      "loss": 3.5831088352333826,
+      "top1": false,
+      "n_cands": 4
+     }
+    ]
+   },
+   "gitlab:171": {
+    "mean_loss": 2.5337788054687973,
+    "top1_rate": 0.5,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 1.07857356437332,
+      "top1": true,
+      "n_cands": 7
+     },
+     {
+      "t": 1,
+      "loss": 3.9889840465642745,
+      "top1": false,
+      "n_cands": 6
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: When the task involves interacting with content on a web page and there is a text input field available in the page tree, such as a comment box or a search field.  \nAction: click('textbox') or fill('textbox', value); scroll(vertical)  \nEvidence: The environment responded by focusing on the comment textbox after the click, confirming the correct interaction.",
+   "alpha": 0.9,
+   "alpha_line_search": 0.9,
+   "round": 1,
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "B": [
+    [
+     "gitlab:417",
+     5
+    ],
+    [
+     "gitlab:171",
+     1
+    ]
+   ],
+   "alpha_all": 1.0,
+   "alpha_unseen": 1.0
+  },
+  {
+   "text": "Situation: When the task involves interacting with a comment section to reply or acknowledge, and a \"Comment\" button is present but disabled until input is provided.  \nAction: Click the \"Comment\" button after filling in the textbox; do not press Enter on the textbox alone.  \nEvidence: The expert clicked the \"Comment\" button after entering text, while the model pressed Enter on the textbox which did not trigger the action.",
+   "alpha": 0.08999999999999998,
+   "alpha_line_search": 0.08999999999999998,
+   "round": 2,
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "B": [
+    [
+     "gitlab:417",
+     7
+    ],
+    [
+     "gitlab:417",
+     2
+    ]
+   ],
+   "alpha_all": 0.09999999999999998,
+   "alpha_unseen": 0.09999999999999998
+  },
+  {
+   "text": "Situation: The task involves creating a milestone in GitLab, and the current page shows a link labeled \"Issues\" within the project navigation.  \nAction: click('Issues'); do not click('Merge requests')  \nEvidence: The expert clicked \"Issues\" to navigate to the issue management section of the project, whereas the model mistakenly clicked \"Merge requests\".",
+   "alpha": 0.009000000000000008,
+   "alpha_line_search": 0.009000000000000008,
+   "round": 3,
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "B": [
+    [
+     "gitlab:593",
+     3
+    ],
+    [
+     "gitlab:593",
+     0
+    ]
+   ],
+   "alpha_all": 0.010000000000000009,
+   "alpha_unseen": 0.010000000000000009
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "g": 0.984586023606663,
+     "loss": 4.172480623135427,
+     "action": "click('1079')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.5357569447223991
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "g": 0.9814814814814815,
+     "loss": 3.9889840465642745,
+     "action": "send_msg_to_user('Based on the repositories shown on the page, here are the full names of repositories where you made contributions and they got less than 5 stars:\\n\\n1. Byte Blaze / a11y-syntax-highlighting (1 star)\\n2. Byte Blaze / a11y-webring.club (2 stars)\\n3. Byte Blaze / accessible-html-content-patterns (1 star)\\n4. Byte Blaze / cloud-to-butt (0 stars)\\n5. Byte Blaze / dotfiles (0 stars)\\n6. Byte Blaze / ericwbailey.website (2 stars)\\n7. Byte Blaze / gimmiethat.space (0 stars)\\n8. Byte Blaze / remove-board-movement-events-from-the-github-issue-timeline (0 stars)\\n9. Byte Blaze / solarized-prism-theme (0 stars)\\n10. Byte Blaze / timeit (0 stars)')",
+     "wrong_action": "click('314')",
+     "wrong_prob": 0.3952992606456831
+    }
+   ],
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.7401236353970972,
+   "top1_rate": 0.47058823529411764,
+   "per_demo_loss": {
+    "gitlab:593": 0.7637804617282258,
+    "gitlab:417": 2.396010119839435,
+    "gitlab:171": 2.5337788054687973
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: When the task involves interacting with content on a web page and there is a text input field available in the page tree, such as a comment box or a search field.  \nAction: click('textbox') or fill('textbox', value); scroll(vertical)  \nEvidence: The environment responded by focusing on the comment textbox after the click, confirming the correct interaction.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 10.816822480023088,
+   "alpha": 0.9,
+   "scoring_loss_before": 29.582101801750653,
+   "scoring_loss_after": 21.954885660252437,
+   "reduction": 7.184960814949271,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 17
+   },
+   "alpha_all": 1.0,
+   "alpha_unseen": 1.0,
+   "alpha_rule": 0.9,
+   "reduction_all": 7.184960814949271,
+   "reduction_unseen_per_step": 0.32274250400957843,
+   "unseen_steps": 7,
+   "eligible": true,
+   "greedy": {
+    "moved": 8,
+    "fixed": 3,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 3.2276746557459526,
+     "after": 1.3503739382633535
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 2.118788576351628,
+     "after": 1.5398580431959474
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 2.130816073337348,
+     "after": 1.2241867238807154
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.295825498501082,
+     "after": 3.295809374418331
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 3.2958364359139574,
+     "after": 0.6181482433126733
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 1.7903956581041376,
+     "after": 0.9416755258059276
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.172480623135427,
+     "after": 4.26843704405392
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.8996178344901431,
+     "after": 0.3237290420674688
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.5831088352333826,
+     "after": 3.582423672560145
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 1.07857356437332,
+     "after": 0.8212600061296792
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9889840465642745,
+     "after": 3.9889840465642745
+    }
+   ],
+   "writer_prompt_chars": 8544,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: When on a merge request page and the task involves commenting, the correct action is to locate and interact with a comment input.  \nAction: click(focused textbox); scroll  \nEvidence: The URL and page title indicate the correct merge request, and the response shows a \"Comment\" textbox became focused after clicking it.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 6.626145734624123,
+     "alpha": 0.2561483860015869,
+     "scoring_loss_before": 29.582101801750653,
+     "scoring_loss_after": 25.70729557352559,
+     "reduction": 1.5094401410280511,
+     "top1": {
+      "fixed": 1,
+      "broke": 2,
+      "of": 17
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 1,
+      "off_expert": 2,
+      "of": 17
+     },
+     "alpha_all": 1.0,
+     "alpha_unseen": 0.284609317779541,
+     "alpha_rule": 0.2561483860015869,
+     "reduction_all": 1.5094401410280511,
+     "reduction_unseen_per_step": 0.0016889111240505628,
+     "unseen_steps": 7,
+     "eligible": true,
+     "greedy": {
+      "moved": 7,
+      "fixed": 2,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task involves responding to a merge request by commenting, and the page contains a textbox labeled \"Comment\".  \nAction: click textbox; do not scroll  \nEvidence: The expert clicked the \"Comment\" textbox, which led to the new content being the focused textbox for input.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 6.218162734713714,
+     "alpha": 0.9,
+     "scoring_loss_before": 29.582101801750653,
+     "scoring_loss_after": 25.728943886575756,
+     "reduction": 3.6884457094181364,
+     "top1": {
+      "fixed": 0,
+      "broke": 1,
+      "of": 17
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 1.0,
+     "alpha_unseen": 1.0,
+     "alpha_rule": 0.9,
+     "reduction_all": 3.6884457094181364,
+     "reduction_unseen_per_step": 0.09943768226021048,
+     "unseen_steps": 7,
+     "eligible": true,
+     "greedy": {
+      "moved": 7,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When the task involves interacting with content on a web page and there is a text input field available in the page tree, such as a comment box or a search field.  \nAction: click('textbox') or fill('textbox', value); scroll(vertical)  \nEvidence: The environment responded by focusing on the comment textbox after the click, confirming the correct interaction.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 10.816822480023088,
+     "alpha": 0.9,
+     "scoring_loss_before": 29.582101801750653,
+     "scoring_loss_after": 21.954885660252437,
+     "reduction": 7.184960814949271,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 17
+     },
+     "alpha_all": 1.0,
+     "alpha_unseen": 1.0,
+     "alpha_rule": 0.9,
+     "reduction_all": 7.184960814949271,
+     "reduction_unseen_per_step": 0.32274250400957843,
+     "unseen_steps": 7,
+     "eligible": true,
+     "greedy": {
+      "moved": 8,
+      "fixed": 3,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": true
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.9,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.317478881576552,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.4410379577186473,
+    "gitlab:417": 1.8169261595149258,
+    "gitlab:171": 2.387233003325722
+   },
+   "unseen_loss": {
+    "demos": [
+     "gitlab:593"
+    ],
+    "n_steps": 7,
+    "before": 5.34646323209758,
+    "after": 3.087265704030531
+   },
+   "excluded_steps": 0,
+   "taken_steps": 2
+  },
+  {
+   "round": 2,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "g": 0.9712707060256427,
+     "loss": 3.5498379808018665,
+     "action": "click('1109')",
+     "wrong_action": "press('1079', 'Enter')",
+     "wrong_prob": 0.5136096935398251
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "g": 0.9623541049799565,
+     "loss": 3.2795313606925633,
+     "action": "click('114')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.508704866776039
+    }
+   ],
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.317478881576552,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 0.4410379577186473,
+    "gitlab:417": 1.8169261595149258,
+    "gitlab:171": 2.387233003325722
+   },
+   "line_search_hi": 0.09999999999999998,
+   "feedback": "Situation: When the task involves interacting with a comment section to reply or acknowledge, and a \"Comment\" button is present but disabled until input is provided.  \nAction: Click the \"Comment\" button after filling in the textbox; do not press Enter on the textbox alone.  \nEvidence: The expert clicked the \"Comment\" button after entering text, while the model pressed Enter on the textbox which did not trigger the action.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 5.406958180716297,
+   "alpha": 0.08999999999999998,
+   "scoring_loss_before": 22.397140986801382,
+   "scoring_loss_after": 21.880463577887888,
+   "reduction": 0.4672018698335698,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": 2,
+    "to_expert": 2,
+    "off_expert": 0,
+    "of": 17
+   },
+   "alpha_all": 0.09999999999999998,
+   "alpha_unseen": 0.09999999999999998,
+   "alpha_rule": 0.08999999999999998,
+   "reduction_all": 0.4672018698335698,
+   "reduction_unseen_per_step": 0.004125773944750715,
+   "unseen_steps": 9,
+   "eligible": true,
+   "greedy": {
+    "moved": 7,
+    "fixed": 2,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 1.4926295752254215,
+     "after": 1.4006116855994208
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.5946361288051096,
+     "after": 1.6304636117764115
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.3050926655759714,
+     "after": 1.176385826997642
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2795313606925633,
+     "after": 3.2908511131199782
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.7900302393442887,
+     "after": 0.7884260483226803
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 1.0140488978187383,
+     "after": 0.9134539768457209
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.2486404837139435,
+     "after": 4.207004990786245
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.34822764817203433,
+     "after": 0.3272471991631216
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.5498379808018665,
+     "after": 3.3561567268714496
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.8086787002626942,
+     "after": 0.8036090350346196
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9657873063887497,
+     "after": 3.986253363370599
+    }
+   ],
+   "writer_prompt_chars": 8402,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: When the task involves interacting with a comment section in a merge request to reply or acknowledge the author, the model should focus on actionable buttons or input fields clearly labeled for commenting or responding.  \nAction: click('button or textbox with comment functionality'); avoid pressing Enter or attempting to navigate with scroll actions  \nEvidence: The \"Comment\" button became available after the comment textbox was filled, and clicking it submitted the response.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 4.6081054145029325,
+     "alpha": 0.08999999999999998,
+     "scoring_loss_before": 22.397140986801382,
+     "scoring_loss_after": 21.95877968432368,
+     "reduction": 0.39657642330294607,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 17
+     },
+     "alpha_all": 0.09999999999999998,
+     "alpha_unseen": 0.09999999999999998,
+     "alpha_rule": 0.08999999999999998,
+     "reduction_all": 0.39657642330294607,
+     "reduction_unseen_per_step": 0.010339119158571504,
+     "unseen_steps": 9,
+     "eligible": true,
+     "greedy": {
+      "moved": 8,
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task involves interacting with a \"Comment\" button in a merge request review, and the model is focused on a textbox instead.  \nAction: click the correct \"Comment\" button; avoid pressing Enter on the textbox  \nEvidence: After clicking the correct \"Comment\" button, a new comment section is displayed with options like \"Reply to comment\" and \"Close merge request.\"",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 3.816020602158856,
+     "alpha": 0.08999999999999998,
+     "scoring_loss_before": 22.397140986801382,
+     "scoring_loss_after": 22.035965517098024,
+     "reduction": 0.32687165752060565,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 17
+     },
+     "alpha_all": 0.09999999999999998,
+     "alpha_unseen": 0.09999999999999998,
+     "alpha_rule": 0.08999999999999998,
+     "reduction_all": 0.32687165752060565,
+     "reduction_unseen_per_step": 0.012653892306874168,
+     "unseen_steps": 9,
+     "eligible": true,
+     "greedy": {
+      "moved": 9,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When the task involves interacting with a comment section to reply or acknowledge, and a \"Comment\" button is present but disabled until input is provided.  \nAction: Click the \"Comment\" button after filling in the textbox; do not press Enter on the textbox alone.  \nEvidence: The expert clicked the \"Comment\" button after entering text, while the model pressed Enter on the textbox which did not trigger the action.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 5.406958180716297,
+     "alpha": 0.08999999999999998,
+     "scoring_loss_before": 22.397140986801382,
+     "scoring_loss_after": 21.880463577887888,
+     "reduction": 0.4672018698335698,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 17
+     },
+     "alpha_all": 0.09999999999999998,
+     "alpha_unseen": 0.09999999999999998,
+     "alpha_rule": 0.08999999999999998,
+     "reduction_all": 0.4672018698335698,
+     "reduction_unseen_per_step": 0.004125773944750715,
+     "unseen_steps": 9,
+     "eligible": true,
+     "greedy": {
+      "moved": 7,
+      "fixed": 2,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": true
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.08999999999999998,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.2899964186451653,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.4337712973302666,
+    "gitlab:417": 1.7631674214735744,
+    "gitlab:171": 2.394100331933676
+   },
+   "unseen_loss": {
+    "demos": [
+     "gitlab:593",
+     "gitlab:171"
+    ],
+    "n_steps": 9,
+    "before": 7.861731710681974,
+    "after": 7.824599745179218
+   },
+   "excluded_steps": 0,
+   "taken_steps": 4
+  },
+  {
+   "round": 3,
+   "B": [
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "g": 0.8034555234428669,
+     "loss": 1.6268665294825106,
+     "action": "fill('602', 'Merge All Branches to Main')",
+     "wrong_action": "fill('602', 'Merge all branches to main')",
+     "wrong_prob": 0.8034555234428669
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "g": 0.7557425658377162,
+     "loss": 1.4095325518293556,
+     "action": "click('331')",
+     "wrong_action": "click('355')",
+     "wrong_prob": 0.3832226750023577
+    }
+   ],
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.2899964186451653,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 0.4337712973302666,
+    "gitlab:417": 1.7631674214735744,
+    "gitlab:171": 2.394100331933676
+   },
+   "line_search_hi": 0.010000000000000009,
+   "feedback": "Situation: The task involves creating a milestone in GitLab, and the current page shows a link labeled \"Issues\" within the project navigation.  \nAction: click('Issues'); do not click('Merge requests')  \nEvidence: The expert clicked \"Issues\" to navigate to the issue management section of the project, whereas the model mistakenly clicked \"Merge requests\".",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 6.734654110868696,
+   "alpha": 0.009000000000000008,
+   "scoring_loss_before": 21.929939116967812,
+   "scoring_loss_after": 21.863082219465827,
+   "reduction": 0.060215461113962476,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 2,
+    "off_expert": 1,
+    "of": 17
+   },
+   "alpha_all": 0.010000000000000009,
+   "alpha_unseen": 0.010000000000000009,
+   "alpha_rule": 0.009000000000000008,
+   "reduction_all": 0.060215461113962476,
+   "reduction_unseen_per_step": 0.0023808964913840215,
+   "unseen_steps": 10,
+   "eligible": true,
+   "greedy": {
+    "moved": 6,
+    "fixed": 1,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 1.4095325518293556,
+     "after": 1.3687764875583965
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.6268665294825106,
+     "after": 1.6272009864325723
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.1888269653420316,
+     "after": 1.1728746836796908
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2896844210089324,
+     "after": 3.290298030081437
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.7885605065156187,
+     "after": 0.7802538919867039
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 0.9232308917139714,
+     "after": 0.9136276243375074
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.210988115530961,
+     "after": 4.211992702017412
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.3292531863206579,
+     "after": 0.3279485542533354
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.3747952853564236,
+     "after": 3.375151870637769
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.8040738066676463,
+     "after": 0.808543196076774
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9841268571997057,
+     "after": 3.98641419240423
+    }
+   ],
+   "writer_prompt_chars": 6999,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task involves creating a milestone in GitLab, and the current page shows a link labeled \"Issues\" within the project navigation.  \nAction: click('Issues'); do not click('Merge requests')  \nEvidence: The expert clicked \"Issues\" to navigate to the issue management section of the project, whereas the model mistakenly clicked \"Merge requests\".",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 6.734654110868696,
+     "alpha": 0.009000000000000008,
+     "scoring_loss_before": 21.929939116967812,
+     "scoring_loss_after": 21.863082219465827,
+     "reduction": 0.060215461113962476,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 2,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.010000000000000009,
+     "alpha_unseen": 0.010000000000000009,
+     "alpha_rule": 0.009000000000000008,
+     "reduction_all": 0.060215461113962476,
+     "reduction_unseen_per_step": 0.0023808964913840215,
+     "unseen_steps": 10,
+     "eligible": true,
+     "greedy": {
+      "moved": 6,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task involves creating a milestone, and the model is at the step of navigating to the milestones section of a GitLab project.  \nAction: click on the \"Milestones\" link in the navigation section; do not click on unrelated links like \"Merge requests\" or \"Service Desk\".  \nEvidence: The URL changed to \"/-/milestones\" and the page displayed milestone-related content after the expert clicked the milestone link.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.345022220338076,
+     "alpha": 0.009000000000000008,
+     "scoring_loss_before": 21.929939116967812,
+     "scoring_loss_after": 21.906695761041174,
+     "reduction": 0.020937644068254713,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.010000000000000009,
+     "alpha_unseen": 0.010000000000000009,
+     "alpha_rule": 0.009000000000000008,
+     "reduction_all": 0.020937644068254713,
+     "reduction_unseen_per_step": 0.0016394815122968253,
+     "unseen_steps": 10,
+     "eligible": true,
+     "greedy": {
+      "moved": 8,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When filling a textbox for a milestone title, match the exact case and wording specified in the task\nAction: fill with the exact string; do not alter the capitalization or wording\nEvidence: The environment displayed \"StaticText 'Merge All Branches to Main'\" after the correct fill action",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 5.477140029879423,
+     "alpha": 0.009000000000000008,
+     "scoring_loss_before": 21.929939116967812,
+     "scoring_loss_after": 21.875512777322612,
+     "reduction": 0.04901480092709676,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 2,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.010000000000000009,
+     "alpha_unseen": 0.010000000000000009,
+     "alpha_rule": 0.009000000000000008,
+     "reduction_all": 0.04901480092709676,
+     "reduction_unseen_per_step": 0.0015411468481946855,
+     "unseen_steps": 10,
+     "eligible": true,
+     "greedy": {
+      "moved": 7,
+      "fixed": 2,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.009000000000000008,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.2864543326972853,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.4285703693016779,
+    "gitlab:417": 1.7594316208551048,
+    "gitlab:171": 2.3971390519506324
+   },
+   "unseen_loss": {
+    "demos": [
+     "gitlab:417",
+     "gitlab:171"
+    ],
+    "n_steps": 10,
+    "before": 18.893540035655946,
+    "after": 18.869731070742105
+   },
+   "excluded_steps": 0,
+   "taken_steps": 6
+  },
+  {
+   "round": 4,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "g": 0.6910152841086548,
+     "loss": 1.1744634664425377,
+     "action": "click('168')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.39202502276332923
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "g": 0.5993172023528995,
+     "loss": 0.9145851930150197,
+     "action": "click('923')",
+     "wrong_action": "click('574')",
+     "wrong_prob": 0.5993172023528995
+    }
+   ],
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.2864543326972853,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 0.4285703693016779,
+    "gitlab:417": 1.7594316208551048,
+    "gitlab:171": 2.3971390519506324
+   },
+   "line_search_hi": 0.0010000000000000009,
+   "feedback": "Situation: When searching for a merge request related to a specific issue or description, the expert action is to click the relevant search suggestion from the dropdown list.  \nAction: click('menuitem'); not scroll or click unrelated elements  \nEvidence: The environment navigates directly to the merge request page when clicking a relevant search suggestion.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 6.770305474273656,
+   "alpha": 0.0,
+   "scoring_loss_before": 21.86972365585385,
+   "scoring_loss_after": 21.86295812500846,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 2,
+    "off_expert": 2,
+    "of": 17
+   },
+   "alpha_all": 0.0010000000000000009,
+   "alpha_unseen": 0.0,
+   "alpha_rule": 0.0,
+   "reduction_all": 0.0,
+   "reduction_unseen_per_step": 0.0,
+   "unseen_steps": 9,
+   "eligible": false,
+   "greedy": {
+    "moved": 6,
+    "fixed": 1,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 1.372825045605261,
+     "after": 1.3722321609073749
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.6271675395064844,
+     "after": 1.6274687368210699
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.1744634664425377,
+     "after": 1.1736935228443461
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2902365971021323,
+     "after": 3.2873629529016175
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.7810818899310672,
+     "after": 0.7797649190505768
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 0.9145851930150197,
+     "after": 0.911926279083329
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.211891501071826,
+     "after": 4.21206486452276
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.32807873617728495,
+     "after": 0.32827627532722026
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.3751155831009707,
+     "after": 3.3754421200691924
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.8080944670408048,
+     "after": 0.8083617917620707
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9861836368604604,
+     "after": 3.9863645017189024
+    }
+   ],
+   "writer_prompt_chars": 7906,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: When searching for a merge request related to a specific issue or description, the expert action is to click the relevant search suggestion from the dropdown list.  \nAction: click('menuitem'); not scroll or click unrelated elements  \nEvidence: The environment navigates directly to the merge request page when clicking a relevant search suggestion.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 6.770305474273656,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.86295812500846,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 2,
+      "off_expert": 2,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 9,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task requires navigating to a specific merge request listed in search suggestions after entering a search term.  \nAction: Click the relevant menuitem from search suggestions; do not click unrelated or non-actionable elements.  \nEvidence: The expert clicked on the specific merge request listed in the suggestions, and the model incorrectly scrolled or clicked irrelevant elements.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 8.135516226192285,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.861594051187275,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 3,
+      "off_expert": 2,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.007317176305580375,
+     "reduction_unseen_per_step": 6.358271131527242e-05,
+     "unseen_steps": 9,
+     "eligible": false,
+     "greedy": {
+      "moved": 7,
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When searching for a merge request, the search results include a relevant merge request title containing the search term.  \nAction: click on the relevant merge request; do not click on irrelevant or unrelated elements.  \nEvidence: The URL changed to the specific merge request page after clicking the correct item.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 5.062772894777728,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.864665043298835,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 1,
+      "off_expert": 2,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 9,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.2864543326972853,
+   "excluded_steps": 2,
+   "taken_steps": 6
+  },
+  {
+   "round": 5,
+   "B": [
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "g": 0.5542934339042163,
+     "loss": 0.8080944670408048,
+     "action": "scroll(0, 500)",
+     "wrong_action": "click('314')",
+     "wrong_prob": 0.24001483505120635
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "g": 0.5420896653606029,
+     "loss": 0.7810818899310672,
+     "action": "fill('816', '404 link')",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.37270509424315734
+    }
+   ],
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.2864543326972853,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 0.4285703693016779,
+    "gitlab:417": 1.7594316208551048,
+    "gitlab:171": 2.3971390519506324
+   },
+   "line_search_hi": 0.0010000000000000009,
+   "feedback": "Situation: A searchbox for \"Search GitLab\" is focused and has a search input, and there are search results available with relevant merge requests  \nAction: click('menuitem with search result'); do not scroll  \nEvidence: The environment responded with new content showing the search result for \"update or remove 404 links\" as a clickable menuitem after the search was filled",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 8.175418732252986,
+   "alpha": 0.0,
+   "scoring_loss_before": 21.86972365585385,
+   "scoring_loss_after": 21.861553800628364,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 3,
+    "off_expert": 2,
+    "of": 17
+   },
+   "alpha_all": 0.0010000000000000009,
+   "alpha_unseen": 0.0010000000000000009,
+   "alpha_rule": 0.0009000000000000008,
+   "reduction_all": 0.007353370476728571,
+   "reduction_unseen_per_step": 5.5139532166721085e-05,
+   "unseen_steps": 7,
+   "eligible": false,
+   "greedy": {
+    "moved": 8,
+    "fixed": 1,
+    "broke": 1,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 1.372825045605261,
+     "after": 1.3724753225799415
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.6271675395064844,
+     "after": 1.627088417462519
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.1744634664425377,
+     "after": 1.1735796535816203
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2902365971021323,
+     "after": 3.2869153144005736
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.7810818899310672,
+     "after": 0.7793124548962865
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 0.9145851930150197,
+     "after": 0.9119259990676806
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.211891501071826,
+     "after": 4.21199595616381
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.32807873617728495,
+     "after": 0.32833978693020793
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.3751155831009707,
+     "after": 3.375171534820794
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.8080944670408048,
+     "after": 0.8083634474639079
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9861836368604604,
+     "after": 3.9863859132610258
+    }
+   ],
+   "writer_prompt_chars": 7914,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A searchbox for \"Search GitLab\" is focused and has a search input, and there are search results available with relevant merge requests  \nAction: click('menuitem with search result'); do not scroll  \nEvidence: The environment responded with new content showing the search result for \"update or remove 404 links\" as a clickable menuitem after the search was filled",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 8.175418732252986,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.861553800628364,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 3,
+      "off_expert": 2,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.007353370476728571,
+     "reduction_unseen_per_step": 5.5139532166721085e-05,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 8,
+      "fixed": 1,
+      "broke": 1,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The user needs to search for a merge request or repository by name and must select a relevant result from a search menu.  \nAction: fill the searchbox and click the relevant menuitem; do not scroll or click unrelated elements.  \nEvidence: After filling the searchbox with \"404 link,\" the page displayed a menuitem \"update or remove 404 links\" which was selected.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 8.763007600134168,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.860968774042963,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 2,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.007880124999463334,
+     "reduction_unseen_per_step": 0.00016625193081308356,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 10,
+      "fixed": 2,
+      "broke": 2,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When the task involves searching or filtering for a specific item in a list or page with pagination or hidden content  \nAction: fill(<searchbox>); do not scroll  \nEvidence: The environment displayed additional search results after filling the searchbox but did not show new content when scrolled.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 8.6036185473468,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.861127475696307,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 2,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.007737231627260144,
+     "reduction_unseen_per_step": 0.00015359689690562308,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 5,
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.2864543326972853,
+   "excluded_steps": 4,
+   "taken_steps": 6
+  },
+  {
+   "round": 6,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "g": 0.2796936966922823,
+     "loss": 0.32807873617728495,
+     "action": "fill('1079', '@Roshanjossey')",
+     "wrong_action": "fill('1079', '@Roshanjossey Thank you')",
+     "wrong_prob": 0.16964443681722408
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('349')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:417"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.2864543326972853,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 0.4285703693016779,
+    "gitlab:417": 1.7594316208551048,
+    "gitlab:171": 2.3971390519506324
+   },
+   "line_search_hi": 0.0010000000000000009,
+   "feedback": "Situation: When replying in a merge request comment section and the task is to reply \"Thank you\" only if the author has responded, but the model adds it unconditionally  \nAction: Fill the comment with only the required response; do not add extra text like \"Thank you\" unless explicitly instructed  \nEvidence: The expert filled the comment field with only \"@Roshanjossey\", without adding \"Thank you\" to it.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.7213989797212768,
+   "alpha": 0.0,
+   "scoring_loss_before": 21.86972365585385,
+   "scoring_loss_after": 21.86700561893126,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 1,
+    "off_expert": 1,
+    "of": 17
+   },
+   "alpha_all": 0.0010000000000000009,
+   "alpha_unseen": 0.0,
+   "alpha_rule": 0.0,
+   "reduction_all": 0.0,
+   "reduction_unseen_per_step": 0.0,
+   "unseen_steps": 2,
+   "eligible": false,
+   "greedy": {
+    "moved": 6,
+    "fixed": 2,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 1.372825045605261,
+     "after": 1.372968849851158
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.6271675395064844,
+     "after": 1.6273760865903166
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.1744634664425377,
+     "after": 1.1734749809972749
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2902365971021323,
+     "after": 3.2899958637416606
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.7810818899310672,
+     "after": 0.779846290684999
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 0.9145851930150197,
+     "after": 0.9138918298857356
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.211891501071826,
+     "after": 4.211218603683348
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.32807873617728495,
+     "after": 0.3274184701086975
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.3751155831009707,
+     "after": 3.3754715148094596
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.8080944670408048,
+     "after": 0.808982295000043
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9861836368604604,
+     "after": 3.9863608335785674
+    }
+   ],
+   "writer_prompt_chars": 8788,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: When replying in a merge request comment section and the task is to reply \"Thank you\" only if the author has responded, but the model adds it unconditionally  \nAction: Fill the comment with only the required response; do not add extra text like \"Thank you\" unless explicitly instructed  \nEvidence: The expert filled the comment field with only \"@Roshanjossey\", without adding \"Thank you\" to it.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.7213989797212768,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.86700561893126,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 2,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 2,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: When replying in a merge request comment box and the task is to check if the author responded and either thank them or ping them, look for the specific mention of the author in the comment section before acting.  \nAction: Use a simple '@username' to ping if no prior response is noted; do not add unnecessary text like \"Thank you\" without confirmation.  \nEvidence: The comment section had no prior response from the author, so a ping was appropriate and sufficient.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.726852284684691,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.866999381379877,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 1,
+      "off_expert": 2,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 2,
+     "eligible": false,
+     "greedy": {
+      "moved": 5,
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The task requires responding to a merge request, and the author has already responded; the response should be a simple acknowledgment or reminder.  \nAction: Fill the comment box with a mention (@username); do not add extra text like \"Thank you\" unless explicitly required.  \nEvidence: The expert's action resulted in the comment box containing only the mention '@Roshanjossey'.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 3.6725628387472775,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.866054267544335,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 2,
+     "eligible": false,
+     "greedy": {
+      "moved": 8,
+      "fixed": 2,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.2864543326972853,
+   "excluded_steps": 6,
+   "taken_steps": 6
+  },
+  {
+   "round": 7,
+   "B": [
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('601')",
+     "wrong_action": null,
+     "wrong_prob": null
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "fill('607', '2044-03-15')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.2864543326972853,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 0.4285703693016779,
+    "gitlab:417": 1.7594316208551048,
+    "gitlab:171": 2.3971390519506324
+   },
+   "line_search_hi": 0.0010000000000000009,
+   "feedback": "Situation: A new milestone is being created and the task requires specifying a title for the milestone  \nAction: Fill the 'Title' textbox with the milestone name; Do not skip or leave the title unfilled  \nEvidence: The page redirected to a new milestone creation page with the heading 'New Milestone' and a required textbox labeled 'Title' upon clicking 'New milestone'",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 1.664338472284868,
+   "alpha": 0.0,
+   "scoring_loss_before": 21.86972365585385,
+   "scoring_loss_after": 21.86806054514503,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": -1,
+    "to_expert": 0,
+    "off_expert": 1,
+    "of": 17
+   },
+   "alpha_all": 0.0010000000000000009,
+   "alpha_unseen": 0.0010000000000000009,
+   "alpha_rule": 0.0009000000000000008,
+   "reduction_all": 0.0014969101271375962,
+   "reduction_unseen_per_step": 1.8228478248616398e-05,
+   "unseen_steps": 10,
+   "eligible": false,
+   "greedy": {
+    "moved": 6,
+    "fixed": 1,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 1.372825045605261,
+     "after": 1.3722745792244901
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.6271675395064844,
+     "after": 1.6262573285811182
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.1744634664425377,
+     "after": 1.1738575451120377
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2902365971021323,
+     "after": 3.2903879286529283
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.7810818899310672,
+     "after": 0.7810548656150016
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 0.9145851930150197,
+     "after": 0.9141938107265976
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.211891501071826,
+     "after": 4.2120043674322405
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.32807873617728495,
+     "after": 0.32792669613606645
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.3751155831009707,
+     "after": 3.375252502296476
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.8080944670408048,
+     "after": 0.8084333304711412
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9861836368604604,
+     "after": 3.98641759089693
+    }
+   ],
+   "writer_prompt_chars": 7499,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A new milestone is being created and the task requires specifying a title for the milestone  \nAction: Fill the 'Title' textbox with the milestone name; Do not skip or leave the title unfilled  \nEvidence: The page redirected to a new milestone creation page with the heading 'New Milestone' and a required textbox labeled 'Title' upon clicking 'New milestone'",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.664338472284868,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.86806054514503,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.0014969101271375962,
+     "reduction_unseen_per_step": 1.8228478248616398e-05,
+     "unseen_steps": 10,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: When creating a milestone, the task title, start date, and due date must be filled in sequentially in the new milestone form.  \nAction: Fill the title first, then the start date, and finally the due date; do not skip or reorder these required fields.  \nEvidence: The environment accepted the title and date inputs in sequence and displayed the new milestone form as updated.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.3495165876255593,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.867375847844183,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.002113180972642681,
+     "reduction_unseen_per_step": 0.00015823326401402936,
+     "unseen_steps": 10,
+     "eligible": false,
+     "greedy": {
+      "moved": 5,
+      "fixed": 2,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When creating a milestone in GitLab and the milestone title has already been set, the next required action is to input the start and due dates.  \nAction: fill('textbox', 'date'); avoid clicking or navigating away  \nEvidence: After setting the title, the expert filled the start date textbox, which had a placeholder indicating it was for the start date.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 4.157227128086714,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.86556944455951,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.003739061571284452,
+     "reduction_unseen_per_step": 0.00020543495689686608,
+     "unseen_steps": 10,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.2864543326972853,
+   "excluded_steps": 8,
+   "taken_steps": 6
+  },
+  {
+   "round": 8,
+   "B": [
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "fill('613', '2044-03-30')",
+     "wrong_action": null,
+     "wrong_prob": null
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('692')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "gitlab:593"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.2864543326972853,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 0.4285703693016779,
+    "gitlab:417": 1.7594316208551048,
+    "gitlab:171": 2.3971390519506324
+   },
+   "line_search_hi": 0.0010000000000000009,
+   "feedback": "Situation: A form field labeled \"Due Date\" is being filled with a future date to define the end of a milestone  \nAction: fill(\"Due Date\", <value>); do not assume the field is not present or not interactive  \nEvidence: The environment accepted the date value and reflected it as the current value of the textbox after the fill action",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 3.38625291789218,
+   "alpha": 0.0,
+   "scoring_loss_before": 21.86972365585385,
+   "scoring_loss_after": 21.866340322783397,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 17
+   },
+   "alpha_all": 0.0010000000000000009,
+   "alpha_unseen": 0.0010000000000000009,
+   "alpha_rule": 0.0009000000000000008,
+   "reduction_all": 0.00304526252551085,
+   "reduction_unseen_per_step": 0.00027786434347945035,
+   "unseen_steps": 10,
+   "eligible": false,
+   "greedy": {
+    "moved": 8,
+    "fixed": 1,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 1.372825045605261,
+     "after": 1.3723205197221267
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.6271675395064844,
+     "after": 1.6273758285901703
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.1744634664425377,
+     "after": 1.1730871565292298
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2902365971021323,
+     "after": 3.2903451456521964
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.7810818899310672,
+     "after": 0.7797210117315949
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 0.9145851930150197,
+     "after": 0.9138888134427146
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.211891501071826,
+     "after": 4.211893793554064
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.32807873617728495,
+     "after": 0.32772840018644156
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.3751155831009707,
+     "after": 3.375365767946142
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.8080944670408048,
+     "after": 0.8082008671592402
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9861836368604604,
+     "after": 3.9864130182694772
+    }
+   ],
+   "writer_prompt_chars": 7631,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A form field labeled \"Due Date\" is being filled with a future date to define the end of a milestone  \nAction: fill(\"Due Date\", <value>); do not assume the field is not present or not interactive  \nEvidence: The environment accepted the date value and reflected it as the current value of the textbox after the fill action",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 3.38625291789218,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.866340322783397,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.00304526252551085,
+     "reduction_unseen_per_step": 0.00027786434347945035,
+     "unseen_steps": 10,
+     "eligible": false,
+     "greedy": {
+      "moved": 8,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: A textbox with \"Use the arrow keys to pick a date\" is focused and the task includes a date range  \nAction: fill the textbox with the correct date; do not skip to the next step before confirming the date is set  \nEvidence: The environment updated the textbox with the correct due date after filling it with \"2044-03-30\".",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.760608141548593,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.867965254029595,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.0015827601788558354,
+     "reduction_unseen_per_step": 0.0001783669615090133,
+     "unseen_steps": 10,
+     "eligible": false,
+     "greedy": {
+      "moved": 7,
+      "fixed": 2,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The model needs to interact with a \"Create milestone\" form where both start and due dates are required before submission.  \nAction: Fill in both the start and due date textboxes before clicking the submit button; do not submit the form before both dates are set.  \nEvidence: The due date textbox had an associated focused static text response after filling, and the button click failed with a timeout after both fields were filled but before submission.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.318421680105164,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.86840669563664,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.0011853957374761137,
+     "reduction_unseen_per_step": 9.221208100491651e-05,
+     "unseen_steps": 10,
+     "eligible": false,
+     "greedy": {
+      "moved": 4,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.2864543326972853,
+   "excluded_steps": 10,
+   "taken_steps": 6
+  },
+  {
+   "round": 9,
+   "B": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('157')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "gitlab:417"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "gitlab:171",
+     "gitlab:417",
+     "gitlab:593"
+    ],
+    "n_steps": 17
+   },
+   "mean_loss": 1.2864543326972853,
+   "top1_rate": 0.5294117647058824,
+   "per_demo_loss": {
+    "gitlab:593": 0.4285703693016779,
+    "gitlab:417": 1.7594316208551048,
+    "gitlab:171": 2.3971390519506324
+   },
+   "line_search_hi": 0.0010000000000000009,
+   "feedback": "Situation: When tasked with navigating to a merge request for review, and the page shows multiple navigation links under \"Merge requests\" with a specific call-to-action like \"Review requests for you\".  \nAction: click on the navigation link related to review requests; do not click on generic or unrelated links.  \nEvidence: The environment responded by displaying a page focused on merge requests for review, showing the clicked link was the correct choice.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 5.734288830453892,
+   "alpha": 0.0,
+   "scoring_loss_before": 21.86972365585385,
+   "scoring_loss_after": 21.863993558139754,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 17
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 1,
+    "off_expert": 1,
+    "of": 17
+   },
+   "alpha_all": 0.0010000000000000009,
+   "alpha_unseen": 0.0010000000000000009,
+   "alpha_rule": 0.0009000000000000008,
+   "reduction_all": 0.005157465229803648,
+   "reduction_unseen_per_step": 9.63681579266604e-05,
+   "unseen_steps": 9,
+   "eligible": false,
+   "greedy": {
+    "moved": 6,
+    "fixed": 1,
+    "broke": 0,
+    "of": 17
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 1.372825045605261,
+     "after": 1.3714052560900114
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.6271675395064844,
+     "after": 1.6276677089717853
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.1744634664425377,
+     "after": 1.1712741503073438
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2902365971021323,
+     "after": 3.290222943019784
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 0.7810818899310672,
+     "after": 0.7801392772705595
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 0.9145851930150197,
+     "after": 0.913835955999167
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.211891501071826,
+     "after": 4.212010164555939
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 0.32807873617728495,
+     "after": 0.32808835871764563
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 3.3751155831009707,
+     "after": 3.3751155924766882
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 0.8080944670408048,
+     "after": 0.8078910024503649
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 3.9861836368604604,
+     "after": 3.9863431482804605
+    }
+   ],
+   "writer_prompt_chars": 4552,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: When tasked with navigating to a merge request for review, and the page shows multiple navigation links under \"Merge requests\" with a specific call-to-action like \"Review requests for you\".  \nAction: click on the navigation link related to review requests; do not click on generic or unrelated links.  \nEvidence: The environment responded by displaying a page focused on merge requests for review, showing the clicked link was the correct choice.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 5.734288830453892,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.863993558139754,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0010000000000000009,
+     "alpha_rule": 0.0009000000000000008,
+     "reduction_all": 0.005157465229803648,
+     "reduction_unseen_per_step": 9.63681579266604e-05,
+     "unseen_steps": 9,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task requires finding a merge request to review, and the page displays a list of navigation options including merge requests with counts of review requests.  \nAction: Click on the 'Merge requests' link that indicates review requests for the user; do not search or navigate elsewhere.  \nEvidence: After clicking 'Merge requests', the content updated to show navigation options including 'Review requests for you 5', indicating progress toward the correct merge request.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.5608895369497113,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.867166453162223,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 1,
+      "off_expert": 2,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 9,
+     "eligible": false,
+     "greedy": {
+      "moved": 3,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The task involves navigating to a merge request review from the dashboard, and the current page shows a list of options including merge requests with a count of items to review.  \nAction: click('Merge requests') in the navigation menu; avoid clicking on other menu items like Issues or To-Do List.  \nEvidence: The URL did not change after clicking, but the page content indicated the 'Merge requests' section was activated with sub-links.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.0913431742031245,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.86972365585385,
+     "scoring_loss_after": 21.867633610658782,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 17
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 17
+     },
+     "alpha_all": 0.0010000000000000009,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 9,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 1,
+      "broke": 0,
+      "of": 17
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.2864543326972853,
+   "excluded_steps": 11,
+   "taken_steps": 6
+  }
+ ],
+ "started_utc": "2026-12-15T11:22:24.537581+00:00",
+ "policy": "think",
+ "completed_utc": "2026-12-15T14:50:21.567771+00:00",
+ "final": {
+  "mean_step_loss": 1.2864543326972853,
+  "top1_rate": 0.5294117647058824,
+  "n_feedbacks": 3,
+  "rounds": 9,
+  "stop": "no candidate step left",
+  "alpha_zero_rounds": 0.6666666666666666,
+  "alpha_at_1": 0.0,
+  "alpha_between": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 11,
+  "taken_steps": 6,
+  "alpha_sum": 0.999,
+  "t0": {
+   "mean_step_loss_before": 9.803521000125825,
+   "mean_step_loss": 7.230868398782348,
+   "top1_rate_before": 0.4117647058823529,
+   "top1_rate": 0.5882352941176471
+  }
+ },
+ "llm_stats": {
+  "requests": 17881,
+  "sequences": 12663,
+  "prompt_tokens": 70168809,
+  "tokenize_calls": 23348,
+  "cached_tokens": 69871168,
+  "cache_fallbacks": 1430,
+  "warmups": 3788,
+  "reused_positions": 12519,
+  "chat_calls": 979,
+  "chat_prompt_tokens": 4649413,
+  "chat_completion_tokens": 321854,
+  "complete_calls": 17,
+  "boundary_moved": 0
+ }
+}
