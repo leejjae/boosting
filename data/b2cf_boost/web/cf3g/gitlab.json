@@ -1,0 +1,851 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "variant": "crossfit",
+ "env": "webarena",
+ "group": "gitlab",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "gitlab:593",
+  "gitlab:417",
+  "gitlab:171"
+ ],
+ "params": {
+  "n_demos": 3,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "clip": 0.3333333333333333,
+  "alpha_sum_cap": 1.0,
+  "min_gain": 0.001,
+  "candidates": 3,
+  "adopt": "per-step reduction",
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "score_unit": "held-out demonstration",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.9253878868015681,
+  "top1_rate": 0.35294117647058826,
+  "n_steps": 17,
+  "per_demo": {
+   "gitlab:593": {
+    "mean_loss": 0.7946216255307014,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 3.209453849210443,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 1.959758545752269,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 0.2490060675939481,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 0.1441329161582499,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "gitlab:417": {
+    "mean_loss": 2.696113490778635,
+    "top1_rate": 0.125,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": 2.091660199079325,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 2,
+      "loss": 3.2958331733798736,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 3,
+      "loss": 3.2958367477754225,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": 3.0360298807022055,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 5,
+      "loss": 3.583439477771428,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 6,
+      "loss": 3.295806488178961,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 7,
+      "loss": 2.970301959341863,
+      "top1": false,
+      "n_cands": 8
+     }
+    ]
+   },
+   "gitlab:171": {
+    "mean_loss": 2.8001673853413367,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 1.2058856160102338,
+      "top1": false,
+      "n_cands": 11
+     },
+     {
+      "t": 1,
+      "loss": 4.394449154672439,
+      "top1": false,
+      "n_cands": 9
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "The expert consistently navigates the GitLab interface using its task-specific elements such as 'Issues', 'Merge requests', and 'Milestones', prioritizing direct interaction with relevant features. When creating or searching for items, the expert fills required fields accurately and moves forward systematically without unnecessary scrolling. The model should prefer actions that directly engage with task-related components rather than general navigation.",
+   "alpha": 0.3333333333333333,
+   "round": 1,
+   "scored_demo": "gitlab:171",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:417"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "When navigating the interface, always prioritize scrolling to explore content before interacting with elements, especially when searching for specific items or performing tasks that require detailed inspection. The expert often scrolls to ensure visibility and context, which helps avoid errors and unnecessary actions. Use scrolling as the default strategy when the most relevant element is not immediately obvious.",
+   "alpha": 0.3333333333333333,
+   "round": 2,
+   "scored_demo": "gitlab:593",
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "When in doubt, prioritize actions that directly contribute to task completion, such as creating or navigating to relevant features like milestones for organizing tasks. On ambiguous steps, especially involving text input, prefer concise and accurate phrasing that matches the intended purpose. Always confirm that actions align with the overall task goal rather than focusing on less relevant sections like merge requests when creating milestones.",
+   "alpha": 0.3333333333333333,
+   "round": 3,
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean_loss": 1.9253878868015681,
+   "top1_rate": 0.35294117647058826,
+   "per_demo_loss": {
+    "gitlab:593": 0.7946216255307014,
+    "gitlab:417": 2.696113490778635,
+    "gitlab:171": 2.8001673853413367
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "gitlab:593",
+     "read_demos": [
+      "gitlab:417",
+      "gitlab:171"
+     ],
+     "feedback": "When interacting in this environment, the expert often needs to search for specific items by name and then perform actions on them, even when scrolling is available. The model should prioritize clicking relevant links or text boxes to progress, rather than defaulting to scrolling. The task usually requires precise interaction with elements related to the current goal, not just general exploration.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3963,
+     "n_scored_steps": 7,
+     "check": 2.8642413631782215,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 6.447356906796962,
+     "scoring_loss_after": 5.606361543016824,
+     "reduction": 0.840995363780138,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 0.12014219482573399,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "gitlab:417",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:171"
+     ],
+     "feedback": "The expert tends to follow direct paths by selecting interface elements that align with the task's goal, even when alternative routes exist. When entering information, the expert prioritizes accuracy and consistency, often opting for exact phrasing over variations. In navigating or responding, the expert favors actions that are functionally relevant to the current task rather than exploratory or ambiguous ones.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3560,
+     "n_scored_steps": 8,
+     "check": 0.8665110165315132,
+     "alpha": 0.2641911506652832,
+     "scoring_loss_before": 23.10331036397219,
+     "scoring_loss_after": 22.988624765595233,
+     "reduction": 0.11468559837695835,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 8
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 8
+     },
+     "grown_class_sets": 5,
+     "reduction_per_step": 0.014335699797119794,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "gitlab:171",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:417"
+     ],
+     "feedback": "The expert consistently navigates the GitLab interface using its task-specific elements such as 'Issues', 'Merge requests', and 'Milestones', prioritizing direct interaction with relevant features. When creating or searching for items, the expert fills required fields accurately and moves forward systematically without unnecessary scrolling. The model should prefer actions that directly engage with task-related components rather than general navigation.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3932,
+     "n_scored_steps": 2,
+     "check": 1.1324932037442403,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 6.19585716971608,
+     "scoring_loss_after": 5.915712628680726,
+     "reduction": 0.28014454103535336,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 2
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.14007227051767668,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    }
+   ],
+   "scored_demo": "gitlab:171",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:417"
+   ],
+   "feedback": "The expert consistently navigates the GitLab interface using its task-specific elements such as 'Issues', 'Merge requests', and 'Milestones', prioritizing direct interaction with relevant features. When creating or searching for items, the expert fills required fields accurately and moves forward systematically without unnecessary scrolling. The model should prefer actions that directly engage with task-related components rather than general navigation.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3932,
+   "n_scored_steps": 2,
+   "check": 1.1324932037442403,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 6.19585716971608,
+   "scoring_loss_after": 5.915712628680726,
+   "reduction": 0.28014454103535336,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 2
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 2
+   },
+   "grown_class_sets": 2,
+   "reduction_per_step": 0.14007227051767668,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "gitlab:171"
+    ],
+    "n_steps": 2
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:171",
+     "t": 0,
+     "before": 1.2905823912776495,
+     "after": 1.132857968791651
+    },
+    {
+     "demo": "gitlab:171",
+     "t": 1,
+     "before": 4.90527477843843,
+     "after": 4.782854659889075
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 15,
+    "before": 28.9849015543418,
+    "after": 26.559590360508373
+   },
+   "mean_loss_after": 1.9103119405405355,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.7467413612809715,
+    "gitlab:417": 2.6665501039426966,
+    "gitlab:171": 2.957856314340363
+   }
+  },
+  {
+   "round": 2,
+   "mean_loss": 1.9103119405405355,
+   "top1_rate": 0.35294117647058826,
+   "per_demo_loss": {
+    "gitlab:593": 0.7467413612809715,
+    "gitlab:417": 2.6665501039426966,
+    "gitlab:171": 2.957856314340363
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "gitlab:593",
+     "read_demos": [
+      "gitlab:417",
+      "gitlab:171"
+     ],
+     "feedback": "When navigating the interface, always prioritize scrolling to explore content before interacting with elements, especially when searching for specific items or performing tasks that require detailed inspection. The expert often scrolls to ensure visibility and context, which helps avoid errors and unnecessary actions. Use scrolling as the default strategy when the most relevant element is not immediately obvious.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3897,
+     "n_scored_steps": 7,
+     "check": 3.914181164794818,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 5.428907951987907,
+     "scoring_loss_after": 4.287171232998437,
+     "reduction": 1.1417367189894696,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.16310524556992423,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "gitlab:417",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:171"
+     ],
+     "feedback": "In this environment, the expert often selects actions related to project organization and milestone creation through direct navigation rather than merge requests. When creating milestones, the expert prioritizes exact wording for clarity and consistency, even if slight variations are available. The expert also tends to input precise date values and complete forms methodically, preferring accuracy over speed.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3440,
+     "n_scored_steps": 8,
+     "check": 2.955631611422586,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 21.83352723486094,
+     "scoring_loss_after": 21.193767057923093,
+     "reduction": 0.6397601769378483,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 8
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 8
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 0.07997002211723103,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "gitlab:171",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:417"
+     ],
+     "feedback": "In this environment, navigating to merge requests and creating milestones are central actions that require precise use of project-specific interfaces. The expert tends to rely on direct navigation to relevant sections (e.g., Milestones or Merge Requests) and interacts with form elements carefully, ensuring correctness in naming and dates. When uncertain, scrolling is a fallback, but completing the task often requires engaging directly with targeted elements rather than general page navigation.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3986,
+     "n_scored_steps": 2,
+     "check": 0.5037700074200662,
+     "alpha": 0.29070329666137695,
+     "scoring_loss_before": 6.117801935014491,
+     "scoring_loss_after": 6.042134558995102,
+     "reduction": 0.07566737601938911,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 2
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.037833688009694555,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "gitlab:593",
+   "read_demos": [
+    "gitlab:417",
+    "gitlab:171"
+   ],
+   "feedback": "When navigating the interface, always prioritize scrolling to explore content before interacting with elements, especially when searching for specific items or performing tasks that require detailed inspection. The expert often scrolls to ensure visibility and context, which helps avoid errors and unnecessary actions. Use scrolling as the default strategy when the most relevant element is not immediately obvious.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3897,
+   "n_scored_steps": 7,
+   "check": 3.914181164794818,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 5.428907951987907,
+   "scoring_loss_after": 4.287171232998437,
+   "reduction": 1.1417367189894696,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 7
+   },
+   "grown_class_sets": 1,
+   "reduction_per_step": 0.16310524556992423,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "gitlab:593"
+    ],
+    "n_steps": 7
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:593",
+     "t": 0,
+     "before": 3.3250715639759276,
+     "after": 2.2689986958902937
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 3,
+     "before": 1.7995560425972308,
+     "after": 1.793780380523945
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 4,
+     "before": 0.19778394509429006,
+     "after": 0.14141418613498774
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 5,
+     "before": 0.10649640032045865,
+     "after": 0.0829779704492115
+    },
+    {
+     "demo": "gitlab:593",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 10,
+    "before": 27.896567071341735,
+    "after": 27.4676657134911
+   },
+   "mean_loss_after": 1.8679315850876201,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.612453033285491,
+    "gitlab:417": 2.7353698752064775,
+    "gitlab:171": 2.7923533559196416
+   }
+  },
+  {
+   "round": 3,
+   "mean_loss": 1.8679315850876201,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.612453033285491,
+    "gitlab:417": 2.7353698752064775,
+    "gitlab:171": 2.7923533559196416
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "gitlab:593",
+     "read_demos": [
+      "gitlab:417",
+      "gitlab:171"
+     ],
+     "feedback": "When navigating GitLab, the expert often scrolls to find elements or navigate the page, especially when the model mispredicts actions like clicking or typing. Scrolling is a reliable way to explore or reach elements that are not immediately in view. Use scrolling as a fallback when the intended element is not yet accessible or visible.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3633,
+     "n_scored_steps": 7,
+     "check": 1.9967917245647344,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 4.322841795007877,
+     "scoring_loss_after": 3.787399255515336,
+     "reduction": 0.5354425394925406,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.07649179135607723,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "gitlab:417",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:171"
+     ],
+     "feedback": "When in doubt, prioritize actions that directly contribute to task completion, such as creating or navigating to relevant features like milestones for organizing tasks. On ambiguous steps, especially involving text input, prefer concise and accurate phrasing that matches the intended purpose. Always confirm that actions align with the overall task goal rather than focusing on less relevant sections like merge requests when creating milestones.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3176,
+     "n_scored_steps": 8,
+     "check": 3.982292470694135,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 22.765698377036024,
+     "scoring_loss_after": 21.758850515786627,
+     "reduction": 1.0068478612493976,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 8
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 8
+     },
+     "grown_class_sets": 5,
+     "reduction_per_step": 0.1258559826561747,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "gitlab:171",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:417"
+     ],
+     "feedback": "In this environment, the expert often navigates directly to the correct interface using link labels that clearly describe the destination, preferring clarity over shortcuts or menu options. When completing tasks, the expert prioritizes precise text input that matches required formatting, rather than variations that might appear semantically similar. The model should favor actions that align with the explicit structure and labeling of the GitLab interface.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3986,
+     "n_scored_steps": 2,
+     "check": -1.1494230882766743,
+     "alpha": 0.0,
+     "scoring_loss_before": 5.724182293416893,
+     "scoring_loss_after": 5.724182293416893,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 2
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "feedback": "When in doubt, prioritize actions that directly contribute to task completion, such as creating or navigating to relevant features like milestones for organizing tasks. On ambiguous steps, especially involving text input, prefer concise and accurate phrasing that matches the intended purpose. Always confirm that actions align with the overall task goal rather than focusing on less relevant sections like merge requests when creating milestones.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3176,
+   "n_scored_steps": 8,
+   "check": 3.982292470694135,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 22.765698377036024,
+   "scoring_loss_after": 21.758850515786627,
+   "reduction": 1.0068478612493976,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 8
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 8
+   },
+   "grown_class_sets": 5,
+   "reduction_per_step": 0.1258559826561747,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "gitlab:417"
+    ],
+    "n_steps": 8
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": 0.12058370187532282,
+     "after": 0.1335571388573776
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.6939465785684173,
+     "after": 1.2600619896600018
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.1678885692052434,
+     "after": 2.8579808839893435
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 3.2489732363423545,
+     "after": 3.205707135762586
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 2.128559338410251,
+     "after": 1.552600824659818
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.134191115581714,
+     "after": 4.084449535309317
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 4.210325740236872,
+     "after": 4.095589999954785
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 4.061230096815847,
+     "after": 4.5689030075934
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 9,
+    "before": 10.209551932205077,
+    "after": 10.184560940535093
+   },
+   "mean_loss_after": 1.8790242033130422,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.5960058379268908,
+    "gitlab:417": 2.7198563144733283,
+    "gitlab:171": 3.006260037523428
+   }
+  }
+ ],
+ "started_utc": "2026-12-15T05:48:58.388587+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 3.6470588235294117,
+  "mean_final": 6.235294117647059
+ },
+ "completed_utc": "2026-12-15T07:45:33.582286+00:00",
+ "final": {
+  "mean_step_loss": 1.8790242033130422,
+  "top1_rate": 0.47058823529411764,
+  "n_feedbacks": 3,
+  "rounds": 3,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_sum": 1.0,
+  "bound": {
+   "clip": 3,
+   "cap": 0,
+   "interior": 0
+  },
+  "alpha_at_clip": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 0,
+  "t0": {
+   "mean_step_loss_before": 10.135871699565307,
+   "mean_step_loss": 9.088591047014878,
+   "top1_rate_before": 0.35294117647058826,
+   "top1_rate": 0.4117647058823529
+  }
+ },
+ "llm_stats": {
+  "requests": 12178,
+  "sequences": 9653,
+  "prompt_tokens": 55716471,
+  "tokenize_calls": 8686,
+  "cached_tokens": 55408608,
+  "cache_fallbacks": 1205,
+  "warmups": 1320,
+  "reused_positions": 75698,
+  "chat_calls": 128,
+  "chat_prompt_tokens": 575132,
+  "chat_completion_tokens": 58884,
+  "complete_calls": 17,
+  "boundary_moved": 0
+ },
+ "seconds": 7441.3
+}

@@ -1,0 +1,881 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "variant": "crossfit",
+ "env": "webarena",
+ "group": "gitlab",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "gitlab:593",
+  "gitlab:417",
+  "gitlab:171"
+ ],
+ "params": {
+  "n_demos": 3,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "clip": 0.3333333333333333,
+  "alpha_sum_cap": 1.0,
+  "candidates": 3,
+  "adopt": "per-step reduction",
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "score_unit": "held-out demonstration",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.9203160924868536,
+  "top1_rate": 0.4117647058823529,
+  "n_steps": 17,
+  "per_demo": {
+   "gitlab:593": {
+    "mean_loss": 0.7560601245145769,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 3.2389067233816577,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 2.053514148220381,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "gitlab:417": {
+    "mean_loss": 2.8318310188849836,
+    "top1_rate": 0.125,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": 1.7132859357026886,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 2,
+      "loss": 3.2958217504399596,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 3,
+      "loss": 3.295836611923487,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": 2.877874625613762,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 3.560364082297307,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 6,
+      "loss": 3.923882360046468,
+      "top1": false,
+      "n_cands": 6
+     },
+     {
+      "t": 7,
+      "loss": 3.9875827850561953,
+      "top1": false,
+      "n_cands": 6
+     }
+    ]
+   },
+   "gitlab:171": {
+    "mean_loss": 2.3491522747973024,
+    "top1_rate": 0.5,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.8916420598242848,
+      "top1": true,
+      "n_cands": 7
+     },
+     {
+      "t": 1,
+      "loss": 3.8066624897703196,
+      "top1": false,
+      "n_cands": 5
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "The expert often clicks on links related to project management features like milestones and issues rather than other sections. They tend to use precise and descriptive titles when creating new items. When completing form-based tasks, the expert enters information such as dates accurately and completes all required fields before submitting.",
+   "alpha": 0.3333333333333333,
+   "round": 1,
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "In this environment, the expert tends to follow the most direct and task-specific navigation path, often using the left sidebar for project configuration actions. When creating or managing structured items like milestones, the expert focuses on filling required fields with clear, concise labels and accurate dates. The model should prioritize actions that align with the immediate task goal rather than general exploration.",
+   "alpha": 0.3333333333333333,
+   "round": 2,
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "In this environment, the expert tends to prioritize actions that directly align with the task's goal, even if they aren't the most prominent or frequently used options. When creating or organizing tasks, the expert often navigates through structured workflows by following clear labels and required fields. The expert prefers completing forms accurately and methodically, especially when dealing with required inputs like titles and dates.",
+   "alpha": 0.3333333333333333,
+   "round": 3,
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean_loss": 1.9203160924868536,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.7560601245145769,
+    "gitlab:417": 2.8318310188849836,
+    "gitlab:171": 2.3491522747973024
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "gitlab:593",
+     "read_demos": [
+      "gitlab:417",
+      "gitlab:171"
+     ],
+     "feedback": "When navigating tasks, prioritize clicking on relevant links to directly access needed content rather than scrolling or searching, and interact with UI elements that move the task forward with purpose. The expert tends to engage with specific objects like comment boxes or repository links to accomplish the goal efficiently. Consistently, actions are taken with the intention of resolving the task in as few steps as possible.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3764,
+     "n_scored_steps": 7,
+     "check": 2.5765822383914747,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 6.150246071386059,
+     "scoring_loss_after": 5.372855784929624,
+     "reduction": 0.777390286456435,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 0.11105575520806214,
+     "bound": "clip",
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "gitlab:417",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:171"
+     ],
+     "feedback": "The expert often clicks on links related to project management features like milestones and issues rather than other sections. They tend to use precise and descriptive titles when creating new items. When completing form-based tasks, the expert enters information such as dates accurately and completes all required fields before submitting.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3186,
+     "n_scored_steps": 8,
+     "check": 7.3253840324226225,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 23.572446210696437,
+     "scoring_loss_after": 21.33025280941588,
+     "reduction": 2.2421934012805558,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 8
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 8
+     },
+     "grown_class_sets": 4,
+     "reduction_per_step": 0.28027417516006947,
+     "bound": "clip",
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "gitlab:171",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:417"
+     ],
+     "feedback": "When navigating tasks in the environment, the expert consistently prioritizes actions directly related to the task’s goal, such as using specific features like \"Merge requests\" or \"Milestones\" rather than general navigation. The expert also tends to make precise, minimal actions—such as filling in exact required fields—without unnecessary scrolling. This suggests that in this environment, direct and purposeful interaction with relevant UI elements yields more reliable outcomes.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4107,
+     "n_scored_steps": 2,
+     "check": 0.3133009755808399,
+     "alpha": 0.2006227175394694,
+     "scoring_loss_before": 4.8857940151341595,
+     "scoring_loss_after": 4.854799735236512,
+     "reduction": 0.030994279897647026,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 2
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.015497139948823513,
+     "bound": "interior",
+     "chosen": false
+    }
+   ],
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "feedback": "The expert often clicks on links related to project management features like milestones and issues rather than other sections. They tend to use precise and descriptive titles when creating new items. When completing form-based tasks, the expert enters information such as dates accurately and completes all required fields before submitting.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3186,
+   "n_scored_steps": 8,
+   "check": 7.3253840324226225,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 23.572446210696437,
+   "scoring_loss_after": 21.33025280941588,
+   "reduction": 2.2421934012805558,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 8
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 8
+   },
+   "grown_class_sets": 4,
+   "reduction_per_step": 0.28027417516006947,
+   "bound": "clip",
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "gitlab:417"
+    ],
+    "n_steps": 8
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.816781902063145,
+     "after": 1.469924364791511
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.2958217504399596,
+     "after": 3.275813443630902
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 3.295836611923487,
+     "after": 2.4474035566417327
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 2.877874625613762,
+     "after": 1.8920714943736971
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.114841214237367,
+     "after": 4.1010589361130645
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 4.029081701523687,
+     "after": 4.042063148738199
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 4.14220840489503,
+     "after": 4.101917865126774
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 9,
+    "before": 10.708899519903147,
+    "after": 10.402752566937583
+   },
+   "mean_loss_after": 1.8666473750796155,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.76573184254353,
+    "gitlab:417": 2.666281601176985,
+    "gitlab:171": 2.5213148345664362
+   }
+  },
+  {
+   "round": 2,
+   "mean_loss": 1.8666473750796155,
+   "top1_rate": 0.4117647058823529,
+   "per_demo_loss": {
+    "gitlab:593": 0.76573184254353,
+    "gitlab:417": 2.666281601176985,
+    "gitlab:171": 2.5213148345664362
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "gitlab:593",
+     "read_demos": [
+      "gitlab:417",
+      "gitlab:171"
+     ],
+     "feedback": "When navigating tasks in this environment, prioritize directly interacting with relevant UI elements such as links and textboxes rather than scrolling or searching unless explicitly necessary. The expert tends to quickly locate and act on task-specific components without unnecessary movement. Focus on actions that contribute directly to completing the goal at hand.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3764,
+     "n_scored_steps": 7,
+     "check": 1.717987917913237,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 5.6556230963817615,
+     "scoring_loss_after": 5.152331030768747,
+     "reduction": 0.5032920656130146,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.07189886651614495,
+     "bound": "clip",
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "gitlab:417",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:171"
+     ],
+     "feedback": "In this environment, the expert tends to follow the most direct and task-specific navigation path, often using the left sidebar for project configuration actions. When creating or managing structured items like milestones, the expert focuses on filling required fields with clear, concise labels and accurate dates. The model should prioritize actions that align with the immediate task goal rather than general exploration.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3186,
+     "n_scored_steps": 8,
+     "check": 6.104874125029514,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 22.108191659107952,
+     "scoring_loss_after": 20.291469300267913,
+     "reduction": 1.816722358840039,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 8
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 8
+     },
+     "grown_class_sets": 4,
+     "reduction_per_step": 0.22709029485500487,
+     "bound": "clip",
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "gitlab:171",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:417"
+     ],
+     "feedback": "In this environment, the expert consistently uses the most direct and relevant navigation paths to accomplish tasks, often favoring section-specific links over general search or scroll actions. When creating or modifying structured elements like milestones, precise naming and correct date formatting are prioritized. The expert tends to interact with clearly labeled UI components, such as \"Create milestone\" buttons, rather than less specific or alternative actions.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4107,
+     "n_scored_steps": 2,
+     "check": 0.029159195225839124,
+     "alpha": 0.012058417002360025,
+     "scoring_loss_before": 5.195569006566856,
+     "scoring_loss_after": 5.195393176990793,
+     "reduction": 0.0001758295760634354,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 2
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 8.79147880317177e-05,
+     "bound": "interior",
+     "chosen": false
+    }
+   ],
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "feedback": "In this environment, the expert tends to follow the most direct and task-specific navigation path, often using the left sidebar for project configuration actions. When creating or managing structured items like milestones, the expert focuses on filling required fields with clear, concise labels and accurate dates. The model should prioritize actions that align with the immediate task goal rather than general exploration.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3186,
+   "n_scored_steps": 8,
+   "check": 6.104874125029514,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 22.108191659107952,
+   "scoring_loss_after": 20.291469300267913,
+   "reduction": 1.816722358840039,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 8
+   },
+   "edge": {
+    "value": 2,
+    "to_expert": 2,
+    "off_expert": 0,
+    "of": 8
+   },
+   "grown_class_sets": 4,
+   "reduction_per_step": 0.22709029485500487,
+   "bound": "clip",
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "gitlab:417"
+    ],
+    "n_steps": 8
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.4699243647915112,
+     "after": 1.2716114829009875
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.567261181365698,
+     "after": 3.549178460560274
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 2.4474035566417327,
+     "after": 1.7685871942061808
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 2.1523042012539437,
+     "after": 1.21396528166817
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.232701683021555,
+     "after": 4.209037584393759
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 4.042063148738199,
+     "after": 4.074060627629812
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 4.196533523295309,
+     "after": 4.20502866890873
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 9,
+    "before": 10.887154433657054,
+    "after": 10.157494019133843
+   },
+   "mean_loss_after": 1.791115489376574,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.6820594952242713,
+    "gitlab:417": 2.536433662533489,
+    "gitlab:171": 2.6915387762819707
+   }
+  },
+  {
+   "round": 3,
+   "mean_loss": 1.791115489376574,
+   "top1_rate": 0.35294117647058826,
+   "per_demo_loss": {
+    "gitlab:593": 0.6820594952242713,
+    "gitlab:417": 2.536433662533489,
+    "gitlab:171": 2.6915387762819707
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "gitlab:593",
+     "read_demos": [
+      "gitlab:417",
+      "gitlab:171"
+     ],
+     "feedback": "When navigating GitLab, prioritize actions that directly relate to the current task rather than general exploration like scrolling or clicking unrelated links. Focus on elements that contribute to task completion, such as entering search terms, commenting, or interacting with merge requests. The expert often interacts with UI elements that provide or modify information relevant to the task goal.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3833,
+     "n_scored_steps": 7,
+     "check": 1.2266581877548621,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 4.8315147905837454,
+     "scoring_loss_after": 4.595782225533659,
+     "reduction": 0.23573256505008633,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.033676080721440904,
+     "bound": "clip",
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "gitlab:417",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:171"
+     ],
+     "feedback": "In this environment, the expert tends to prioritize actions that directly align with the task's goal, even if they aren't the most prominent or frequently used options. When creating or organizing tasks, the expert often navigates through structured workflows by following clear labels and required fields. The expert prefers completing forms accurately and methodically, especially when dealing with required inputs like titles and dates.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3229,
+     "n_scored_steps": 8,
+     "check": 5.309894605552097,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 20.87193376774732,
+     "scoring_loss_after": 19.427900686411093,
+     "reduction": 1.4440330813362259,
+     "top1": {
+      "fixed": 2,
+      "broke": 0,
+      "of": 8
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 8
+     },
+     "grown_class_sets": 4,
+     "reduction_per_step": 0.18050413516702823,
+     "bound": "clip",
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "gitlab:171",
+     "read_demos": [
+      "gitlab:593",
+      "gitlab:417"
+     ],
+     "feedback": "When navigating the GitLab interface, the expert tends to focus on direct actions that align closely with the task’s goal, such as using the \"Merge requests\" section for review-related tasks or the \"Milestones\" section for planning. The expert prefers to complete tasks methodically by following the most direct path, avoiding unnecessary scrolling or navigation to unrelated items. Accurate use of naming and formatting is emphasized, especially when creating new entries or leaving comments.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4133,
+     "n_scored_steps": 2,
+     "check": -1.1748233311061504,
+     "alpha": 0.0,
+     "scoring_loss_before": 5.687247582103227,
+     "scoring_loss_after": 5.687247582103227,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 2
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 2
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "gitlab:417",
+   "read_demos": [
+    "gitlab:593",
+    "gitlab:171"
+   ],
+   "feedback": "In this environment, the expert tends to prioritize actions that directly align with the task's goal, even if they aren't the most prominent or frequently used options. When creating or organizing tasks, the expert often navigates through structured workflows by following clear labels and required fields. The expert prefers completing forms accurately and methodically, especially when dealing with required inputs like titles and dates.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 3229,
+   "n_scored_steps": 8,
+   "check": 5.309894605552097,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 20.87193376774732,
+   "scoring_loss_after": 19.427900686411093,
+   "reduction": 1.4440330813362259,
+   "top1": {
+    "fixed": 2,
+    "broke": 0,
+    "of": 8
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 8
+   },
+   "grown_class_sets": 4,
+   "reduction_per_step": 0.18050413516702823,
+   "bound": "clip",
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "gitlab:417"
+    ],
+    "n_steps": 8
+   },
+   "scoring_steps": [
+    {
+     "demo": "gitlab:417",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 1,
+     "before": 1.3772882991077753,
+     "after": 1.1459706742188462
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 2,
+     "before": 3.549178460560274,
+     "after": 3.503640895061836
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 3,
+     "before": 1.7685871942061808,
+     "after": 1.229174971552212
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 4,
+     "before": 1.21396528166817,
+     "after": 0.5409677814349282
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 5,
+     "before": 4.3218111128342285,
+     "after": 4.307983478746897
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 6,
+     "before": 4.217141333126612,
+     "after": 4.255483330323152
+    },
+    {
+     "demo": "gitlab:417",
+     "t": 7,
+     "before": 4.423962086244079,
+     "after": 4.444679555073219
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 9,
+    "before": 10.63019654988856,
+    "after": 10.879323584505805
+   },
+   "mean_loss_after": 1.782777898289229,
+   "per_demo_loss_after": {
+    "gitlab:593": 0.6434560315633727,
+    "gitlab:417": 2.4284875858013866,
+    "gitlab:171": 3.1875656817810976
+   }
+  }
+ ],
+ "started_utc": "2026-12-15T02:27:20.043042+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 3.0588235294117645,
+  "mean_final": 5.117647058823529
+ },
+ "completed_utc": "2026-12-15T03:22:55.762609+00:00",
+ "final": {
+  "mean_step_loss": 1.782777898289229,
+  "top1_rate": 0.47058823529411764,
+  "n_feedbacks": 3,
+  "rounds": 3,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_sum": 1.0,
+  "bound": {
+   "clip": 3,
+   "cap": 0,
+   "interior": 0
+  },
+  "alpha_at_clip": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 0,
+  "t0": {
+   "mean_step_loss_before": 10.529910999148242,
+   "mean_step_loss": 8.014014416630586,
+   "top1_rate_before": 0.35294117647058826,
+   "top1_rate": 0.4117647058823529
+  }
+ },
+ "llm_stats": {
+  "requests": 9231,
+  "sequences": 7113,
+  "prompt_tokens": 40494355,
+  "tokenize_calls": 6611,
+  "cached_tokens": 40292208,
+  "cache_fallbacks": 824,
+  "warmups": 1294,
+  "reused_positions": 14822,
+  "chat_calls": 121,
+  "chat_prompt_tokens": 533575,
+  "chat_completion_tokens": 53377,
+  "complete_calls": 17,
+  "boundary_moved": 0
+ },
+ "seconds": 3538.6
+}
