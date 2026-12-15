@@ -1,0 +1,616 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "variant": "crossfit",
+ "env": "webarena",
+ "group": "shopping_admin",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping_admin:185",
+  "shopping_admin:677",
+  "shopping_admin:203"
+ ],
+ "params": {
+  "n_demos": 3,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "clip": 1.0,
+  "alpha_sum_cap": 1.0,
+  "min_gain": 0.001,
+  "candidates": 3,
+  "adopt": "per-step reduction",
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "score_unit": "held-out demonstration",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 0.8229574150214974,
+  "top1_rate": 0.7333333333333333,
+  "n_steps": 15,
+  "per_demo": {
+   "shopping_admin:185": {
+    "mean_loss": 1.2736440923647145,
+    "top1_rate": 0.5714285714285714,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.18232162185139505,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 0.2916907051827103,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": 2.9631860341176255,
+      "top1": false,
+      "n_cands": 7
+     },
+     {
+      "t": 4,
+      "loss": 0.9785006150710068,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 6,
+      "loss": 4.499809670330265,
+      "top1": false,
+      "n_cands": 10
+     }
+    ]
+   },
+   "shopping_admin:677": {
+    "mean_loss": 0.1076961641746866,
+    "top1_rate": 1.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 0.538480820873433,
+      "top1": true,
+      "n_cands": 4
+     },
+     {
+      "t": 3,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "shopping_admin:203": {
+    "mean_loss": 0.9634572526320083,
+    "top1_rate": 0.6666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 2.890371757896025,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "The expert systematically applies filters to narrow down results before taking action, ensuring precision in identifying the correct elements. When interacting with inventory or sales data, the expert focuses on setting exact numerical criteria, such as quantity or date ranges, to locate the desired entries. This environment requires careful use of filter options and attention to detail in input values to achieve accurate outcomes.",
+   "alpha": 0.6408333778381348,
+   "round": 1,
+   "scored_demo": "shopping_admin:677",
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "bound": "interior",
+   "line_search_hi": 1.0
+  },
+  {
+   "text": "The expert tends to perform precise filtering and direct navigation to find specific data, prioritizing accuracy over exploration. When completing tasks, the expert often fills in exact values as needed and applies filters before retrieving information. Actions such as clicking filters or sending final answers are reserved for moments when the correct data is confirmed or clearly visible.",
+   "alpha": 0.35916662216186523,
+   "round": 2,
+   "scored_demo": "shopping_admin:677",
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "bound": "cap",
+   "line_search_hi": 0.35916662216186523
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean_loss": 0.8229574150214974,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.2736440923647145,
+    "shopping_admin:677": 0.1076961641746866,
+    "shopping_admin:203": 0.9634572526320083
+   },
+   "line_search_hi": 1.0,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping_admin:185",
+     "read_demos": [
+      "shopping_admin:677",
+      "shopping_admin:203"
+     ],
+     "feedback": "In this environment, the expert often directly accesses the required information without applying filters when the needed data is readily visible in the default view. Applying filters is typically reserved for narrowing down specific subsets of data when the default view does not show the necessary items. Look for the most direct path to the needed information before taking actions that modify the current view.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2208,
+     "n_scored_steps": 7,
+     "check": -0.8923318986340643,
+     "alpha": 0.0,
+     "scoring_loss_before": 9.817100005178531,
+     "scoring_loss_after": 9.817100005178531,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 7
+     },
+     "grown_class_sets": 7,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping_admin:677",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:203"
+     ],
+     "feedback": "The expert systematically applies filters to narrow down results before taking action, ensuring precision in identifying the correct elements. When interacting with inventory or sales data, the expert focuses on setting exact numerical criteria, such as quantity or date ranges, to locate the desired entries. This environment requires careful use of filter options and attention to detail in input values to achieve accurate outcomes.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2893,
+     "n_scored_steps": 5,
+     "check": 0.8658577195660151,
+     "alpha": 0.6408333778381348,
+     "scoring_loss_before": 0.5546639295156044,
+     "scoring_loss_after": 0.3044240833582033,
+     "reduction": 0.2502398461574011,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.050047969231480215,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping_admin:203",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:677"
+     ],
+     "feedback": "When filtering or searching for specific data, the expert applies necessary constraints directly through available form elements rather than assuming results. If a textbox or combobox allows setting conditions like quantity or status, the expert fills or selects appropriately before applying filters. The expert prioritizes using interface controls in the intended, systematic order to ensure accurate results.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3024,
+     "n_scored_steps": 3,
+     "check": 9.696410341319881e-14,
+     "alpha": 1.0,
+     "scoring_loss_before": 2.890371757896025,
+     "scoring_loss_after": 2.8903717578959283,
+     "reduction": 9.681144774731365e-14,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 3.2270482582437886e-14,
+     "bound": "clip",
+     "below_min_gain": true,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping_admin:677",
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "feedback": "The expert systematically applies filters to narrow down results before taking action, ensuring precision in identifying the correct elements. When interacting with inventory or sales data, the expert focuses on setting exact numerical criteria, such as quantity or date ranges, to locate the desired entries. This environment requires careful use of filter options and attention to detail in input values to achieve accurate outcomes.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 2893,
+   "n_scored_steps": 5,
+   "check": 0.8658577195660151,
+   "alpha": 0.6408333778381348,
+   "scoring_loss_before": 0.5546639295156044,
+   "scoring_loss_after": 0.3044240833582033,
+   "reduction": 0.2502398461574011,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 5
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 5
+   },
+   "grown_class_sets": 1,
+   "reduction_per_step": 0.050047969231480215,
+   "bound": "interior",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping_admin:677"
+    ],
+    "n_steps": 5
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.5546639295156044,
+     "after": 0.3044240833582033
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.6408333778381348,
+   "read_loss": {
+    "n_steps": 10,
+    "before": 12.10889966821442,
+    "after": 12.237617272900716
+   },
+   "mean_loss_after": 0.8361360904172612,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.3353207878578013,
+    "shopping_admin:677": 0.06088481667164066,
+    "shopping_admin:203": 0.9634572526320362
+   }
+  },
+  {
+   "round": 2,
+   "mean_loss": 0.8361360904172612,
+   "top1_rate": 0.7333333333333333,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.3353207878578013,
+    "shopping_admin:677": 0.06088481667164066,
+    "shopping_admin:203": 0.9634572526320362
+   },
+   "line_search_hi": 0.35916662216186523,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping_admin:185",
+     "read_demos": [
+      "shopping_admin:677",
+      "shopping_admin:203"
+     ],
+     "feedback": "When filtering or refining results, the expert typically applies filters by selecting relevant options before interacting with the list. Even when a filter seems unnecessary, it is often a deliberate step to ensure the correct data is displayed. Actions involving comboboxes or filters are critical for preparing the view for subsequent steps.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2208,
+     "n_scored_steps": 7,
+     "check": -2.0691133181795545,
+     "alpha": 0.0,
+     "scoring_loss_before": 9.697574261451432,
+     "scoring_loss_after": 9.697574261451432,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping_admin:677",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:203"
+     ],
+     "feedback": "The expert tends to perform precise filtering and direct navigation to find specific data, prioritizing accuracy over exploration. When completing tasks, the expert often fills in exact values as needed and applies filters before retrieving information. Actions such as clicking filters or sending final answers are reserved for moments when the correct data is confirmed or clearly visible.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2909,
+     "n_scored_steps": 5,
+     "check": 0.1320523629553334,
+     "alpha": 0.35916662216186523,
+     "scoring_loss_before": 0.3744136372754622,
+     "scoring_loss_after": 0.34305601543419917,
+     "reduction": 0.031357621841263006,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.006271524368252601,
+     "bound": "cap",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping_admin:203",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:677"
+     ],
+     "feedback": "When filtering or searching for specific conditions, the expert directly inputs exact values (like quantities or statuses) into the appropriate fields rather than using approximations or decimal placeholders. The expert prefers to apply filters using the most relevant controls in the interface, such as textboxes for numerical criteria and comboboxes for status selections. The goal is always to narrow results efficiently to retrieve precise information.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3040,
+     "n_scored_steps": 3,
+     "check": 1.4633741749234524e-14,
+     "alpha": 0.35916662216186523,
+     "scoring_loss_before": 2.8903717578961086,
+     "scoring_loss_after": 2.8903717578961032,
+     "reduction": 5.329070518200751e-15,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 1.7763568394002505e-15,
+     "bound": "cap",
+     "below_min_gain": true,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping_admin:677",
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "feedback": "The expert tends to perform precise filtering and direct navigation to find specific data, prioritizing accuracy over exploration. When completing tasks, the expert often fills in exact values as needed and applies filters before retrieving information. Actions such as clicking filters or sending final answers are reserved for moments when the correct data is confirmed or clearly visible.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 2909,
+   "n_scored_steps": 5,
+   "check": 0.1320523629553334,
+   "alpha": 0.35916662216186523,
+   "scoring_loss_before": 0.3744136372754622,
+   "scoring_loss_after": 0.34305601543419917,
+   "reduction": 0.031357621841263006,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 5
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 5
+   },
+   "grown_class_sets": 2,
+   "reduction_per_step": 0.006271524368252601,
+   "bound": "cap",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping_admin:677"
+    ],
+    "n_steps": 5
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 0.3114301896557463,
+     "after": 0.24992292937546304
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": 0.06298344761971589,
+     "after": 0.09313308605873613
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.35916662216186523,
+   "read_loss": {
+    "n_steps": 10,
+    "before": 12.981181557706405,
+    "after": 13.913082094755582
+   },
+   "mean_loss_after": 0.9504092073459856,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.5192924349318788,
+    "shopping_admin:677": 0.06861120308683984,
+    "shopping_admin:203": 1.0926783500774768
+   }
+  }
+ ],
+ "started_utc": "2026-12-15T05:13:01.011969+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 2.533333333333333,
+  "mean_final": 3.466666666666667
+ },
+ "completed_utc": "2026-12-15T05:48:34.973595+00:00",
+ "final": {
+  "mean_step_loss": 0.9504092073459856,
+  "top1_rate": 0.7333333333333333,
+  "n_feedbacks": 2,
+  "rounds": 2,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_sum": 1.0,
+  "bound": {
+   "clip": 0,
+   "cap": 1,
+   "interior": 1
+  },
+  "alpha_at_clip": 0.0,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 0,
+  "t0": {
+   "mean_step_loss_before": 7.937286736845616,
+   "mean_step_loss": 7.444370461839019,
+   "top1_rate_before": 0.6666666666666666,
+   "top1_rate": 0.7333333333333333
+  }
+ },
+ "llm_stats": {
+  "requests": 4388,
+  "sequences": 3336,
+  "prompt_tokens": 23984893,
+  "tokenize_calls": 3844,
+  "cached_tokens": 23901360,
+  "cache_fallbacks": 292,
+  "warmups": 760,
+  "reused_positions": 6050,
+  "chat_calls": 86,
+  "chat_prompt_tokens": 508254,
+  "chat_completion_tokens": 36710,
+  "complete_calls": 15,
+  "boundary_moved": 0
+ },
+ "seconds": 2496.9
+}

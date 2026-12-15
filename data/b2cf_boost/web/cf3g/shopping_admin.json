@@ -1,0 +1,849 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "variant": "crossfit",
+ "env": "webarena",
+ "group": "shopping_admin",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping_admin:185",
+  "shopping_admin:677",
+  "shopping_admin:203"
+ ],
+ "params": {
+  "n_demos": 3,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "clip": 0.3333333333333333,
+  "alpha_sum_cap": 1.0,
+  "min_gain": 0.001,
+  "candidates": 3,
+  "adopt": "per-step reduction",
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "score_unit": "held-out demonstration",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.0876931122826632,
+  "top1_rate": 0.6666666666666666,
+  "n_steps": 15,
+  "per_demo": {
+   "shopping_admin:185": {
+    "mean_loss": 1.8408735803824372,
+    "top1_rate": 0.42857142857142855,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 0.18232187761245208,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 0.05720232691329701,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": 3.570052537498743,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 4,
+      "loss": 2.89037173101394,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 2.8903297236342995,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 6,
+      "loss": 3.295836866004329,
+      "top1": false,
+      "n_cands": 3
+     }
+    ]
+   },
+   "shopping_admin:677": {
+    "mean_loss": 0.10778197273336607,
+    "top1_rate": 1.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 0.5389098636668304,
+      "top1": true,
+      "n_cands": 4
+     },
+     {
+      "t": 3,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 4,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "shopping_admin:203": {
+    "mean_loss": 0.9634572526320185,
+    "top1_rate": 0.6666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": 2.8903717578960557,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "In this environment, the expert often directly accesses the required information without applying filters when the needed data is readily visible in the default view. Applying filters is typically reserved for narrowing down specific conditions. The model should prioritize looking for immediate results before engaging filtering actions.",
+   "alpha": 0.3333333333333333,
+   "round": 1,
+   "scored_demo": "shopping_admin:185",
+   "read_demos": [
+    "shopping_admin:677",
+    "shopping_admin:203"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "When certain elements appear to be ignored or overlooked by the model, the expert often interacts with them to set necessary filters or configure views before retrieving the desired information. In this environment, it is important to configure the display and filtering options first to ensure accurate results. This step is essential even if the immediate effect of such actions is not obvious.",
+   "alpha": 0.3333333333333333,
+   "round": 2,
+   "scored_demo": "shopping_admin:677",
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "When performing tasks, the expert typically interacts with the interface through filters and options to refine results rather than relying on manual scrolling or inspection. Actions such as selecting specific statuses (e.g., \"Processing\") are key to narrowing down information efficiently. Pay close attention to interactive elements like comboboxes and filter buttons as they often lead to the next logical step.",
+   "alpha": 0.3333333333333333,
+   "round": 3,
+   "scored_demo": "shopping_admin:185",
+   "read_demos": [
+    "shopping_admin:677",
+    "shopping_admin:203"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean_loss": 1.0876931122826632,
+   "top1_rate": 0.6666666666666666,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.8408735803824372,
+    "shopping_admin:677": 0.10778197273336607,
+    "shopping_admin:203": 0.9634572526320185
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping_admin:185",
+     "read_demos": [
+      "shopping_admin:677",
+      "shopping_admin:203"
+     ],
+     "feedback": "In this environment, the expert often directly accesses the required information without applying filters when the needed data is readily visible in the default view. Applying filters is typically reserved for narrowing down specific conditions. The model should prioritize looking for immediate results before engaging filtering actions.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2208,
+     "n_scored_steps": 7,
+     "check": 2.4224008259443157,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 14.432741275291258,
+     "scoring_loss_after": 13.926311823349872,
+     "reduction": 0.5064294519413863,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 7
+     },
+     "grown_class_sets": 5,
+     "reduction_per_step": 0.07234706456305519,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping_admin:677",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:203"
+     ],
+     "feedback": "The expert often completes tasks by applying filters or using interface elements to refine data before taking further actions. When the model is uncertain, it's helpful to consider whether adjusting filters, columns, or other display options is necessary to prepare the view for the next logical step. The expert tends to use these controls systematically before retrieving or reporting information.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2899,
+     "n_scored_steps": 5,
+     "check": 0.9625528990550227,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 0.5389098636668304,
+     "scoring_loss_after": 0.2909057843744782,
+     "reduction": 0.24800407929235213,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 0.049600815858470426,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping_admin:203",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:677"
+     ],
+     "feedback": "The expert often interacts with filters and search options to narrow down results, especially when looking for specific criteria like inventory levels or order statuses. When faced with a relevant filter or column selector, the expert is likely to use it to refine the dataset, rather than focusing on unrelated interface elements. Pay attention to elements related to filtering, as they are key to efficiently navigating and retrieving data in this environment.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3030,
+     "n_scored_steps": 3,
+     "check": 0.12623340072087916,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 3.295836866004239,
+     "scoring_loss_after": 3.258986185501909,
+     "reduction": 0.03685068050232987,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.012283560167443289,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping_admin:185",
+   "read_demos": [
+    "shopping_admin:677",
+    "shopping_admin:203"
+   ],
+   "feedback": "In this environment, the expert often directly accesses the required information without applying filters when the needed data is readily visible in the default view. Applying filters is typically reserved for narrowing down specific conditions. The model should prioritize looking for immediate results before engaging filtering actions.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 2208,
+   "n_scored_steps": 7,
+   "check": 2.4224008259443157,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 14.432741275291258,
+   "scoring_loss_after": 13.926311823349872,
+   "reduction": 0.5064294519413863,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "edge": {
+    "value": -1,
+    "to_expert": 0,
+    "off_expert": 1,
+    "of": 7
+   },
+   "grown_class_sets": 5,
+   "reduction_per_step": 0.07234706456305519,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping_admin:185"
+    ],
+    "n_steps": 7
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.18232187761245208,
+     "after": 0.12487419294898368
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.0571584138423563,
+     "after": 0.08475707624236749
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.09755659559399424,
+     "after": 0.3195251167354795
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 4.1028753472448605,
+     "after": 3.8825159406983007
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 3.2958368275929772,
+     "after": 2.880543621590264
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 2.8903297236342995,
+     "after": 2.890310269492055
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 3.8066624897703196,
+     "after": 3.7437856056424206
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 8,
+    "before": 4.899630946186457,
+    "after": 5.165897547704699
+   },
+   "mean_loss_after": 1.2728139580703048,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 1.9894731176214102,
+    "shopping_admin:677": 0.2933222603862433,
+    "shopping_admin:203": 1.2330954152578275
+   }
+  },
+  {
+   "round": 2,
+   "mean_loss": 1.2728139580703048,
+   "top1_rate": 0.6,
+   "per_demo_loss": {
+    "shopping_admin:185": 1.9894731176214102,
+    "shopping_admin:677": 0.2933222603862433,
+    "shopping_admin:203": 1.2330954152578275
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping_admin:185",
+     "read_demos": [
+      "shopping_admin:677",
+      "shopping_admin:203"
+     ],
+     "feedback": "When interacting with the system, the expert applies filters using the filter controls before attempting to view or retrieve order details. Even when the goal is to inspect a specific order, the expert first sets relevant filters to narrow the dataset. This approach ensures the correct data is displayed before taking further actions.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2259,
+     "n_scored_steps": 7,
+     "check": 0.08987192877079378,
+     "alpha": 0.10844182968139648,
+     "scoring_loss_before": 13.944112629191023,
+     "scoring_loss_after": 13.939351702100168,
+     "reduction": 0.0047609270908548496,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.0006801324415506928,
+     "bound": "interior",
+     "below_min_gain": true,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping_admin:677",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:203"
+     ],
+     "feedback": "When certain elements appear to be ignored or overlooked by the model, the expert often interacts with them to set necessary filters or configure views before retrieving the desired information. In this environment, it is important to configure the display and filtering options first to ensure accurate results. This step is essential even if the immediate effect of such actions is not obvious.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2899,
+     "n_scored_steps": 5,
+     "check": 1.6333339080419016,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 1.5315585021344618,
+     "scoring_loss_after": 1.0928102110995754,
+     "reduction": 0.43874829103488633,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.08774965820697726,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping_admin:203",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:677"
+     ],
+     "feedback": "The expert efficiently navigates the Magento Admin interface by systematically accessing relevant sections and applying filters to narrow results. When encountering elements that allow data refinement, such as comboboxes or filter options, the expert focuses on configuring these to meet the task requirements before proceeding. Pay close attention to interface elements related to filtering and data display — they are essential for isolating the correct information.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3081,
+     "n_scored_steps": 3,
+     "check": -0.00024781235187333936,
+     "alpha": 0.0,
+     "scoring_loss_before": 3.6992862457734823,
+     "scoring_loss_after": 3.6992862457734823,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping_admin:677",
+   "read_demos": [
+    "shopping_admin:185",
+    "shopping_admin:203"
+   ],
+   "feedback": "When certain elements appear to be ignored or overlooked by the model, the expert often interacts with them to set necessary filters or configure views before retrieving the desired information. In this environment, it is important to configure the display and filtering options first to ensure accurate results. This step is essential even if the immediate effect of such actions is not obvious.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 2899,
+   "n_scored_steps": 5,
+   "check": 1.6333339080419016,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 1.5315585021344618,
+   "scoring_loss_after": 1.0928102110995754,
+   "reduction": 0.43874829103488633,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 5
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 5
+   },
+   "grown_class_sets": 1,
+   "reduction_per_step": 0.08774965820697726,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping_admin:677"
+    ],
+    "n_steps": 5
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:677",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 2,
+     "before": 1.3819399116595599,
+     "after": 0.9111040293535604
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 3,
+     "before": 0.06494720020324529,
+     "after": 0.09703479149377564
+    },
+    {
+     "demo": "shopping_admin:677",
+     "t": 4,
+     "before": 0.0846713902716568,
+     "after": 0.08467139025223941
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 10,
+    "before": 17.748053612016687,
+    "after": 17.746792008155033
+   },
+   "mean_loss_after": 1.2559734812836405,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 2.0067846430941056,
+    "shopping_admin:677": 0.2185620422199151,
+    "shopping_admin:203": 1.2330998354987635
+   }
+  },
+  {
+   "round": 3,
+   "mean_loss": 1.2559734812836405,
+   "top1_rate": 0.6666666666666666,
+   "per_demo_loss": {
+    "shopping_admin:185": 2.0067846430941056,
+    "shopping_admin:677": 0.2185620422199151,
+    "shopping_admin:203": 1.2330998354987635
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "shopping_admin:185",
+     "read_demos": [
+      "shopping_admin:677",
+      "shopping_admin:203"
+     ],
+     "feedback": "When performing tasks, the expert typically interacts with the interface through filters and options to refine results rather than relying on manual scrolling or inspection. Actions such as selecting specific statuses (e.g., \"Processing\") are key to narrowing down information efficiently. Pay close attention to interactive elements like comboboxes and filter buttons as they often lead to the next logical step.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2208,
+     "n_scored_steps": 7,
+     "check": 0.49185544103246986,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 14.246141547208502,
+     "scoring_loss_after": 14.123362973456016,
+     "reduction": 0.1227785737524858,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.017539796250355115,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "shopping_admin:677",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:203"
+     ],
+     "feedback": "The expert often needs to apply filters or adjust display settings before retrieving specific data. In tasks involving data filtering, it's important to first configure the relevant columns and apply the necessary filters before proceeding. This environment requires attention to setup steps like these to ensure the correct information is displayed.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 2899,
+     "n_scored_steps": 5,
+     "check": 0.30941260485310623,
+     "alpha": 0.20267248153686523,
+     "scoring_loss_before": 1.107478137730234,
+     "scoring_loss_after": 1.0769725119695683,
+     "reduction": 0.030505625760665733,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 5
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 5
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.006101125152133147,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "shopping_admin:203",
+     "read_demos": [
+      "shopping_admin:185",
+      "shopping_admin:677"
+     ],
+     "feedback": "The expert typically interacts with filtering and column options early to refine the dataset before applying changes. When working with product or order listings, adjusting filters and columns first ensures the view reflects the desired criteria. The model should prioritize these setup actions before finalizing with \"Apply Filters\".",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3030,
+     "n_scored_steps": 3,
+     "check": -5.290295431089543e-05,
+     "alpha": 0.0,
+     "scoring_loss_before": 3.69929950649629,
+     "scoring_loss_after": 3.69929950649629,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 3
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 3
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "shopping_admin:185",
+   "read_demos": [
+    "shopping_admin:677",
+    "shopping_admin:203"
+   ],
+   "feedback": "When performing tasks, the expert typically interacts with the interface through filters and options to refine results rather than relying on manual scrolling or inspection. Actions such as selecting specific statuses (e.g., \"Processing\") are key to narrowing down information efficiently. Pay close attention to interactive elements like comboboxes and filter buttons as they often lead to the next logical step.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 2208,
+   "n_scored_steps": 7,
+   "check": 0.49185544103246986,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 14.246141547208502,
+   "scoring_loss_after": 14.123362973456016,
+   "reduction": 0.1227785737524858,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 7
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 7
+   },
+   "grown_class_sets": 2,
+   "reduction_per_step": 0.017539796250355115,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "shopping_admin:185"
+    ],
+    "n_steps": 7
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping_admin:185",
+     "t": 0,
+     "before": 0.0847571291133808,
+     "after": 0.05715841451105997
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 1,
+     "before": 0.10255788191891024,
+     "after": 0.1282777090383439
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 2,
+     "before": 0.322528259329645,
+     "after": 0.3270428709672973
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 3,
+     "before": 4.0409029289533,
+     "after": 3.9064497998122896
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 4,
+     "before": 2.880543591275555,
+     "after": 2.880538809486513
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 5,
+     "before": 2.8902990679029186,
+     "after": 2.8902953734025583
+    },
+    {
+     "demo": "shopping_admin:185",
+     "t": 6,
+     "before": 3.924552688714793,
+     "after": 3.9335999962379535
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 8,
+    "before": 4.8583186993184935,
+    "after": 4.813146206963452
+   },
+   "mean_loss_after": 1.2624339453612978,
+   "per_demo_loss_after": {
+    "shopping_admin:185": 2.017623281922288,
+    "shopping_admin:677": 0.20580948637891971,
+    "shopping_admin:203": 1.2613662583562846
+   }
+  }
+ ],
+ "started_utc": "2026-12-15T05:12:00.304591+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 1.8666666666666667,
+  "mean_final": 3.8
+ },
+ "completed_utc": "2026-12-15T06:14:53.360581+00:00",
+ "final": {
+  "mean_step_loss": 1.2624339453612978,
+  "top1_rate": 0.6666666666666666,
+  "n_feedbacks": 3,
+  "rounds": 3,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_sum": 1.0,
+  "bound": {
+   "clip": 3,
+   "cap": 0,
+   "interior": 0
+  },
+  "alpha_at_clip": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 0,
+  "t0": {
+   "mean_step_loss_before": 10.938819700665526,
+   "mean_step_loss": 9.265388753230893,
+   "top1_rate_before": 0.6,
+   "top1_rate": 0.6666666666666666
+  }
+ },
+ "llm_stats": {
+  "requests": 4758,
+  "sequences": 3430,
+  "prompt_tokens": 24252623,
+  "tokenize_calls": 4305,
+  "cached_tokens": 24159248,
+  "cache_fallbacks": 413,
+  "warmups": 915,
+  "reused_positions": 4969,
+  "chat_calls": 110,
+  "chat_prompt_tokens": 639686,
+  "chat_completion_tokens": 43982,
+  "complete_calls": 15,
+  "boundary_moved": 0
+ },
+ "seconds": 4075.4
+}

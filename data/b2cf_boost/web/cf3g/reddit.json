@@ -1,0 +1,861 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "variant": "crossfit",
+ "env": "webarena",
+ "group": "reddit",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "reddit:623",
+  "reddit:604",
+  "reddit:583"
+ ],
+ "params": {
+  "n_demos": 3,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "clip": 0.3333333333333333,
+  "alpha_sum_cap": 1.0,
+  "min_gain": 0.001,
+  "candidates": 3,
+  "adopt": "per-step reduction",
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "score_unit": "held-out demonstration",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.7165362617421636,
+  "top1_rate": 0.42105263157894735,
+  "n_steps": 19,
+  "per_demo": {
+   "reddit:623": {
+    "mean_loss": 2.160248035812487,
+    "top1_rate": 0.3333333333333333,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.8902824458305045,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 0.7754710762912154,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 4.390459914314772,
+      "top1": false,
+      "n_cands": 9
+     },
+     {
+      "t": 4,
+      "loss": 4.90527477843843,
+      "top1": false,
+      "n_cands": 15
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "reddit:604": {
+    "mean_loss": 2.439820778747489,
+    "top1_rate": 0.16666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.8903366530090557,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 3.2957370761801186,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 2,
+      "loss": 3.8066624897703196,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 3,
+      "loss": 1.3540661189244836,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 4,
+      "loss": 3.2921223346009567,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "reddit:583": {
+    "mean_loss": 0.7162537265344654,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 1.7910710022824778,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 2.874895978536344,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 0.34780910492243555,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "When completing tasks, ensure that actions are taken in the correct order, particularly when filling out forms—begin with required fields and navigate menus by first selecting before choosing an option. The expert typically interacts with elements based on their role in the task flow, prioritizing creation or selection before final submission. Pay attention to the purpose of each UI component to determine the appropriate sequence of actions.",
+   "alpha": 0.3333333333333333,
+   "round": 1,
+   "scored_demo": "reddit:623",
+   "read_demos": [
+    "reddit:604",
+    "reddit:583"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "The expert prefers precise and specific actions that align closely with the task's intent, even when alternatives seem more likely. In this environment, choosing the most contextually relevant option often requires attention to subtle details rather than general patterns. The model should prioritize accuracy in input, especially when filling text fields or selecting actions related to user intent.",
+   "alpha": 0.3333333333333333,
+   "round": 2,
+   "scored_demo": "reddit:604",
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  },
+  {
+   "text": "The model should prioritize selecting actions that align with the task's goal by considering the most direct and semantically relevant options, especially when creating or submitting content. When filling in text fields, the expert tends to provide detailed and specific descriptions that clearly communicate the purpose and context, rather than using vague or minimal phrasing. The expert also maintains consistency in their interactions, such as accurately completing required fields and following platform conventions.",
+   "alpha": 0.3333333333333333,
+   "round": 3,
+   "scored_demo": "reddit:604",
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "bound": "clip",
+   "line_search_hi": 0.3333333333333333
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean_loss": 1.7165362617421636,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 2.160248035812487,
+    "reddit:604": 2.439820778747489,
+    "reddit:583": 0.7162537265344654
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "reddit:623",
+     "read_demos": [
+      "reddit:604",
+      "reddit:583"
+     ],
+     "feedback": "When completing tasks, ensure that actions are taken in the correct order, particularly when filling out forms—begin with required fields and navigate menus by first selecting before choosing an option. The expert typically interacts with elements based on their role in the task flow, prioritizing creation or selection before final submission. Pay attention to the purpose of each UI component to determine the appropriate sequence of actions.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4026,
+     "n_scored_steps": 6,
+     "check": 3.0306485869246274,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 14.025474803050908,
+     "scoring_loss_after": 13.14291071061174,
+     "reduction": 0.8825640924391678,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 6
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 6
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.14709401540652797,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "reddit:604",
+     "read_demos": [
+      "reddit:623",
+      "reddit:583"
+     ],
+     "feedback": "The expert prioritizes clarity and specificity when interacting with the environment, carefully tailoring inputs to convey precise intent. When creating or submitting content, the expert provides detailed and context-rich text to ensure the purpose is clear to the audience. The model should favor actions that align with creating well-structured and informative posts or pages.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4635,
+     "n_scored_steps": 6,
+     "check": -0.8154197752654947,
+     "alpha": 0.0,
+     "scoring_loss_before": 15.02805496215051,
+     "scoring_loss_after": 15.02805496215051,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 6
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "reddit:583",
+     "read_demos": [
+      "reddit:623",
+      "reddit:604"
+     ],
+     "feedback": "When creating a submission, the expert carefully selects the appropriate forum category and ensures that the title and body clearly convey the request for advice or information. The expert tends to prioritize specific and meaningful content over shortcuts or generic options. In this environment, successful submissions are detailed, thoughtful, and clearly directed to the right community for a relevant response.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4842,
+     "n_scored_steps": 7,
+     "check": -0.32570149750476685,
+     "alpha": 0.0,
+     "scoring_loss_before": 5.013776085741258,
+     "scoring_loss_after": 5.013776085741258,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "reddit:623",
+   "read_demos": [
+    "reddit:604",
+    "reddit:583"
+   ],
+   "feedback": "When completing tasks, ensure that actions are taken in the correct order, particularly when filling out forms—begin with required fields and navigate menus by first selecting before choosing an option. The expert typically interacts with elements based on their role in the task flow, prioritizing creation or selection before final submission. Pay attention to the purpose of each UI component to determine the appropriate sequence of actions.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 4026,
+   "n_scored_steps": 6,
+   "check": 3.0306485869246274,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 14.025474803050908,
+   "scoring_loss_after": 13.14291071061174,
+   "reduction": 0.8825640924391678,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 6
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 6
+   },
+   "grown_class_sets": 2,
+   "reduction_per_step": 0.14709401540652797,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "reddit:623"
+    ],
+    "n_steps": 6
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.8902824458305045,
+     "after": 2.313278810981449
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.7754710762912154,
+     "after": 0.648370245936899
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 5.027002487663822,
+     "after": 4.923003955499901
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 5.332718793265369,
+     "after": 5.258257698193491
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 13,
+    "before": 20.98999491612943,
+    "after": 20.01846206584014
+   },
+   "mean_loss_after": 1.7453354092869409,
+   "per_demo_loss_after": {
+    "reddit:623": 2.1904851184352903,
+    "reddit:604": 2.5505657341463626,
+    "reddit:583": 0.6735810944231381
+   }
+  },
+  {
+   "round": 2,
+   "mean_loss": 1.7453354092869409,
+   "top1_rate": 0.47368421052631576,
+   "per_demo_loss": {
+    "reddit:623": 2.1904851184352903,
+    "reddit:604": 2.5505657341463626,
+    "reddit:583": 0.6735810944231381
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "reddit:623",
+     "read_demos": [
+      "reddit:604",
+      "reddit:583"
+     ],
+     "feedback": "When presented with form-like or submission pages, the expert often fills in or selects required fields directly, even when defaults are available. The expert consistently prioritizes completing the current task’s required inputs before moving forward. Pay attention to the context of the current page and ensure necessary form elements are filled or selected in the correct order.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4026,
+     "n_scored_steps": 6,
+     "check": -0.03273519993844866,
+     "alpha": 0.0,
+     "scoring_loss_before": 13.768849038180395,
+     "scoring_loss_after": 13.768849038180395,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 6
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "reddit:604",
+     "read_demos": [
+      "reddit:623",
+      "reddit:583"
+     ],
+     "feedback": "The expert prefers precise and specific actions that align closely with the task's intent, even when alternatives seem more likely. In this environment, choosing the most contextually relevant option often requires attention to subtle details rather than general patterns. The model should prioritize accuracy in input, especially when filling text fields or selecting actions related to user intent.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4553,
+     "n_scored_steps": 6,
+     "check": 1.1811401654572575,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 15.586052011873006,
+     "scoring_loss_after": 15.27255789875193,
+     "reduction": 0.31349411312107556,
+     "top1": {
+      "fixed": 1,
+      "broke": 0,
+      "of": 6
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 6
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 0.052249018853512595,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "reddit:583",
+     "read_demos": [
+      "reddit:623",
+      "reddit:604"
+     ],
+     "feedback": "When creating a submission, the expert carefully selects an appropriate forum based on the topic and ensures that both the title and body are specific, detailed, and clearly convey the intent of the post. Even when the model is uncertain, the expert consistently chooses actions that align with the goal of the task, such as navigating to the correct submission page or selecting the right category. Pay close attention to the context and intended audience when choosing submission categories and content.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4760,
+     "n_scored_steps": 7,
+     "check": -0.875496040175127,
+     "alpha": 0.0,
+     "scoring_loss_before": 4.772231670480708,
+     "scoring_loss_after": 4.772231670480708,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 7
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "reddit:604",
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "feedback": "The expert prefers precise and specific actions that align closely with the task's intent, even when alternatives seem more likely. In this environment, choosing the most contextually relevant option often requires attention to subtle details rather than general patterns. The model should prioritize accuracy in input, especially when filling text fields or selecting actions related to user intent.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 4553,
+   "n_scored_steps": 6,
+   "check": 1.1811401654572575,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 15.586052011873006,
+   "scoring_loss_after": 15.27255789875193,
+   "reduction": 0.31349411312107556,
+   "top1": {
+    "fixed": 1,
+    "broke": 0,
+    "of": 6
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 6
+   },
+   "grown_class_sets": 3,
+   "reduction_per_step": 0.052249018853512595,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "reddit:604"
+    ],
+    "n_steps": 6
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.510022705463848,
+     "after": 2.5100217623476775
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 4.144923252348646,
+     "after": 4.1411496394541745
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 4.101747853652518,
+     "after": 4.080820164301849
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 1.313109713601881,
+     "after": 1.0066253986983793
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.5162484868061132,
+     "after": 3.533940933949851
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 13,
+    "before": 18.450297485563627,
+    "after": 17.98270583224328
+   },
+   "mean_loss_after": 1.750277038473432,
+   "per_demo_loss_after": {
+    "reddit:623": 2.2071022449132633,
+    "reddit:604": 2.5454263164586552,
+    "reddit:583": 0.6771560518233853
+   }
+  },
+  {
+   "round": 3,
+   "mean_loss": 1.750277038473432,
+   "top1_rate": 0.5263157894736842,
+   "per_demo_loss": {
+    "reddit:623": 2.2071022449132633,
+    "reddit:604": 2.5454263164586552,
+    "reddit:583": 0.6771560518233853
+   },
+   "line_search_hi": 0.3333333333333333,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "reddit:623",
+     "read_demos": [
+      "reddit:604",
+      "reddit:583"
+     ],
+     "feedback": "The expert often interacts with UI elements based on their function and context rather than initial visibility or default focus. When creating or submitting content, the expert follows a structured approach by first providing a title, then a detailed body, and finally selecting the appropriate category. In the environment, selecting the correct forum or category typically requires expanding the dropdown before making a choice.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3894,
+     "n_scored_steps": 6,
+     "check": 0.028072700816009943,
+     "alpha": 0.03359015782674153,
+     "scoring_loss_before": 13.801616762655955,
+     "scoring_loss_after": 13.801146313240327,
+     "reduction": 0.00047044941562823794,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 6
+     },
+     "grown_class_sets": 3,
+     "reduction_per_step": 7.840823593803965e-05,
+     "bound": "interior",
+     "below_min_gain": true,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "reddit:604",
+     "read_demos": [
+      "reddit:623",
+      "reddit:583"
+     ],
+     "feedback": "The model should prioritize selecting actions that align with the task's goal by considering the most direct and semantically relevant options, especially when creating or submitting content. When filling in text fields, the expert tends to provide detailed and specific descriptions that clearly communicate the purpose and context, rather than using vague or minimal phrasing. The expert also maintains consistency in their interactions, such as accurately completing required fields and following platform conventions.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4553,
+     "n_scored_steps": 6,
+     "check": 1.083902970873001,
+     "alpha": 0.3333333333333333,
+     "scoring_loss_before": 15.400426947513413,
+     "scoring_loss_after": 15.124905659421373,
+     "reduction": 0.27552128809204035,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "edge": {
+      "value": 1,
+      "to_expert": 1,
+      "off_expert": 0,
+      "of": 6
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.04592021468200672,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "reddit:583",
+     "read_demos": [
+      "reddit:623",
+      "reddit:604"
+     ],
+     "feedback": "When creating a submission, prioritize providing detailed and specific content that clearly communicates the purpose and context of your post. The expert tends to select submission forums that are directly relevant to the content, even if it requires an extra step. Choosing the correct forum and crafting a thoughtful title and body increases the likelihood of receiving helpful responses.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4628,
+     "n_scored_steps": 7,
+     "check": -1.4736372520928616,
+     "alpha": 0.0,
+     "scoring_loss_before": 4.740092362763697,
+     "scoring_loss_after": 4.740092362763697,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 7
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 0.0,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "reddit:604",
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "feedback": "The model should prioritize selecting actions that align with the task's goal by considering the most direct and semantically relevant options, especially when creating or submitting content. When filling in text fields, the expert tends to provide detailed and specific descriptions that clearly communicate the purpose and context, rather than using vague or minimal phrasing. The expert also maintains consistency in their interactions, such as accurately completing required fields and following platform conventions.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 4553,
+   "n_scored_steps": 6,
+   "check": 1.083902970873001,
+   "alpha": 0.3333333333333333,
+   "scoring_loss_before": 15.400426947513413,
+   "scoring_loss_after": 15.124905659421373,
+   "reduction": 0.27552128809204035,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "edge": {
+    "value": 1,
+    "to_expert": 1,
+    "off_expert": 0,
+    "of": 6
+   },
+   "grown_class_sets": 1,
+   "reduction_per_step": 0.04592021468200672,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "reddit:604"
+    ],
+    "n_steps": 6
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.5100217623476775,
+     "after": 2.5100150138823047
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 4.1411496394541745,
+     "after": 4.193188064962
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 4.208689213063332,
+     "after": 4.192492983677408
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 1.0066253986983793,
+     "after": 0.6714241120752826
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.533940933949851,
+     "after": 3.557785484824378
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 0.3333333333333333,
+   "read_loss": {
+    "n_steps": 13,
+    "before": 18.35706549777206,
+    "after": 18.8642398494299
+   },
+   "mean_loss_after": 1.7889023952026986,
+   "per_demo_loss_after": {
+    "reddit:623": 2.242431559719156,
+    "reddit:604": 2.520817609903562,
+    "reddit:583": 0.7728072130164236
+   }
+  }
+ ],
+ "started_utc": "2026-12-15T05:14:37.368226+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 3.1578947368421053,
+  "mean_final": 6.052631578947368
+ },
+ "completed_utc": "2026-12-15T06:31:18.648825+00:00",
+ "final": {
+  "mean_step_loss": 1.7889023952026986,
+  "top1_rate": 0.47368421052631576,
+  "n_feedbacks": 3,
+  "rounds": 3,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_sum": 1.0,
+  "bound": {
+   "clip": 3,
+   "cap": 0,
+   "interior": 0
+  },
+  "alpha_at_clip": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 0,
+  "t0": {
+   "mean_step_loss_before": 21.55513425845882,
+   "mean_step_loss": 19.984860770815953,
+   "top1_rate_before": 0.3684210526315789,
+   "top1_rate": 0.47368421052631576
+  }
+ },
+ "llm_stats": {
+  "requests": 13166,
+  "sequences": 10807,
+  "prompt_tokens": 25293048,
+  "tokenize_calls": 9278,
+  "cached_tokens": 24926752,
+  "cache_fallbacks": 1064,
+  "warmups": 1295,
+  "reused_positions": 59858,
+  "chat_calls": 143,
+  "chat_prompt_tokens": 379562,
+  "chat_completion_tokens": 62062,
+  "complete_calls": 19,
+  "boundary_moved": 0
+ },
+ "seconds": 5060.6
+}

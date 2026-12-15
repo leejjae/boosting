@@ -1,0 +1,441 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "variant": "crossfit",
+ "env": "webarena",
+ "group": "reddit",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "reddit:623",
+  "reddit:604",
+  "reddit:583"
+ ],
+ "params": {
+  "n_demos": 3,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "clip": 1.0,
+  "alpha_sum_cap": 1.0,
+  "min_gain": 0.001,
+  "candidates": 3,
+  "adopt": "per-step reduction",
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "score_unit": "held-out demonstration",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.81669739184189,
+  "top1_rate": 0.42105263157894735,
+  "n_steps": 19,
+  "per_demo": {
+   "reddit:623": {
+    "mean_loss": 2.1355491112936065,
+    "top1_rate": 0.5,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.8902646887656216,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 0.34219147388321486,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 4.675563726674373,
+      "top1": false,
+      "n_cands": 12
+     },
+     {
+      "t": 4,
+      "loss": 4.90527477843843,
+      "top1": false,
+      "n_cands": 15
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "reddit:604": {
+    "mean_loss": 2.6306211980279106,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.890342795815759,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 2.890165276348588,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 2.8903717578961645,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": 2.888724202813005,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 3.2797537709425897,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 5,
+      "loss": 0.9443693843513585,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   },
+   "reddit:583": {
+    "mean_loss": 0.8457469412952575,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 3.030753515193478,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 4,
+      "loss": 2.8894750738733244,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "The model should prioritize aligning with the standard conventions and expectations of the platform's interface, such as using the exact required fields and following typical user patterns when creating or submitting content. The expert tends to provide precise and fully compliant inputs rather than abbreviated or ambiguous alternatives. Pay close attention to field descriptions and required formats to ensure correctness.",
+   "alpha": 1.0,
+   "round": 1,
+   "scored_demo": "reddit:604",
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "bound": "clip",
+   "line_search_hi": 1.0
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean_loss": 1.81669739184189,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 2.1355491112936065,
+    "reddit:604": 2.6306211980279106,
+    "reddit:583": 0.8457469412952575
+   },
+   "line_search_hi": 1.0,
+   "candidates": [
+    {
+     "candidate": 0,
+     "scored_demo": "reddit:623",
+     "read_demos": [
+      "reddit:604",
+      "reddit:583"
+     ],
+     "feedback": "When creating or interacting with forum-related content, the expert consistently prioritizes using the correct forum navigation and structure over other actions. In cases where the model prefers a different action, it is important to ensure that each step aligns with the required form elements and their intended purposes, especially when creating submissions or new forums. The expert carefully selects the appropriate options in comboboxes and accurately fills required fields with relevant and correctly formatted information.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 3908,
+     "n_scored_steps": 6,
+     "check": 0.07491840708561791,
+     "alpha": 0.1737971305847168,
+     "scoring_loss_before": 13.695255068087747,
+     "scoring_loss_after": 13.688615662496549,
+     "reduction": 0.0066394055911978,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 6
+     },
+     "grown_class_sets": 2,
+     "reduction_per_step": 0.0011065675985329666,
+     "bound": "interior",
+     "below_min_gain": false,
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "scored_demo": "reddit:604",
+     "read_demos": [
+      "reddit:623",
+      "reddit:583"
+     ],
+     "feedback": "The model should prioritize aligning with the standard conventions and expectations of the platform's interface, such as using the exact required fields and following typical user patterns when creating or submitting content. The expert tends to provide precise and fully compliant inputs rather than abbreviated or ambiguous alternatives. Pay close attention to field descriptions and required formats to ensure correctness.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4550,
+     "n_scored_steps": 6,
+     "check": 0.9038536192252001,
+     "alpha": 1.0,
+     "scoring_loss_before": 16.068777091657285,
+     "scoring_loss_after": 15.299593816384627,
+     "reduction": 0.769183275272658,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 6
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 6
+     },
+     "grown_class_sets": 1,
+     "reduction_per_step": 0.128197212545443,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "scored_demo": "reddit:583",
+     "read_demos": [
+      "reddit:623",
+      "reddit:604"
+     ],
+     "feedback": "When creating a submission, prioritize clarity and specificity in both the title and body to effectively communicate the request or question. Choose the appropriate subreddit based on the topic and context of the submission. Instead of focusing on the submission process itself, focus on the goal of receiving meaningful and targeted responses from the community.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "writer_prompt_chars": 4639,
+     "n_scored_steps": 7,
+     "check": 1.1624652346280995,
+     "alpha": 1.0,
+     "scoring_loss_before": 5.920228589066802,
+     "scoring_loss_after": 5.05957618706265,
+     "reduction": 0.8606524020041526,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 7
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 7
+     },
+     "grown_class_sets": 0,
+     "reduction_per_step": 0.12295034314345037,
+     "bound": "clip",
+     "below_min_gain": false,
+     "chosen": false
+    }
+   ],
+   "scored_demo": "reddit:604",
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "feedback": "The model should prioritize aligning with the standard conventions and expectations of the platform's interface, such as using the exact required fields and following typical user patterns when creating or submitting content. The expert tends to provide precise and fully compliant inputs rather than abbreviated or ambiguous alternatives. Pay close attention to field descriptions and required formats to ensure correctness.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "writer_prompt_chars": 4550,
+   "n_scored_steps": 6,
+   "check": 0.9038536192252001,
+   "alpha": 1.0,
+   "scoring_loss_before": 16.068777091657285,
+   "scoring_loss_after": 15.299593816384627,
+   "reduction": 0.769183275272658,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 6
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 6
+   },
+   "grown_class_sets": 1,
+   "reduction_per_step": 0.128197212545443,
+   "bound": "clip",
+   "below_min_gain": false,
+   "scoring": {
+    "unit": "held-out demonstration",
+    "demos": [
+     "reddit:604"
+    ],
+    "n_steps": 6
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.890342795815759,
+     "after": 2.890341648540015
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.890165276348588,
+     "after": 2.8903716196592084
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 2.8903717578961645,
+     "after": 2.8903717578961645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 2.888724202813005,
+     "after": 1.791296714719962
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.5648036744324125,
+     "after": 3.556329946300874
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 0.9443693843513585,
+     "after": 1.2808821292684034
+    }
+   ],
+   "adopted": true,
+   "alpha_used": 1.0,
+   "read_loss": {
+    "n_steps": 13,
+    "before": 19.728361476561854,
+    "after": 20.681642088570953
+   },
+   "mean_loss_after": 1.893749258155557,
+   "per_demo_loss_after": {
+    "reddit:623": 2.3014570906142064,
+    "reddit:604": 2.549932302730771,
+    "reddit:583": 0.9818427921265308
+   }
+  }
+ ],
+ "started_utc": "2026-12-15T05:12:56.870293+00:00",
+ "policy": "think",
+ "class_sets": {
+  "mean_start": 3.0526315789473686,
+  "mean_final": 4.0
+ },
+ "completed_utc": "2026-12-15T05:31:00.285232+00:00",
+ "final": {
+  "mean_step_loss": 1.893749258155557,
+  "top1_rate": 0.42105263157894735,
+  "n_feedbacks": 1,
+  "rounds": 1,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_sum": 1.0,
+  "bound": {
+   "clip": 1,
+   "cap": 0,
+   "interior": 0
+  },
+  "alpha_at_clip": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 0,
+  "t0": {
+   "mean_step_loss_before": 21.39809007381523,
+   "mean_step_loss": 21.760602484900485,
+   "top1_rate_before": 0.42105263157894735,
+   "top1_rate": 0.42105263157894735
+  }
+ },
+ "llm_stats": {
+  "requests": 2948,
+  "sequences": 2273,
+  "prompt_tokens": 5488968,
+  "tokenize_calls": 2958,
+  "cached_tokens": 5418768,
+  "cache_fallbacks": 223,
+  "warmups": 452,
+  "reused_positions": 12883,
+  "chat_calls": 73,
+  "chat_prompt_tokens": 195999,
+  "chat_completion_tokens": 27842,
+  "complete_calls": 19,
+  "boundary_moved": 0
+ },
+ "seconds": 1442.2
+}

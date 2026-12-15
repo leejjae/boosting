@@ -1,0 +1,1647 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "shopping",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "shopping:468",
+  "shopping:126",
+  "shopping:24"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "shrink": 0.9,
+  "learning_rate": 0.9,
+  "alpha_rule": "min",
+  "min_gain": 0.001,
+  "writer_context": "trajectory",
+  "freeze_classes": true,
+  "no_repick": true,
+  "candidates": 3,
+  "adopt": "loss",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 2.4725344351272116,
+  "top1_rate": 0.3,
+  "n_steps": 10,
+  "per_demo": {
+   "shopping:468": {
+    "mean_loss": 1.2552644067981267,
+    "top1_rate": 0.6666666666666666,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 3.583464168570788,
+      "top1": false,
+      "n_cands": 4
+     },
+     {
+      "t": 1,
+      "loss": 0.1823290518235918,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "shopping:126": {
+    "mean_loss": 2.677901900182037,
+    "top1_rate": 0.2,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.889145128799446,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 2.890371075123013,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 3.3333271779717517,
+      "top1": false,
+      "n_cands": 5
+     },
+     {
+      "t": 4,
+      "loss": 4.276666119015975,
+      "top1": false,
+      "n_cands": 8
+     }
+    ]
+   },
+   "shopping:24": {
+    "mean_loss": 3.785020814983775,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 3.293375510951495,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 1,
+      "loss": 4.276666119016055,
+      "top1": false,
+      "n_cands": 8
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: When searching for specific products and the task involves reporting numerical data (like price range), the model should gather all relevant values from the page and cite specific examples.  \nAction: send_msg_to_user; not send_msg_to_user with generic or incomplete summaries  \nEvidence: The expert included all observed prices and specific model names in their message.",
+   "alpha": 0.3589709758758545,
+   "alpha_line_search": 0.3589709758758545,
+   "round": 1,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:24",
+     1
+    ],
+    [
+     "shopping:126",
+     4
+    ]
+   ],
+   "alpha_all": 1.0,
+   "alpha_unseen": 0.39885663986206055
+  },
+  {
+   "text": "Situation: A combobox with autocomplete has been filled, and a \"Search\" button is present but initially disabled; after filling, it becomes enabled.  \nAction: click the \"Search\" button; do not click the \"Advanced Search\" link instead  \nEvidence: In both cases, the \"Search\" button became enabled after filling the search field, and the expert clicked it to proceed.",
+   "alpha": 0.4335509769997065,
+   "alpha_line_search": 0.4335509769997065,
+   "round": 2,
+   "read_demos": [
+    "shopping:468",
+    "shopping:126"
+   ],
+   "B": [
+    [
+     "shopping:468",
+     0
+    ],
+    [
+     "shopping:126",
+     3
+    ]
+   ],
+   "alpha_all": 0.6410290241241454,
+   "alpha_unseen": 0.4817233077774517
+  },
+  {
+   "text": "Situation: When the task involves searching for product information and the page contains a search combobox, but no search results are visible, and the \"Search\" button is disabled  \nAction: click on the relevant category link to navigate first; do not prematurely fill and click search  \nEvidence: The expert clicked on the \"Camera & Photo\" category before entering the search term, while the model incorrectly tried to fill the search box immediately.",
+   "alpha": 0.18673024241199507,
+   "alpha_line_search": 0.18673024241199507,
+   "round": 3,
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "B": [
+    [
+     "shopping:24",
+     0
+    ],
+    [
+     "shopping:126",
+     0
+    ]
+   ],
+   "alpha_all": 0.20747804712443896,
+   "alpha_unseen": 0.20747804712443896
+  },
+  {
+   "text": "Situation: A search input is filled, and the \"Search\" button is enabled but not yet clicked  \nAction: click; do not fill again  \nEvidence: The expert clicked the search button after filling, leading to search results and subsequent actions.",
+   "alpha": 0.018673024241199477,
+   "alpha_line_search": 0.018673024241199477,
+   "round": 4,
+   "read_demos": [
+    "shopping:468",
+    "shopping:126"
+   ],
+   "B": [
+    [
+     "shopping:126",
+     1
+    ],
+    [
+     "shopping:468",
+     1
+    ]
+   ],
+   "alpha_all": 0.020747804712443862,
+   "alpha_unseen": 0.020747804712443862
+  },
+  {
+   "text": "Situation: A search has been performed, and the item is listed on the search results page but requires clicking an \"Add to Wish List\" button after the search result load  \nAction: click on the item-specific \"Add to Wish List\" element; do not attempt to click before the search results are fully loaded  \nEvidence: After a successful search, the environment shows an \"Add to Wish List\" button only after the item is loaded on the search results page.",
+   "alpha": 0.0018673024241199875,
+   "alpha_line_search": 0.0018673024241199875,
+   "round": 5,
+   "read_demos": [
+    "shopping:468",
+    "shopping:126"
+   ],
+   "B": [
+    [
+     "shopping:468",
+     2
+    ],
+    [
+     "shopping:126",
+     2
+    ]
+   ],
+   "alpha_all": 0.0020747804712444307,
+   "alpha_unseen": 0.0020747804712444307
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "g": 0.9861111111111112,
+     "loss": 4.276666119016055,
+     "action": "send_msg_to_user(\"After reviewing all the customer reviews on this page, I don't see any reviewers mentioning that the price is unfair. There are only two reviews visible: one from Jay who gave a 5-star rating and commented 'Nothing....everyday use.' and another from Josef Bürger who wrote in German 'Die Haflinger sind wie beschrieben und erwartet sehr gut' (which translates to 'The Haflinger are as described and expected very good'). Neither review mentions anything about the price being unfair.\")",
+     "wrong_action": "scroll(0, 500)",
+     "wrong_prob": 0.35428632727708875
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "g": 0.98611111111111,
+     "loss": 4.276666119015975,
+     "action": "send_msg_to_user('Based on the search results, the price range of Canon photo printers in the One Stop Market varies from $2.56 (for the Canon PIXMA MG2120 Color Photo Printer) to $649.99 (for the Canon PIXMA iP4920 Premium Inkjet Photo Printer). The prices of various Canon photo printer models include: $184.99, $649.99, $599.99, $2.56, $500.42, $56.78, $208.99, $49.54, and $169.00.')",
+     "wrong_action": "send_msg_to_user(\"The price range of Canon photo printers in the One Stop Market is from $2.56 to $649.99.\")",
+     "wrong_prob": 0.4548374491681013
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping:126",
+     "shopping:24",
+     "shopping:468"
+    ],
+    "n_steps": 10
+   },
+   "mean_loss": 2.4725344351272116,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.2552644067981267,
+    "shopping:126": 2.677901900182037,
+    "shopping:24": 3.785020814983775
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: When searching for specific products and the task involves reporting numerical data (like price range), the model should gather all relevant values from the page and cite specific examples.  \nAction: send_msg_to_user; not send_msg_to_user with generic or incomplete summaries  \nEvidence: The expert included all observed prices and specific model names in their message.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 3.5011732301303753,
+   "alpha": 0.3589709758758545,
+   "scoring_loss_before": 24.725344351272117,
+   "scoring_loss_after": 22.29916469482759,
+   "reduction": 1.1218273008389552,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 10
+   },
+   "alpha_all": 1.0,
+   "alpha_unseen": 0.39885663986206055,
+   "alpha_rule": 0.3589709758758545,
+   "reduction_all": 1.1218273008389552,
+   "reduction_unseen_per_step": 0.006281235694255057,
+   "unseen_steps": 3,
+   "eligible": true,
+   "greedy": {
+    "moved": 5,
+    "fixed": 0,
+    "broke": 1,
+    "of": 10
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 3.583464168570788,
+     "after": 3.5832863307539444
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.1823290518235918,
+     "after": 0.21466754592636894
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "before": 2.889145128799446,
+     "after": 1.7917401887195517
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "before": 2.890371075123013,
+     "after": 1.4024412722617536
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "before": 3.3333271779717517,
+     "after": 3.5572239086463626
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "before": 4.276666119015975,
+     "after": 4.276666112013593
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "before": 3.293375510951495,
+     "after": 3.196473217489959
+    },
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "before": 4.276666119016055,
+     "after": 4.276666119016055
+    }
+   ],
+   "writer_prompt_chars": 8051,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The model observes a list of search results or product pages and needs to extract price information or reviewer comments.  \nAction: send_msg_to_user with comprehensive summary of all relevant data; avoid sending a partial or simplified summary without checking all visible items.  \nEvidence: The environment's expert action included all visible prices and review details in its message to the user.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.6230813143742309,
+     "alpha": 0.0,
+     "scoring_loss_before": 24.725344351272117,
+     "scoring_loss_after": 24.109541875291008,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.7611031532287598,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 3,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 0,
+      "broke": 1,
+      "of": 10
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task requires extracting and reporting specific information from a webpage, such as price ranges or reviewer comments.  \nAction: send_msg_to_user with a detailed summary; avoid generic or incomplete responses.  \nEvidence: The environment responded with \"NEW CONTENT: (none)\", indicating no new page load, so the model should directly process and report observed content.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.479897646879469,
+     "alpha": 0.0,
+     "scoring_loss_before": 24.725344351272117,
+     "scoring_loss_after": 23.096719015108846,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 1.0,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 3,
+     "eligible": false,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 1,
+      "of": 10
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When searching for specific products and the task involves reporting numerical data (like price range), the model should gather all relevant values from the page and cite specific examples.  \nAction: send_msg_to_user; not send_msg_to_user with generic or incomplete summaries  \nEvidence: The expert included all observed prices and specific model names in their message.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 3.5011732301303753,
+     "alpha": 0.3589709758758545,
+     "scoring_loss_before": 24.725344351272117,
+     "scoring_loss_after": 22.29916469482759,
+     "reduction": 1.1218273008389552,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 1.0,
+     "alpha_unseen": 0.39885663986206055,
+     "alpha_rule": 0.3589709758758545,
+     "reduction_all": 1.1218273008389552,
+     "reduction_unseen_per_step": 0.006281235694255057,
+     "unseen_steps": 3,
+     "eligible": true,
+     "greedy": {
+      "moved": 5,
+      "fixed": 0,
+      "broke": 1,
+      "of": 10
+     },
+     "chosen": true
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.3589709758758545,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 2.3603517050433163,
+   "per_demo_loss_after": {
+    "shopping:468": 1.2489831711038717,
+    "shopping:126": 2.479515990422558,
+    "shopping:24": 3.729493792504379
+   },
+   "unseen_loss": {
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3,
+    "before": 3.76579322039438,
+    "after": 3.746949513311615
+   },
+   "excluded_steps": 0,
+   "taken_steps": 2
+  },
+  {
+   "round": 2,
+   "B": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "g": 0.97137738055566,
+     "loss": 3.5535579840825173,
+     "action": "fill('386', 'DkRgVNY Lace Spcling Lingerie')",
+     "wrong_action": "fill('386', 'DkRgVNY Lace Spcling Lingerie Womens Sexy Hollow Out Underwear Bodysuit One Piece Snap Crotch Clubwear Teddy Bodysuit')",
+     "wrong_prob": 0.6244889175790588
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "g": 0.9652137921113677,
+     "loss": 3.3585342957985374,
+     "action": "click('393')",
+     "wrong_action": "click('391')",
+     "wrong_prob": 0.7429544198308071
+    }
+   ],
+   "read_demos": [
+    "shopping:468",
+    "shopping:126"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping:126",
+     "shopping:24",
+     "shopping:468"
+    ],
+    "n_steps": 10
+   },
+   "mean_loss": 2.3603517050433163,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.2489831711038717,
+    "shopping:126": 2.479515990422558,
+    "shopping:24": 3.729493792504379
+   },
+   "line_search_hi": 0.6410290241241454,
+   "feedback": "Situation: A combobox with autocomplete has been filled, and a \"Search\" button is present but initially disabled; after filling, it becomes enabled.  \nAction: click the \"Search\" button; do not click the \"Advanced Search\" link instead  \nEvidence: In both cases, the \"Search\" button became enabled after filling the search field, and the expert clicked it to proceed.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.569144016600924,
+   "alpha": 0.4335509769997065,
+   "scoring_loss_before": 23.60351705043316,
+   "scoring_loss_after": 22.51219813348141,
+   "reduction": 0.8581782430699612,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 10
+   },
+   "alpha_all": 0.6410290241241454,
+   "alpha_unseen": 0.4817233077774517,
+   "alpha_rule": 0.4335509769997065,
+   "reduction_all": 0.8581782430699612,
+   "reduction_unseen_per_step": 0.05050584782047274,
+   "unseen_steps": 2,
+   "eligible": true,
+   "greedy": {
+    "moved": 4,
+    "fixed": 0,
+    "broke": 1,
+    "of": 10
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 3.5535579840825173,
+     "after": 3.44656675229205
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.19339152922909758,
+     "after": 0.09291783376006586
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "before": 2.480486746380944,
+     "after": 2.481234337401023
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "before": 2.321527031083048,
+     "after": 1.331827373876218
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "before": 3.3585342957985374,
+     "after": 3.6235218217503222
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "before": 4.23703187885026,
+     "after": 4.167089921942438
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "before": 3.2020801819618505,
+     "after": 3.2505172442838175
+    },
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "before": 4.256907403046908,
+     "after": 4.118522848175473
+    }
+   ],
+   "writer_prompt_chars": 7423,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A combobox with autocomplete has been filled, and a \"Search\" button is present but initially disabled; after filling, it becomes enabled.  \nAction: click the \"Search\" button; do not click the \"Advanced Search\" link instead  \nEvidence: In both cases, the \"Search\" button became enabled after filling the search field, and the expert clicked it to proceed.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.569144016600924,
+     "alpha": 0.4335509769997065,
+     "scoring_loss_before": 23.60351705043316,
+     "scoring_loss_after": 22.51219813348141,
+     "reduction": 0.8581782430699612,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.6410290241241454,
+     "alpha_unseen": 0.4817233077774517,
+     "alpha_rule": 0.4335509769997065,
+     "reduction_all": 0.8581782430699612,
+     "reduction_unseen_per_step": 0.05050584782047274,
+     "unseen_steps": 2,
+     "eligible": true,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 1,
+      "of": 10
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: A search input field has a corresponding \"Search\" button that is initially disabled but becomes enabled after text is entered  \nAction: fill(); click() the \"Search\" button after filling; do not click() the \"Advanced Search\" link or other buttons before filling  \nEvidence: The \"Search\" button became enabled after filling the search field, and clicking it successfully triggered the search in the demonstrations.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.5633784495376668,
+     "alpha": 0.1838632346974168,
+     "scoring_loss_before": 23.60351705043316,
+     "scoring_loss_after": 23.00786196254412,
+     "reduction": 0.24979312607173654,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.6410290241241454,
+     "alpha_unseen": 0.20429248299712977,
+     "alpha_rule": 0.1838632346974168,
+     "reduction_all": 0.24979312607173654,
+     "reduction_unseen_per_step": 0.006322059424900495,
+     "unseen_steps": 2,
+     "eligible": true,
+     "greedy": {
+      "moved": 2,
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: A combobox with autocomplete is focused and has a visible value, and a \"Search\" button is present but not disabled  \nAction: fill with the provided search term; do not fill with the full product title  \nEvidence: The environment responded by displaying the correct search value in the combobox and enabling the search button.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.22016950490408688,
+     "alpha": 0.13292850443707946,
+     "scoring_loss_before": 23.60351705043316,
+     "scoring_loss_after": 23.587433821639475,
+     "reduction": 0.015925447894652223,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.1476983382634216,
+     "alpha_unseen": 0.43755083657163135,
+     "alpha_rule": 0.13292850443707946,
+     "reduction_all": 0.015925447894652223,
+     "reduction_unseen_per_step": 0.010689891248726102,
+     "unseen_steps": 2,
+     "eligible": true,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.4335509769997065,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 2.2745338807363202,
+   "per_demo_loss_after": {
+    "shopping:468": 1.1910117635218345,
+    "shopping:126": 2.3628655254859767,
+    "shopping:24": 3.6789879446839064
+   },
+   "unseen_loss": {
+    "demos": [
+     "shopping:24"
+    ],
+    "n_steps": 2,
+    "before": 7.458987585008758,
+    "after": 7.357975889367813
+   },
+   "excluded_steps": 0,
+   "taken_steps": 4
+  },
+  {
+   "round": 3,
+   "B": [
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "g": 0.9602102748558317,
+     "loss": 3.2241465622281695,
+     "action": "click('1671')",
+     "wrong_action": "click('1534')",
+     "wrong_prob": 0.48972452556284296
+    },
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "g": 0.9163398369058104,
+     "loss": 2.480992363481705,
+     "action": "click('929')",
+     "wrong_action": "fill('386', 'Canon photo printer')",
+     "wrong_prob": 0.9163398369058106
+    }
+   ],
+   "read_demos": [
+    "shopping:126",
+    "shopping:24"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping:126",
+     "shopping:24",
+     "shopping:468"
+    ],
+    "n_steps": 10
+   },
+   "mean_loss": 2.2745338807363202,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.1910117635218345,
+    "shopping:126": 2.3628655254859767,
+    "shopping:24": 3.6789879446839064
+   },
+   "line_search_hi": 0.20747804712443896,
+   "feedback": "Situation: When the task involves searching for product information and the page contains a search combobox, but no search results are visible, and the \"Search\" button is disabled  \nAction: click on the relevant category link to navigate first; do not prematurely fill and click search  \nEvidence: The expert clicked on the \"Camera & Photo\" category before entering the search term, while the model incorrectly tried to fill the search box immediately.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 10.128240372545838,
+   "alpha": 0.18673024241199507,
+   "scoring_loss_before": 22.7453388073632,
+   "scoring_loss_after": 20.886466265395978,
+   "reduction": 1.6984644545631582,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "edge": {
+    "value": 2,
+    "to_expert": 2,
+    "off_expert": 0,
+    "of": 10
+   },
+   "alpha_all": 0.20747804712443896,
+   "alpha_unseen": 0.20747804712443896,
+   "alpha_rule": 0.18673024241199507,
+   "reduction_all": 1.6984644545631582,
+   "reduction_unseen_per_step": 0.011543571532107352,
+   "unseen_steps": 3,
+   "eligible": true,
+   "greedy": {
+    "moved": 8,
+    "fixed": 2,
+    "broke": 2,
+    "of": 10
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 3.454794276417323,
+     "after": 3.4017148647532833
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.11824101414818064,
+     "after": 0.13357818666765206
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "before": 2.480992363481705,
+     "after": 1.4774346380446424
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "before": 1.6295898014249037,
+     "after": 0.818107580533915
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "before": 3.5212201071688227,
+     "after": 3.5565174519627365
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "before": 4.182525355354451,
+     "after": 4.164162594899875
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "before": 3.2241465622281695,
+     "after": 3.217426344295194
+    },
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "before": 4.133829327139643,
+     "after": 4.117524604238678
+    }
+   ],
+   "writer_prompt_chars": 7658,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: When the task requires interacting with a link labeled \"Reviews\" to find price-related feedback, focus on clickable links associated with customer reviews.  \nAction: click (on the \"Reviews\" link); avoid fill or other actions that target search boxes prematurely.  \nEvidence: After clicking the \"Reviews\" link, the page displayed customer reviews and confirmed whether any mentioned price fairness.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.6500352763782873,
+     "alpha": 0.0,
+     "scoring_loss_before": 22.7453388073632,
+     "scoring_loss_after": 22.231074008141803,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.20747804712443896,
+     "alpha_unseen": 0.13455346376670047,
+     "alpha_rule": 0.12109811739003042,
+     "reduction_all": 0.30898771445058415,
+     "reduction_unseen_per_step": 0.0006254636347760764,
+     "unseen_steps": 3,
+     "eligible": false,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: When the task involves searching for an item and the page has a search combobox, ensure the search is initiated via a filled combobox and a subsequent click on the search button, not directly by filling and searching in the same element.  \nAction: fill; click (after fill); do not click or fill on elements that are not explicitly designed for input and submission sequence  \nEvidence: The search for Canon photo printers required first filling the search combobox and then clicking the separate 'Search' button to retrieve results.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.0786637579377665,
+     "alpha": 0.18673024241199507,
+     "scoring_loss_before": 22.7453388073632,
+     "scoring_loss_after": 22.34612207699294,
+     "reduction": 0.3621895357605638,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.20747804712443896,
+     "alpha_unseen": 0.20747804712443896,
+     "alpha_rule": 0.18673024241199507,
+     "reduction_all": 0.3621895357605638,
+     "reduction_unseen_per_step": 0.00633871450034255,
+     "unseen_steps": 3,
+     "eligible": true,
+     "greedy": {
+      "moved": 3,
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When the task involves searching for product information and the page contains a search combobox, but no search results are visible, and the \"Search\" button is disabled  \nAction: click on the relevant category link to navigate first; do not prematurely fill and click search  \nEvidence: The expert clicked on the \"Camera & Photo\" category before entering the search term, while the model incorrectly tried to fill the search box immediately.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 10.128240372545838,
+     "alpha": 0.18673024241199507,
+     "scoring_loss_before": 22.7453388073632,
+     "scoring_loss_after": 20.886466265395978,
+     "reduction": 1.6984644545631582,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.20747804712443896,
+     "alpha_unseen": 0.20747804712443896,
+     "alpha_rule": 0.18673024241199507,
+     "reduction_all": 1.6984644545631582,
+     "reduction_unseen_per_step": 0.011543571532107352,
+     "unseen_steps": 3,
+     "eligible": true,
+     "greedy": {
+      "moved": 8,
+      "fixed": 2,
+      "broke": 2,
+      "of": 10
+     },
+     "chosen": true
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.18673024241199507,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 2.1046874352800042,
+   "per_demo_loss_after": {
+    "shopping:468": 1.1794681919897272,
+    "shopping:126": 2.034445101141008,
+    "shopping:24": 3.6681221355629097
+   },
+   "unseen_loss": {
+    "demos": [
+     "shopping:468"
+    ],
+    "n_steps": 3,
+    "before": 3.5730352905655036,
+    "after": 3.5384045759691816
+   },
+   "excluded_steps": 0,
+   "taken_steps": 6
+  },
+  {
+   "round": 4,
+   "B": [
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "g": 0.5874819334564925,
+     "loss": 0.8854752764852616,
+     "action": "click('1953')",
+     "wrong_action": "fill('388', 'Canon photo printer')",
+     "wrong_prob": 0.5874819334564926
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "g": 0.12362784863111709,
+     "loss": 0.1319644479308254,
+     "action": "click('391')",
+     "wrong_action": "click('1522')",
+     "wrong_prob": 0.12362784863111721
+    }
+   ],
+   "read_demos": [
+    "shopping:468",
+    "shopping:126"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping:126",
+     "shopping:24",
+     "shopping:468"
+    ],
+    "n_steps": 10
+   },
+   "mean_loss": 2.1046874352800042,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.1794681919897272,
+    "shopping:126": 2.034445101141008,
+    "shopping:24": 3.6681221355629097
+   },
+   "line_search_hi": 0.020747804712443862,
+   "feedback": "Situation: A search input is filled, and the \"Search\" button is enabled but not yet clicked  \nAction: click; do not fill again  \nEvidence: The expert clicked the search button after filling, leading to search results and subsequent actions.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.4536233630882434,
+   "alpha": 0.018673024241199477,
+   "scoring_loss_before": 21.046874352800042,
+   "scoring_loss_after": 20.996591132745007,
+   "reduction": 0.04531119535586825,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 10
+   },
+   "alpha_all": 0.020747804712443862,
+   "alpha_unseen": 0.020747804712443862,
+   "alpha_rule": 0.018673024241199477,
+   "reduction_all": 0.04531119535586825,
+   "reduction_unseen_per_step": 0.004982735925650683,
+   "unseen_steps": 2,
+   "eligible": true,
+   "greedy": {
+    "moved": 4,
+    "fixed": 0,
+    "broke": 2,
+    "of": 10
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 3.4064401280383563,
+     "after": 3.404087619409943
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.1319644479308254,
+     "after": 0.1288605567542098
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "before": 1.569328139962514,
+     "after": 1.5693493080803567
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "before": 0.8854752764852616,
+     "after": 0.8705288242779814
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "before": 3.5523005767876397,
+     "after": 3.563125797237064
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "before": 4.165121512469623,
+     "after": 4.13545791130229
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "before": 3.2176227003000717,
+     "after": 3.210028524698145
+    },
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "before": 4.118621570825748,
+     "after": 4.115152590985017
+    }
+   ],
+   "writer_prompt_chars": 7568,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A search input is filled, and the \"Search\" button is enabled but not yet clicked  \nAction: click; do not fill again  \nEvidence: The expert clicked the search button after filling, leading to search results and subsequent actions.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.4536233630882434,
+     "alpha": 0.018673024241199477,
+     "scoring_loss_before": 21.046874352800042,
+     "scoring_loss_after": 20.996591132745007,
+     "reduction": 0.04531119535586825,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.020747804712443862,
+     "alpha_unseen": 0.020747804712443862,
+     "alpha_rule": 0.018673024241199477,
+     "reduction_all": 0.04531119535586825,
+     "reduction_unseen_per_step": 0.004982735925650683,
+     "unseen_steps": 2,
+     "eligible": true,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 2,
+      "of": 10
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: A search input field has text filled in and a \"Search\" button is available but not disabled.  \nAction: click('Search button'); do not click irrelevant elements like \"Add to Wish List\".  \nEvidence: The expert clicked the \"Search\" button after typing in the search field to proceed with the task, not skipping it or clicking unrelated buttons.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -0.42212790291172253,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.046874352800042,
+     "scoring_loss_after": 21.046874352800042,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.0,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 2,
+     "eligible": false,
+     "greedy": {
+      "moved": 3,
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: When a search input is filled and a search button is clicked but the results page fails to load completely within the timeout, and the task involves adding an item to the wish list or searching for a specific product.  \nAction: Continue with the navigation on the results page by clicking the correct item or \"Add to Wish List\" button; do not attempt to refocus on or refill the search box.  \nEvidence: In both cases, after a search, the expert clicked on an item or \"Add to Wish List\" button on the results page, while the model attempted to refill or click on invalid elements due to incomplete page load.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.3505978748871499,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.046874352800042,
+     "scoring_loss_after": 21.040062502590015,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.020747804712443862,
+     "alpha_unseen": 0.020747804712443862,
+     "alpha_rule": 0.018673024241199477,
+     "reduction_all": 0.006172229624155534,
+     "reduction_unseen_per_step": 0.00023965644479062576,
+     "unseen_steps": 2,
+     "eligible": false,
+     "greedy": {
+      "moved": 2,
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.018673024241199477,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 2.1001563157444174,
+   "per_demo_loss_after": {
+    "shopping:468": 1.177827269535468,
+    "shopping:126": 2.0283605099126505,
+    "shopping:24": 3.663139399637259
+   },
+   "unseen_loss": {
+    "demos": [
+     "shopping:24"
+    ],
+    "n_steps": 2,
+    "before": 7.336244271125819,
+    "after": 7.326278799274518
+   },
+   "excluded_steps": 0,
+   "taken_steps": 8
+  },
+  {
+   "round": 5,
+   "B": [
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('1533')",
+     "wrong_action": null,
+     "wrong_prob": null
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "fill('388', 'Canon photo printer')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "shopping:468",
+    "shopping:126"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "shopping:126",
+     "shopping:24",
+     "shopping:468"
+    ],
+    "n_steps": 10
+   },
+   "mean_loss": 2.1001563157444174,
+   "top1_rate": 0.3,
+   "per_demo_loss": {
+    "shopping:468": 1.177827269535468,
+    "shopping:126": 2.0283605099126505,
+    "shopping:24": 3.663139399637259
+   },
+   "line_search_hi": 0.0020747804712444307,
+   "feedback": "Situation: A search has been performed, and the item is listed on the search results page but requires clicking an \"Add to Wish List\" button after the search result load  \nAction: click on the item-specific \"Add to Wish List\" element; do not attempt to click before the search results are fully loaded  \nEvidence: After a successful search, the environment shows an \"Add to Wish List\" button only after the item is loaded on the search results page.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 2.650081576710929,
+   "alpha": 0.0018673024241199875,
+   "scoring_loss_before": 21.001563157444174,
+   "scoring_loss_after": 20.996073303913803,
+   "reduction": 0.00494163261237901,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 10
+   },
+   "edge": {
+    "value": -1,
+    "to_expert": 0,
+    "off_expert": 1,
+    "of": 10
+   },
+   "alpha_all": 0.0020747804712444307,
+   "alpha_unseen": 0.0020747804712444307,
+   "alpha_rule": 0.0018673024241199875,
+   "reduction_all": 0.00494163261237901,
+   "reduction_unseen_per_step": 0.0018811891853363072,
+   "unseen_steps": 2,
+   "eligible": true,
+   "greedy": {
+    "moved": 5,
+    "fixed": 0,
+    "broke": 1,
+    "of": 10
+   },
+   "scoring_steps": [
+    {
+     "demo": "shopping:468",
+     "t": 0,
+     "before": 3.4043139671972504,
+     "after": 3.4040071969109937
+    },
+    {
+     "demo": "shopping:468",
+     "t": 1,
+     "before": 0.1291678414091531,
+     "after": 0.13028922180380056
+    },
+    {
+     "demo": "shopping:468",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 0,
+     "before": 1.569347191263271,
+     "after": 1.5662657718430673
+    },
+    {
+     "demo": "shopping:126",
+     "t": 1,
+     "before": 0.8720163156756062,
+     "after": 0.8720163088098134
+    },
+    {
+     "demo": "shopping:126",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "shopping:126",
+     "t": 3,
+     "before": 3.5620370279168174,
+     "after": 3.5629820111289576
+    },
+    {
+     "demo": "shopping:126",
+     "t": 4,
+     "before": 4.138402014707558,
+     "after": 4.1384143080028375
+    },
+    {
+     "demo": "shopping:24",
+     "t": 0,
+     "before": 3.210782718651074,
+     "after": 3.2067241894859855
+    },
+    {
+     "demo": "shopping:24",
+     "t": 1,
+     "before": 4.115496080623444,
+     "after": 4.115374295928348
+    }
+   ],
+   "writer_prompt_chars": 7280,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A search has been performed, and the item is listed on the search results page but requires clicking an \"Add to Wish List\" button after the search result load  \nAction: click on the item-specific \"Add to Wish List\" element; do not attempt to click before the search results are fully loaded  \nEvidence: After a successful search, the environment shows an \"Add to Wish List\" button only after the item is loaded on the search results page.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.650081576710929,
+     "alpha": 0.0018673024241199875,
+     "scoring_loss_before": 21.001563157444174,
+     "scoring_loss_after": 20.996073303913803,
+     "reduction": 0.00494163261237901,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 10
+     },
+     "alpha_all": 0.0020747804712444307,
+     "alpha_unseen": 0.0020747804712444307,
+     "alpha_rule": 0.0018673024241199875,
+     "reduction_all": 0.00494163261237901,
+     "reduction_unseen_per_step": 0.0018811891853363072,
+     "unseen_steps": 2,
+     "eligible": true,
+     "greedy": {
+      "moved": 5,
+      "fixed": 0,
+      "broke": 1,
+      "of": 10
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: A search input has been filled, and the \"Search\" button is disabled, but the desired item appears in the search results page, and the \"Add to Wish List\" button becomes clickable after successful search  \nAction: click(\"Add to Wish List\"); do not attempt to click a disabled \"Search\" button  \nEvidence: The environment responded with a success message confirming the item was added to the wish list after the search was performed.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.075355881060861,
+     "alpha": 0.0,
+     "scoring_loss_before": 21.001563157444174,
+     "scoring_loss_after": 20.997265437720166,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 10
+     },
+     "alpha_all": 0.0020747804712444307,
+     "alpha_unseen": 0.0020747804712444307,
+     "alpha_rule": 0.0018673024241199875,
+     "reduction_all": 0.003868684535703437,
+     "reduction_unseen_per_step": 0.00013859484170763992,
+     "unseen_steps": 2,
+     "eligible": false,
+     "greedy": {
+      "moved": 5,
+      "fixed": 0,
+      "broke": 1,
+      "of": 10
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: A combobox with autocomplete is focused and contains a search term, but the corresponding 'Search' button is disabled  \nAction: Click an item in the search results list; Do not click the disabled search button  \nEvidence: The environment responded by adding the item to the wish list when clicking the correct result, and showed an error when attempting to click a disabled button",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.537453326481184,
+     "alpha": 0.0018673024241199875,
+     "scoring_loss_before": 21.001563157444174,
+     "scoring_loss_after": 20.99631106964256,
+     "reduction": 0.0047280101088382764,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 10
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 10
+     },
+     "alpha_all": 0.0020747804712444307,
+     "alpha_unseen": 0.0020747804712444307,
+     "alpha_rule": 0.0018673024241199875,
+     "reduction_all": 0.0047280101088382764,
+     "reduction_unseen_per_step": 0.001933677224476238,
+     "unseen_steps": 2,
+     "eligible": true,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 1,
+      "of": 10
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.0018673024241199875,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 2.0996621524831793,
+   "per_demo_loss_after": {
+    "shopping:468": 1.1780714776481924,
+    "shopping:126": 2.027978134196674,
+    "shopping:24": 3.6612582104519227
+   },
+   "unseen_loss": {
+    "demos": [
+     "shopping:24"
+    ],
+    "n_steps": 2,
+    "before": 7.326278799274518,
+    "after": 7.322516420903845
+   },
+   "excluded_steps": 0,
+   "taken_steps": 10
+  }
+ ],
+ "started_utc": "2026-12-15T11:53:48.287375+00:00",
+ "policy": "think",
+ "completed_utc": "2026-12-15T12:37:39.024330+00:00",
+ "final": {
+  "mean_step_loss": 2.0996621524831793,
+  "top1_rate": 0.3,
+  "n_feedbacks": 5,
+  "rounds": 5,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.0,
+  "alpha_at_1": 0.0,
+  "alpha_between": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 0,
+  "taken_steps": 10,
+  "alpha_sum": 0.9997925219528756,
+  "t0": {
+   "mean_step_loss_before": 21.18692733432835,
+   "mean_step_loss": 17.847873409393515,
+   "top1_rate_before": 0.3,
+   "top1_rate": 0.3
+  }
+ },
+ "llm_stats": {
+  "requests": 6218,
+  "sequences": 4608,
+  "prompt_tokens": 28003658,
+  "tokenize_calls": 9023,
+  "cached_tokens": 27866224,
+  "cache_fallbacks": 330,
+  "warmups": 1280,
+  "reused_positions": 10449,
+  "chat_calls": 335,
+  "chat_prompt_tokens": 1988850,
+  "chat_completion_tokens": 127986,
+  "complete_calls": 10,
+  "boundary_moved": 0
+ }
+}
