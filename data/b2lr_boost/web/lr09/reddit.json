@@ -1,0 +1,2544 @@
+{
+ "status": "complete",
+ "version": "ver1",
+ "method": "boost2",
+ "env": "webarena",
+ "group": "reddit",
+ "K": 3,
+ "prompt_mode": "loo",
+ "demos": [
+  "reddit:623",
+  "reddit:604",
+  "reddit:583"
+ ],
+ "params": {
+  "n_demos": 3,
+  "B": 2,
+  "rounds": 10,
+  "seed": 0,
+  "writer_temperature": 1.0,
+  "format": "rule_evidence",
+  "show_wrong_action": true,
+  "score_unit": "step",
+  "probes": [],
+  "refit": false,
+  "line_search_iters": 20,
+  "smooth": 0.0,
+  "alpha_sum_cap": 1.0,
+  "shrink": 0.9,
+  "learning_rate": 0.9,
+  "alpha_rule": "min",
+  "min_gain": 0.001,
+  "writer_context": "steps",
+  "freeze_classes": true,
+  "no_repick": true,
+  "candidates": 3,
+  "adopt": "loss",
+  "proposals": 5,
+  "proposal_temperature": 0.7,
+  "sampled_policy": {
+   "n": 8,
+   "temperature": 0.7,
+   "smooth": 0.1111111111111111
+  }
+ },
+ "stage0": {
+  "mean_step_loss": 1.8414427361178531,
+  "top1_rate": 0.42105263157894735,
+  "n_steps": 19,
+  "per_demo": {
+   "reddit:623": {
+    "mean_loss": 2.137597160060191,
+    "top1_rate": 0.5,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.8902769383087463,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 0.35417257394135676,
+      "top1": true,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 4.675858669672612,
+      "top1": false,
+      "n_cands": 12
+     },
+     {
+      "t": 4,
+      "loss": 4.90527477843843,
+      "top1": false,
+      "n_cands": 15
+     },
+     {
+      "t": 5,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   },
+   "reddit:604": {
+    "mean_loss": 2.6313445063825736,
+    "top1_rate": 0.0,
+    "steps": [
+     {
+      "t": 0,
+      "loss": 2.890342385599786,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 1,
+      "loss": 2.8902241627503247,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 2,
+      "loss": 2.8903717578961645,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 3,
+      "loss": 2.8881110089568205,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 4,
+      "loss": 3.284645305342371,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 5,
+      "loss": 0.9443724177499764,
+      "top1": false,
+      "n_cands": 2
+     }
+    ]
+   },
+   "reddit:583": {
+    "mean_loss": 0.9105374267975176,
+    "top1_rate": 0.7142857142857143,
+    "steps": [
+     {
+      "t": 0,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 1,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 2,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     },
+     {
+      "t": 3,
+      "loss": 3.2950112619201883,
+      "top1": false,
+      "n_cands": 3
+     },
+     {
+      "t": 4,
+      "loss": 2.888966709307911,
+      "top1": false,
+      "n_cands": 2
+     },
+     {
+      "t": 5,
+      "loss": 0.18978401635452388,
+      "top1": true,
+      "n_cands": 3
+     },
+     {
+      "t": 6,
+      "loss": -0.0,
+      "top1": true,
+      "n_cands": 1
+     }
+    ]
+   }
+  }
+ },
+ "feedbacks": [
+  {
+   "text": "Situation: The task involves asking for advice in a subreddit, and the submission requires a detailed explanation of the problem.  \nAction: Fill the body textbox with a comprehensive and specific message; do not use vague or generic text.  \nEvidence: The environment responded with a detailed message that included personal context, interests, and a clear request for specific advice.",
+   "alpha": 0.5933059215545654,
+   "alpha_line_search": 0.5933059215545654,
+   "round": 1,
+   "read_demos": [
+    "reddit:623"
+   ],
+   "B": [
+    [
+     "reddit:623",
+     4
+    ],
+    [
+     "reddit:623",
+     3
+    ]
+   ],
+   "alpha_all": 0.6592288017272949,
+   "alpha_unseen": 1.0
+  },
+  {
+   "text": "Situation: A textbox for the title is present and unfilled, and the task requires providing a title for a new forum  \nAction: fill the title textbox; do not fill the description textbox  \nEvidence: The page contains a textbox labeled 'Title' which becomes focused after filling the name field, and the expert filled it with the forum name",
+   "alpha": 0.36602467060089117,
+   "alpha_line_search": 0.36602467060089117,
+   "round": 2,
+   "read_demos": [
+    "reddit:604",
+    "reddit:583"
+   ],
+   "B": [
+    [
+     "reddit:583",
+     3
+    ],
+    [
+     "reddit:604",
+     4
+    ]
+   ],
+   "alpha_all": 0.4066940784454346,
+   "alpha_unseen": 0.4066940784454346
+  },
+  {
+   "text": "Situation: The task involves submitting a post, and the user is on a page with a \"Submit\" link that navigates to a submission form.  \nAction: Click the \"Submit\" link; do not click links to other sections like \"Forums\" or \"Wiki\".  \nEvidence: Clicking the \"Submit\" link leads to the submission form page, where the user can create the post as intended.",
+   "alpha": 0.036602467060089086,
+   "alpha_line_search": 0.036602467060089086,
+   "round": 3,
+   "read_demos": [
+    "reddit:604"
+   ],
+   "B": [
+    [
+     "reddit:604",
+     2
+    ],
+    [
+     "reddit:604",
+     0
+    ]
+   ],
+   "alpha_all": 0.040669407844543426,
+   "alpha_unseen": 0.040669407844543426
+  },
+  {
+   "text": "Situation: The task involves creating a forum and the description of a sidebar contains a list of topics or categories.  \nAction: Use fill() to directly input the list into the appropriate sidebar textbox; avoid combining the forum description and sidebar content in the same textbox.  \nEvidence: The environment displayed a separate textbox for the sidebar with \"Sidebar This field is required.\" after inputting the description.",
+   "alpha": 0.0036602467060089182,
+   "alpha_line_search": 0.0036602467060089182,
+   "round": 7,
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "B": [
+    [
+     "reddit:583",
+     5
+    ],
+    [
+     "reddit:623",
+     2
+    ]
+   ],
+   "alpha_all": 0.004066940784454354,
+   "alpha_unseen": 0.004066940784454354
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "B": [
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "g": 0.9925925925925926,
+     "loss": 4.90527477843843,
+     "action": "fill('143', \"Hi everyone,\\n\\nMy partner's birthday is coming up in a few weeks, and I want to get them something really special and meaningful this year. We've been together for 2 years, and I'm looking for gift ideas that show how much I care.\\n\\nSome background: They enjoy photography, hiking, cooking, and reading fantasy novels. They've mentioned wanting to try new experiences rather than accumulating more stuff, but I'm open to either physical gifts or experiences.\\n\\nMy budget is around $100-200, but I'm flexible for the right gift. I've considered a cooking class, a custom photo album of our memories, or maybe a weekend getaway, but I'm not sure what would be most meaningful.\\n\\nHas anyone had success with similar gifts? What meaningful gifts have you given or received in a relationship that were well-received?\\n\\nThanks in advance for your advice!\")",
+     "wrong_action": "fill('143', 'I need advice on choosing a meaningful birthday gift for my partner. They have very specific interests, and I want to make sure the gift is thoughtful and well-received. Any suggestions or experiences you can share would be greatly appreciated!')",
+     "wrong_prob": 0.8818774437236795
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "g": 0.9906824789709542,
+     "loss": 4.675858669672612,
+     "action": "fill('138', 'Need advice on choosing a meaningful birthday gift for my partner')",
+     "wrong_action": "fill('138', 'Need advice on a birthday gift for my partner')",
+     "wrong_prob": 0.22181112707002945
+    }
+   ],
+   "read_demos": [
+    "reddit:623"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 19
+   },
+   "mean_loss": 1.8414427361178531,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 2.137597160060191,
+    "reddit:604": 2.6313445063825736,
+    "reddit:583": 0.9105374267975176
+   },
+   "line_search_hi": 1.0,
+   "feedback": "Situation: The task involves asking for advice in a subreddit, and the submission requires a detailed explanation of the problem.  \nAction: Fill the body textbox with a comprehensive and specific message; do not use vague or generic text.  \nEvidence: The environment responded with a detailed message that included personal context, interests, and a clear request for specific advice.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 3.7960930696729234,
+   "alpha": 0.5933059215545654,
+   "scoring_loss_before": 34.98741198623921,
+   "scoring_loss_after": 33.489892709241836,
+   "reduction": 1.4777987825881382,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 19
+   },
+   "alpha_all": 0.6592288017272949,
+   "alpha_unseen": 1.0,
+   "alpha_rule": 0.5933059215545654,
+   "reduction_all": 1.4777987825881382,
+   "reduction_unseen_per_step": 0.06519179925771358,
+   "unseen_steps": 13,
+   "eligible": true,
+   "greedy": {
+    "moved": 1,
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.8902769383087463,
+     "after": 2.8902917241796975
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.35417257394135676,
+     "after": 0.45064035939971786
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 4.675858669672612,
+     "after": 4.592540754162245
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 4.90527477843843,
+     "after": 4.306950416089699
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.890342385599786,
+     "after": 2.8903420844663805
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.8902241627503247,
+     "after": 2.8903029505265687
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 2.8903717578961645,
+     "after": 2.8903717578961645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 2.8881110089568205,
+     "after": 1.5117343684326334
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.284645305342371,
+     "after": 3.254365273820683
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 0.9443724177499764,
+     "after": 1.474733707885644
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 3.2950112619201883,
+     "after": 3.282212182440305
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 2.888966709307911,
+     "after": 2.889288480487046
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.18978401635452388,
+     "after": 0.16611864945505397
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 7100,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task is to ask for advice in a forum and requires filling in a detailed and specific description of the issue in a textbox  \nAction: fill the body textbox with a detailed narrative; do not fill it with generic or vague statements  \nEvidence: The environment expects a detailed and structured message in the body field that includes specific interests, background, and questions, as shown by the expert’s successful submission.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.7597501942748974,
+     "alpha": 0.5455445766448975,
+     "scoring_loss_before": 34.98741198623921,
+     "scoring_loss_after": 33.99319095738582,
+     "reduction": 0.9808421034651005,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.6061606407165527,
+     "alpha_unseen": 0.7272915840148926,
+     "alpha_rule": 0.5455445766448975,
+     "reduction_all": 0.9808421034651005,
+     "reduction_unseen_per_step": 0.01367022276039456,
+     "unseen_steps": 13,
+     "eligible": true,
+     "greedy": {
+      "moved": 1,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task involves asking for advice in a subreddit, and the submission requires a detailed explanation of the problem.  \nAction: Fill the body textbox with a comprehensive and specific message; do not use vague or generic text.  \nEvidence: The environment responded with a detailed message that included personal context, interests, and a clear request for specific advice.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 3.7960930696729234,
+     "alpha": 0.5933059215545654,
+     "scoring_loss_before": 34.98741198623921,
+     "scoring_loss_after": 33.489892709241836,
+     "reduction": 1.4777987825881382,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.6592288017272949,
+     "alpha_unseen": 1.0,
+     "alpha_rule": 0.5933059215545654,
+     "reduction_all": 1.4777987825881382,
+     "reduction_unseen_per_step": 0.06519179925771358,
+     "unseen_steps": 13,
+     "eligible": true,
+     "greedy": {
+      "moved": 1,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The user is creating a submission on a forum and needs to fill out the title and body fields to ask for advice on a meaningful birthday gift.  \nAction: Fill the body field with a detailed, specific request that includes context and personal details; avoid generic or vague descriptions.  \nEvidence: The environment displayed the filled body content with detailed personal context and specific interests as part of the submission process.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 4.619169194253316,
+     "alpha": 0.40862059593200684,
+     "scoring_loss_before": 34.98741198623921,
+     "scoring_loss_after": 33.24866288618871,
+     "reduction": 1.436663853524891,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.6705288887023926,
+     "alpha_unseen": 0.4540228843688965,
+     "alpha_rule": 0.40862059593200684,
+     "reduction_all": 1.436663853524891,
+     "reduction_unseen_per_step": 0.014186867655290314,
+     "unseen_steps": 13,
+     "eligible": true,
+     "greedy": {
+      "moved": 2,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.5933059215545654,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.7636638528237405,
+   "per_demo_loss_after": {
+    "reddit:623": 2.0325462613538803,
+    "reddit:604": 2.4959522227054967,
+    "reddit:583": 0.9055174713278298
+   },
+   "unseen_loss": {
+    "demos": [
+     "reddit:604",
+     "reddit:583"
+    ],
+    "n_steps": 13,
+    "before": 22.161829025878067,
+    "after": 21.31433563552779
+   },
+   "excluded_steps": 0,
+   "taken_steps": 2
+  },
+  {
+   "round": 2,
+   "B": [
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "g": 0.9624101839968339,
+     "loss": 3.2810221162526623,
+     "action": "fill('121', 'PlantsForCatParents')",
+     "wrong_action": "fill('126', 'Cat parents & plant lovers')",
+     "wrong_prob": 0.7772443658290673
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "g": 0.9613136014878353,
+     "loss": 3.2522672003567994,
+     "action": "click('600')",
+     "wrong_action": "select_option('379', 'MachineLearning')",
+     "wrong_prob": 0.6973963185408514
+    }
+   ],
+   "read_demos": [
+    "reddit:604",
+    "reddit:583"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 19
+   },
+   "mean_loss": 1.7636638528237405,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 2.0325462613538803,
+    "reddit:604": 2.4959522227054967,
+    "reddit:583": 0.9055174713278298
+   },
+   "line_search_hi": 0.4066940784454346,
+   "feedback": "Situation: A textbox for the title is present and unfilled, and the task requires providing a title for a new forum  \nAction: fill the title textbox; do not fill the description textbox  \nEvidence: The page contains a textbox labeled 'Title' which becomes focused after filling the name field, and the expert filled it with the forum name",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 8.008203446413193,
+   "alpha": 0.36602467060089117,
+   "scoring_loss_before": 33.50961320365107,
+   "scoring_loss_after": 30.61830700115147,
+   "reduction": 2.6412926938646777,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "edge": {
+    "value": 2,
+    "to_expert": 2,
+    "off_expert": 0,
+    "of": 19
+   },
+   "alpha_all": 0.4066940784454346,
+   "alpha_unseen": 0.4066940784454346,
+   "alpha_rule": 0.36602467060089117,
+   "reduction_all": 2.6412926938646777,
+   "reduction_unseen_per_step": 0.07533095467779798,
+   "unseen_steps": 6,
+   "eligible": true,
+   "greedy": {
+    "moved": 3,
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.8902902455920234,
+     "after": 2.427827115595903
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.4401331743847489,
+     "after": 0.40322595548760765
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 4.585233648620071,
+     "after": 4.540572159717138
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 4.2796204995264375,
+     "after": 4.325834152605321
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.890342114579721,
+     "after": 2.8903323292915415
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.890295071732511,
+     "after": 2.8903308852536234
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 2.8903717578961645,
+     "after": 2.8903717578961645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 1.636024961577252,
+     "after": 1.2573016008817068
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.2522672003567994,
+     "after": 3.2502662964793787
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 1.4164122300905333,
+     "after": 1.1511507266480572
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 3.2810221162526623,
+     "after": 1.5759649212391664
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 2.8892563030947143,
+     "after": 2.8865640623631688
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.16834387994743222,
+     "after": 0.1285650376926953
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 5946,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A combobox labeled 'Choose one…' is present and unfilled during submission tasks  \nAction: click; not select_option  \nEvidence: The combobox gained focused content 'MachineLearning' after a click.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 4.944667967806862,
+     "alpha": 0.0,
+     "scoring_loss_before": 33.50961320365107,
+     "scoring_loss_after": 31.59409861265593,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.4066940784454346,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 6,
+     "eligible": false,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 1,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: A textbox for the title is present and unfilled, and the task requires providing a title for a new forum  \nAction: fill the title textbox; do not fill the description textbox  \nEvidence: The page contains a textbox labeled 'Title' which becomes focused after filling the name field, and the expert filled it with the forum name",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 8.008203446413193,
+     "alpha": 0.36602467060089117,
+     "scoring_loss_before": 33.50961320365107,
+     "scoring_loss_after": 30.61830700115147,
+     "reduction": 2.6412926938646777,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.4066940784454346,
+     "alpha_unseen": 0.4066940784454346,
+     "alpha_rule": 0.36602467060089117,
+     "reduction_all": 2.6412926938646777,
+     "reduction_unseen_per_step": 0.07533095467779798,
+     "unseen_steps": 6,
+     "eligible": true,
+     "greedy": {
+      "moved": 3,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: A form includes a \"Title\" field that is empty or requires input after filling in the \"Name\" or forum title  \nAction: Fill the title field next; do not skip to other fields like description or sidebar  \nEvidence: After filling the forum name, the expert action was to fill the title field, which was required and focused.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 5.716443126614726,
+     "alpha": 0.0,
+     "scoring_loss_before": 33.50961320365107,
+     "scoring_loss_after": 31.64273695175113,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.4066940784454346,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 6,
+     "eligible": false,
+     "greedy": {
+      "moved": 3,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.36602467060089117,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.6246484478834944,
+   "per_demo_loss_after": {
+    "reddit:623": 1.9572153066760822,
+    "reddit:604": 2.398504896807205,
+    "reddit:583": 0.676285612698096
+   },
+   "unseen_loss": {
+    "demos": [
+     "reddit:623"
+    ],
+    "n_steps": 6,
+    "before": 12.19527756812328,
+    "after": 11.743291840056493
+   },
+   "excluded_steps": 0,
+   "taken_steps": 4
+  },
+  {
+   "round": 3,
+   "B": [
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "g": 0.9444444444444444,
+     "loss": 2.8903717578961645,
+     "action": "fill('142', 'I am looking for the current state-of-the-art repositories for web navigation agents. Specifically, I am interested in agents that can autonomously navigate websites and perform tasks. Any recommendations for GitHub repositories, research papers, or projects in this area would be greatly appreciated.')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.9444444444444444
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "g": 0.9444423082880404,
+     "loss": 2.8903333078201063,
+     "action": "click('62')",
+     "wrong_action": "click('42')",
+     "wrong_prob": 0.9444423082880403
+    }
+   ],
+   "read_demos": [
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 19
+   },
+   "mean_loss": 1.6246484478834944,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 1.9572153066760822,
+    "reddit:604": 2.398504896807205,
+    "reddit:583": 0.676285612698096
+   },
+   "line_search_hi": 0.040669407844543426,
+   "feedback": "Situation: The task involves submitting a post, and the user is on a page with a \"Submit\" link that navigates to a submission form.  \nAction: Click the \"Submit\" link; do not click links to other sections like \"Forums\" or \"Wiki\".  \nEvidence: Clicking the \"Submit\" link leads to the submission form page, where the user can create the post as intended.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 11.671164971858849,
+   "alpha": 0.036602467060089086,
+   "scoring_loss_before": 30.868320509786393,
+   "scoring_loss_after": 30.39840664895715,
+   "reduction": 0.4233615532530237,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "edge": {
+    "value": 3,
+    "to_expert": 3,
+    "off_expert": 0,
+    "of": 19
+   },
+   "alpha_all": 0.040669407844543426,
+   "alpha_unseen": 0.040669407844543426,
+   "alpha_rule": 0.036602467060089086,
+   "reduction_all": 0.4233615532530237,
+   "reduction_unseen_per_step": 0.002044239473720976,
+   "unseen_steps": 13,
+   "eligible": true,
+   "greedy": {
+    "moved": 7,
+    "fixed": 3,
+    "broke": 2,
+    "of": 19
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.4733011236818987,
+     "after": 2.4733018674794236
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.40680026675193015,
+     "after": 0.41611117795574337
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 4.54218716799479,
+     "after": 4.547896289476731
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 4.321003281627874,
+     "after": 4.332374669828532
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.8903333078201063,
+     "after": 2.674202886450192
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.8903273038981165,
+     "after": 2.7972899655682464
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 2.8903717578961645,
+     "after": 2.8903717578961645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 1.2930995050099938,
+     "after": 1.1997257061149305
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.250466379570835,
+     "after": 3.251774863818503
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 1.1764311266480134,
+     "after": 1.1371967419284648
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 1.7153611999951757,
+     "after": 1.6634430292701468
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 2.886833267193438,
+     "after": 2.8867612753724883
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.13180482169805802,
+     "after": 0.12795641779758232
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 6071,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task involves submitting a post, and the user is on a page with a \"Submit\" link that navigates to a submission form.  \nAction: Click the \"Submit\" link; do not click links to other sections like \"Forums\" or \"Wiki\".  \nEvidence: Clicking the \"Submit\" link leads to the submission form page, where the user can create the post as intended.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 11.671164971858849,
+     "alpha": 0.036602467060089086,
+     "scoring_loss_before": 30.868320509786393,
+     "scoring_loss_after": 30.39840664895715,
+     "reduction": 0.4233615532530237,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 3,
+      "to_expert": 3,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.040669407844543426,
+     "alpha_unseen": 0.040669407844543426,
+     "alpha_rule": 0.036602467060089086,
+     "reduction_all": 0.4233615532530237,
+     "reduction_unseen_per_step": 0.002044239473720976,
+     "unseen_steps": 13,
+     "eligible": true,
+     "greedy": {
+      "moved": 7,
+      "fixed": 3,
+      "broke": 2,
+      "of": 19
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: When creating a submission, the task requires entering a title and body text for a post  \nAction: fill('textbox with required attribute', 'detailed question') ; avoid click('links or buttons unrelated to submission creation')  \nEvidence: The environment created a new submission page with title and body fields after clicking 'Submit' in the homepage",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.8136313753719606,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.868320509786393,
+     "scoring_loss_after": 30.796279909338477,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.040669407844543426,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 13,
+     "eligible": false,
+     "greedy": {
+      "moved": 3,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The model is on a homepage and needs to begin creating a submission to post a question.  \nAction: Click the 'Submit' link that leads to the submission form; do not click links to other sections like 'Forums' or 'Wiki'.  \nEvidence: Clicking 'Submit' correctly transitions to the submission page where the user can fill in their question.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 9.998995580191195,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.868320509786393,
+     "scoring_loss_after": 30.46613005823191,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 3,
+      "to_expert": 3,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.040669407844543426,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 13,
+     "eligible": false,
+     "greedy": {
+      "moved": 5,
+      "fixed": 2,
+      "broke": 1,
+      "of": 19
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.036602467060089086,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.6023662608701774,
+   "per_demo_loss_after": {
+    "reddit:623": 1.9611682768311802,
+    "reddit:604": 2.332373823458096,
+    "reddit:583": 0.6691009078282438
+   },
+   "unseen_loss": {
+    "demos": [
+     "reddit:623",
+     "reddit:583"
+    ],
+    "n_steps": 13,
+    "before": 16.477291128943165,
+    "after": 16.450716015784792
+   },
+   "excluded_steps": 0,
+   "taken_steps": 6
+  },
+  {
+   "round": 4,
+   "B": [
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "g": 0.9442439009452697,
+     "loss": 2.886768474540812,
+     "action": "fill('126', 'Cat parents & plan lovers')",
+     "wrong_action": "fill('126', 'Cat parents & plant lovers')",
+     "wrong_prob": 0.9442439009452697
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "g": 0.9395881099731723,
+     "loss": 2.806569338665919,
+     "action": "fill('137', 'What is the SOTA web navigation agent repo?')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.9395881099731723
+    }
+   ],
+   "read_demos": [
+    "reddit:604",
+    "reddit:583"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 19
+   },
+   "mean_loss": 1.6023662608701774,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 1.9611682768311802,
+    "reddit:604": 2.332373823458096,
+    "reddit:583": 0.6691009078282438
+   },
+   "line_search_hi": 0.004066940784454354,
+   "feedback": "Situation: A text field requires entering a description or title for a forum or submission and has a prompt indicating it is required  \nAction: Fill the textbox with the provided text; do not click on unrelated navigation links  \nEvidence: The environment responds by updating the textbox with the inputted description or title.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 0.5835715674390181,
+   "alpha": 0.0,
+   "scoring_loss_before": 30.44495895653337,
+   "scoring_loss_after": 30.44259612481974,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 0,
+    "off_expert": 0,
+    "of": 19
+   },
+   "alpha_all": 0.004066940784454354,
+   "alpha_unseen": 0.0,
+   "alpha_rule": 0.0,
+   "reduction_all": 0.0,
+   "reduction_unseen_per_step": 0.0,
+   "unseen_steps": 6,
+   "eligible": false,
+   "greedy": {
+    "moved": 3,
+    "fixed": 0,
+    "broke": 1,
+    "of": 19
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.4733017930996692,
+     "after": 2.4733016755938384
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.4151724131229819,
+     "after": 0.4154136164703235
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 4.547309965613208,
+     "after": 4.547691902265328
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 4.3312254891512225,
+     "after": 4.332219518220535
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.6956732389274025,
+     "after": 2.6956732003308588
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.806569338665919,
+     "after": 2.8065698925326363
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 2.8903717578961645,
+     "after": 2.8903717578961645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 1.2089034668698222,
+     "after": 1.205420998294997
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.2516368304441996,
+     "after": 3.251605539381167
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 1.141088307945067,
+     "after": 1.1410886347800395
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 1.668603348420659,
+     "after": 1.6685014887808212
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 2.886768474540812,
+     "after": 2.886741213832192
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.12833453183623628,
+     "after": 0.12799668644083936
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 5578,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: A text field requires entering a description or title for a forum or submission and has a prompt indicating it is required  \nAction: Fill the textbox with the provided text; do not click on unrelated navigation links  \nEvidence: The environment responds by updating the textbox with the inputted description or title.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.5835715674390181,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.44259612481974,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 6,
+     "eligible": false,
+     "greedy": {
+      "moved": 3,
+      "fixed": 0,
+      "broke": 1,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: A textbox labeled \"Description\" or \"Title\" is present and unfilled, with a required field indicator and a static instruction nearby  \nAction: fill(textbox, description/title text); do not click unrelated links  \nEvidence: Filling the description textbox resulted in the new value being shown in the description field with a static text confirmation.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 6.900419863703192,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.416938260227564,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.02522249483703476,
+     "reduction_unseen_per_step": 0.0007088955117919108,
+     "unseen_steps": 6,
+     "eligible": false,
+     "greedy": {
+      "moved": 2,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: A textbox with a description field is present and focused, and the task includes providing a description or title with specific content.  \nAction: fill(description_field); click(navigation_link)  \nEvidence: The environment updates the description textbox with the expert’s filled text after submission.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.017896919611909,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.440833681401177,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.003714047588999847,
+     "reduction_unseen_per_step": 2.0691826773185557e-05,
+     "unseen_steps": 6,
+     "eligible": false,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 2,
+      "of": 19
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.6023662608701774,
+   "excluded_steps": 2,
+   "taken_steps": 6
+  },
+  {
+   "round": 5,
+   "B": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "g": 0.9156939621440506,
+     "loss": 2.4733017930996692,
+     "action": "click('42')",
+     "wrong_action": "click('62')",
+     "wrong_prob": 0.9156939621440506
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "g": 0.7014755580343904,
+     "loss": 1.2089034668698222,
+     "action": "click('379')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.7014755580343904
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 19
+   },
+   "mean_loss": 1.6023662608701774,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 1.9611682768311802,
+    "reddit:604": 2.332373823458096,
+    "reddit:583": 0.6691009078282438
+   },
+   "line_search_hi": 0.004066940784454354,
+   "feedback": "Situation: The task involves posting a question or submitting content to a subreddit, and the model is presented with a \"Create submission\" page containing a \"Submit\" button.  \nAction: click the \"Submit\" button; do not click a link to another section or forum list.  \nEvidence: The expert action resulted in the successful posting of the question, confirmed by the \"Create submission\" page retaining the text input and preparing for submission.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 8.17907345221619,
+   "alpha": 0.0,
+   "scoring_loss_before": 30.44495895653337,
+   "scoring_loss_after": 30.411750365306535,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "edge": {
+    "value": 2,
+    "to_expert": 2,
+    "off_expert": 0,
+    "of": 19
+   },
+   "alpha_all": 0.004066940784454354,
+   "alpha_unseen": 0.004066940784454354,
+   "alpha_rule": 0.0036602467060089182,
+   "reduction_all": 0.029892707574905586,
+   "reduction_unseen_per_step": 0.0007311126260468116,
+   "unseen_steps": 7,
+   "eligible": false,
+   "greedy": {
+    "moved": 7,
+    "fixed": 1,
+    "broke": 2,
+    "of": 19
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.4733017930996692,
+     "after": 2.473300996762894
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.4151724131229819,
+     "after": 0.4144054436807605
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 4.547309965613208,
+     "after": 4.547607845243942
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 4.3312254891512225,
+     "after": 4.332944885631403
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.6956732389274025,
+     "after": 2.6956725667757824
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.806569338665919,
+     "after": 2.8018900391683177
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 2.8903717578961645,
+     "after": 2.8903717578961645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 1.2089034668698222,
+     "after": 1.1996531200550038
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.2516368304441996,
+     "after": 3.2458675067009977
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 1.141088307945067,
+     "after": 1.1320158024219142
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 1.668603348420659,
+     "after": 1.6632852148610409
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 2.886768474540812,
+     "after": 2.8867674862891253
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.12833453183623628,
+     "after": 0.12796769981919104
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 6106,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task involves posting a question or submitting content to a subreddit, and the model is presented with a \"Create submission\" page containing a \"Submit\" button.  \nAction: click the \"Submit\" button; do not click a link to another section or forum list.  \nEvidence: The expert action resulted in the successful posting of the question, confirmed by the \"Create submission\" page retaining the text input and preparing for submission.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 8.17907345221619,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.411750365306535,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.029892707574905586,
+     "reduction_unseen_per_step": 0.0007311126260468116,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 7,
+      "fixed": 1,
+      "broke": 2,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: When the task involves posting a question in a subreddit, and the model has already filled the title and body of the submission  \nAction: click('submit'); do not click('forums')  \nEvidence: The expert clicked the submit button to post the question while the model mistakenly clicked a navigation link.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 5.1510095428193114,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.424057383600307,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.018815675478681015,
+     "reduction_unseen_per_step": 0.00033873431651836635,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 6,
+      "fixed": 1,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: The model is asked to post a question in a subreddit and needs to select the appropriate forum from a list after composing the submission.  \nAction: click('button with hasPopup=\"menu\" and expanded=False for forum selection); do not click the \"Submit\" link prematurely  \nEvidence: The expert clicked the forum selection button (node 379) to choose the subreddit, while the model clicked 'Forums' (node 40), indicating a failure to identify the correct control for forum selection.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 4.1153057167955716,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.428256564390757,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.015035245636124017,
+     "reduction_unseen_per_step": 2.6353388738544125e-05,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 5,
+      "fixed": 1,
+      "broke": 1,
+      "of": 19
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.6023662608701774,
+   "excluded_steps": 4,
+   "taken_steps": 6
+  },
+  {
+   "round": 6,
+   "B": [
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "g": 0.6805288504357191,
+     "loss": 1.141088307945067,
+     "action": "click('396')",
+     "wrong_action": "click('40')",
+     "wrong_prob": 0.6805288504357191
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "g": 0.3397735608108766,
+     "loss": 0.4151724131229819,
+     "action": "click('164')",
+     "wrong_action": "click('163')",
+     "wrong_prob": 0.3397735608108765
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:604"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 19
+   },
+   "mean_loss": 1.6023662608701774,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 1.9611682768311802,
+    "reddit:604": 2.332373823458096,
+    "reddit:583": 0.6691009078282438
+   },
+   "line_search_hi": 0.004066940784454354,
+   "feedback": "Situation: The task involves selecting a subreddit to post in, and the options are presented as forum names or titles.  \nAction: Click the forum name or title; do not click labels or descriptions that accompany the forum name.  \nEvidence: In the demonstrations, clicking the forum name directly led to posting in the correct subreddit.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 1.3229609473935027,
+   "alpha": 0.0,
+   "scoring_loss_before": 30.44495895653337,
+   "scoring_loss_after": 30.43959139983562,
+   "reduction": 0.0,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "edge": {
+    "value": -1,
+    "to_expert": 0,
+    "off_expert": 1,
+    "of": 19
+   },
+   "alpha_all": 0.004066940784454354,
+   "alpha_unseen": 0.004066940784454354,
+   "alpha_rule": 0.0036602467060089182,
+   "reduction_all": 0.00483195822896576,
+   "reduction_unseen_per_step": 6.673793161799628e-05,
+   "unseen_steps": 7,
+   "eligible": false,
+   "greedy": {
+    "moved": 4,
+    "fixed": 0,
+    "broke": 1,
+    "of": 19
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.4733017930996692,
+     "after": 2.4642698426247542
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.4151724131229819,
+     "after": 0.4171027585905924
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 4.547309965613208,
+     "after": 4.547498112623279
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 4.3312254891512225,
+     "after": 4.332853838614098
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.6956732389274025,
+     "after": 2.6955416630601055
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.806569338665919,
+     "after": 2.806569887509765
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 2.8903717578961645,
+     "after": 2.8903717578961645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 1.2089034668698222,
+     "after": 1.2089091535872458
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.2516368304441996,
+     "after": 3.2507985747973454
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 1.141088307945067,
+     "after": 1.1424884450300299
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 1.668603348420659,
+     "after": 1.668472239438057
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 2.886768474540812,
+     "after": 2.886765821515916
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.12833453183623628,
+     "after": 0.12794930454826867
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 6451,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task involves selecting a subreddit to post in, and the options are presented as forum names or titles.  \nAction: Click the forum name or title; do not click labels or descriptions that accompany the forum name.  \nEvidence: In the demonstrations, clicking the forum name directly led to posting in the correct subreddit.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.3229609473935027,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.43959139983562,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.00483195822896576,
+     "reduction_unseen_per_step": 6.673793161799628e-05,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 1,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: The task involves selecting a subreddit from a list where the user is likely to get an answer to a specific question  \nAction: click('subreddit name'); not click('label or description text')  \nEvidence: The environment responded with the subreddit's page when the expert clicked the actual subreddit name, not the heading or label.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 2.4104035435174667,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.43517362315513,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": -1,
+      "to_expert": 0,
+      "off_expert": 1,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.008808387599959389,
+     "reduction_unseen_per_step": 0.00023505380298567097,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 1,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: Choosing a subreddit to post by navigating a list of forums or submission options  \nAction: click on a forum name or option that matches the task's topic; do not click on irrelevant labels or non-selectable text  \nEvidence: The environment responded with a new page or submission context when the correct forum name or option was selected",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 4.847686419844709,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.425267294801777,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 2,
+      "to_expert": 2,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.017724621529975337,
+     "reduction_unseen_per_step": 3.374236857909908e-05,
+     "unseen_steps": 7,
+     "eligible": false,
+     "greedy": {
+      "moved": 4,
+      "fixed": 0,
+      "broke": 2,
+      "of": 19
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": false,
+   "mean_loss_after": 1.6023662608701774,
+   "excluded_steps": 6,
+   "taken_steps": 6
+  },
+  {
+   "round": 7,
+   "B": [
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "g": 0.12044091059451223,
+     "loss": 0.12833453183623628,
+     "action": "fill('134', 'Cat friendly\\nLocal vendors\\nPromotion\\nToxic plants!')",
+     "wrong_action": "fill('134', 'Cat parents & plant lovers\\n\\n- Cat friendly\\n- Local vendors\\n- Promotion\\n- Toxic plants!')",
+     "wrong_prob": 0.06318603970583278
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "g": 0.0,
+     "loss": -0.0,
+     "action": "click('65')",
+     "wrong_action": null,
+     "wrong_prob": null
+    }
+   ],
+   "read_demos": [
+    "reddit:623",
+    "reddit:583"
+   ],
+   "scoring": {
+    "unit": "step",
+    "demos": [
+     "reddit:583",
+     "reddit:604",
+     "reddit:623"
+    ],
+    "n_steps": 19
+   },
+   "mean_loss": 1.6023662608701774,
+   "top1_rate": 0.42105263157894735,
+   "per_demo_loss": {
+    "reddit:623": 1.9611682768311802,
+    "reddit:604": 2.332373823458096,
+    "reddit:583": 0.6691009078282438
+   },
+   "line_search_hi": 0.004066940784454354,
+   "feedback": "Situation: The task involves creating a forum and the description of a sidebar contains a list of topics or categories.  \nAction: Use fill() to directly input the list into the appropriate sidebar textbox; avoid combining the forum description and sidebar content in the same textbox.  \nEvidence: The environment displayed a separate textbox for the sidebar with \"Sidebar This field is required.\" after inputting the description.",
+   "well_formed": true,
+   "writer_samples": 1,
+   "check": 1.474622264375059,
+   "alpha": 0.0036602467060089182,
+   "scoring_loss_before": 30.44495895653337,
+   "scoring_loss_after": 30.43897629531153,
+   "reduction": 0.005385704061271923,
+   "top1": {
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "edge": {
+    "value": 0,
+    "to_expert": 1,
+    "off_expert": 1,
+    "of": 19
+   },
+   "alpha_all": 0.004066940784454354,
+   "alpha_unseen": 0.004066940784454354,
+   "alpha_rule": 0.0036602467060089182,
+   "reduction_all": 0.005385704061271923,
+   "reduction_unseen_per_step": 0.0013686094339095216,
+   "unseen_steps": 6,
+   "eligible": true,
+   "greedy": {
+    "moved": 3,
+    "fixed": 0,
+    "broke": 0,
+    "of": 19
+   },
+   "scoring_steps": [
+    {
+     "demo": "reddit:623",
+     "t": 0,
+     "before": 2.4733017930996692,
+     "after": 2.4733014010446244
+    },
+    {
+     "demo": "reddit:623",
+     "t": 1,
+     "before": 0.4151724131229819,
+     "after": 0.4165758862434591
+    },
+    {
+     "demo": "reddit:623",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:623",
+     "t": 3,
+     "before": 4.547309965613208,
+     "after": 4.547570805105213
+    },
+    {
+     "demo": "reddit:623",
+     "t": 4,
+     "before": 4.3312254891512225,
+     "after": 4.333008498662598
+    },
+    {
+     "demo": "reddit:623",
+     "t": 5,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:604",
+     "t": 0,
+     "before": 2.6956732389274025,
+     "after": 2.6956675204108804
+    },
+    {
+     "demo": "reddit:604",
+     "t": 1,
+     "before": 2.806569338665919,
+     "after": 2.8021746230676436
+    },
+    {
+     "demo": "reddit:604",
+     "t": 2,
+     "before": 2.8903717578961645,
+     "after": 2.8903717578961645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 3,
+     "before": 1.2089034668698222,
+     "after": 1.2054211739741645
+    },
+    {
+     "demo": "reddit:604",
+     "t": 4,
+     "before": 3.2516368304441996,
+     "after": 3.251646194037649
+    },
+    {
+     "demo": "reddit:604",
+     "t": 5,
+     "before": 1.141088307945067,
+     "after": 1.139837966210169
+    },
+    {
+     "demo": "reddit:583",
+     "t": 0,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 1,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 2,
+     "before": -0.0,
+     "after": -0.0
+    },
+    {
+     "demo": "reddit:583",
+     "t": 3,
+     "before": 1.668603348420659,
+     "after": 1.668711055035291
+    },
+    {
+     "demo": "reddit:583",
+     "t": 4,
+     "before": 2.886768474540812,
+     "after": 2.8867607635529415
+    },
+    {
+     "demo": "reddit:583",
+     "t": 5,
+     "before": 0.12833453183623628,
+     "after": 0.12792865007073054
+    },
+    {
+     "demo": "reddit:583",
+     "t": 6,
+     "before": -0.0,
+     "after": -0.0
+    }
+   ],
+   "writer_prompt_chars": 6399,
+   "candidates": [
+    {
+     "candidate": 0,
+     "feedback": "Situation: The task involves creating a forum and the description of a sidebar contains a list of topics or categories.  \nAction: Use fill() to directly input the list into the appropriate sidebar textbox; avoid combining the forum description and sidebar content in the same textbox.  \nEvidence: The environment displayed a separate textbox for the sidebar with \"Sidebar This field is required.\" after inputting the description.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 1.474622264375059,
+     "alpha": 0.0036602467060089182,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.43897629531153,
+     "reduction": 0.005385704061271923,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 1,
+      "off_expert": 1,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.005385704061271923,
+     "reduction_unseen_per_step": 0.0013686094339095216,
+     "unseen_steps": 6,
+     "eligible": true,
+     "greedy": {
+      "moved": 3,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": true
+    },
+    {
+     "candidate": 1,
+     "feedback": "Situation: When creating a forum and a text input is labeled \"Sidebar\" or has description \"forum_sidebar_help\"\nAction: Use fill action to input the sidebar items directly; do not include the forum description in the sidebar field\nEvidence: The environment responded by showing the correct textbox for the sidebar with the value \"Cat friendly\\nLocal vendors\\nPromotion\\nToxic plants!\" when filled properly",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": -0.7630852140130742,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.44495895653337,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.0,
+     "alpha_unseen": 0.0,
+     "alpha_rule": 0.0,
+     "reduction_all": 0.0,
+     "reduction_unseen_per_step": 0.0,
+     "unseen_steps": 6,
+     "eligible": false,
+     "greedy": {
+      "moved": 1,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": false
+    },
+    {
+     "candidate": 2,
+     "feedback": "Situation: A sidebar or similar section needs to be filled with multiple items listed as separate lines  \nAction: Use fill with newlines between items; do not combine text with bullet points or extra descriptions  \nEvidence: The environment displayed each line of the filled text as a separate sidebar item in the response to the expert action.",
+     "well_formed": true,
+     "writer_samples": 1,
+     "check": 0.240897523930248,
+     "alpha": 0.0,
+     "scoring_loss_before": 30.44495895653337,
+     "scoring_loss_after": 30.44399620151542,
+     "reduction": 0.0,
+     "top1": {
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "edge": {
+      "value": 0,
+      "to_expert": 0,
+      "off_expert": 0,
+      "of": 19
+     },
+     "alpha_all": 0.004066940784454354,
+     "alpha_unseen": 0.004066940784454354,
+     "alpha_rule": 0.0036602467060089182,
+     "reduction_all": 0.0008680064980950419,
+     "reduction_unseen_per_step": 0.00032933430288265936,
+     "unseen_steps": 6,
+     "eligible": false,
+     "greedy": {
+      "moved": 3,
+      "fixed": 0,
+      "broke": 0,
+      "of": 19
+     },
+     "chosen": false
+    }
+   ],
+   "writer_draws": 3,
+   "adopted": true,
+   "alpha_used": 0.0036602467060089182,
+   "read_loss": {
+    "n_steps": 0,
+    "before": 0.0,
+    "after": 0.0
+   },
+   "mean_loss_after": 1.6020828027616894,
+   "per_demo_loss_after": {
+    "reddit:623": 1.9616851871123118,
+    "reddit:604": 2.3310052140241866,
+    "reddit:583": 0.6690615493790154
+   },
+   "unseen_loss": {
+    "demos": [
+     "reddit:604"
+    ],
+    "n_steps": 6,
+    "before": 13.994242940748576,
+    "after": 13.986031284145119
+   },
+   "excluded_steps": 6,
+   "taken_steps": 8
+  }
+ ],
+ "started_utc": "2026-12-15T10:26:51.501130+00:00",
+ "policy": "think",
+ "completed_utc": "2026-12-15T12:37:47.855075+00:00",
+ "final": {
+  "mean_step_loss": 1.6020828027616894,
+  "top1_rate": 0.42105263157894735,
+  "n_feedbacks": 4,
+  "rounds": 7,
+  "stop": "coefficient sum at the cap",
+  "alpha_zero_rounds": 0.42857142857142855,
+  "alpha_at_1": 0.0,
+  "alpha_between": 1.0,
+  "demos_read": 3,
+  "excluded_steps": 6,
+  "taken_steps": 8,
+  "alpha_sum": 0.9995933059215546,
+  "t0": {
+   "mean_step_loss_before": 22.018430167455193,
+   "mean_step_loss": 20.20150978388508,
+   "top1_rate_before": 0.42105263157894735,
+   "top1_rate": 0.42105263157894735
+  }
+ },
+ "llm_stats": {
+  "requests": 14375,
+  "sequences": 10203,
+  "prompt_tokens": 26026460,
+  "tokenize_calls": 19122,
+  "cached_tokens": 25734656,
+  "cache_fallbacks": 831,
+  "warmups": 3341,
+  "reused_positions": 44753,
+  "chat_calls": 857,
+  "chat_prompt_tokens": 2354507,
+  "chat_completion_tokens": 250740,
+  "complete_calls": 19,
+  "boundary_moved": 0
+ }
+}
