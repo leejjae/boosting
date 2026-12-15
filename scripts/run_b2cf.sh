@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
-# CROSS-FITTED boosting (ver1/boost_cf.py), in ReAct form on sampled thoughts: config cf3.
+# CROSS-FITTED boosting (ver1/boost_cf.py), in ReAct form on sampled thoughts: configs cf3g and cf1g, run together.
 # Per round, candidate j is written from the WHOLE demonstrations other than D_j (each expert action marked with the
-# model's probability and its preferred action) and its coefficient is fit on D_j only, in [0, min(1/3, 1 - sum alpha)];
-# the largest per-step loss reduction with alpha > 0 is adopted, and the run stops at the first round with none. Every
+# model's probability and its preferred action) and its coefficient is fit on D_j only, in [0, min(c, 1 - sum alpha)];
+# among the candidates with alpha > 0 and a loss reduction of at least 1e-3 per step of D_j (--min_gain: below it alpha
+# is not identified by D_j), the largest reduction per step is adopted; the run stops at the first round with none. Every
 # distribution during boosting is the mean over 8 thoughts sampled at T = 0.7 (as fix1ts); the evaluated policy writes
 # ONE T = 0 thought per prompt, exactly as before, so no baseline changes and the `fewshot` arm of the b2ts run on the
 # SAME server is reused (FEWSHOT=reuse; the code it ran is unchanged since 948bad1). ALFWorld (Qwen3-8B, valid_unseen
 # 134) and WebArena-Lite (Qwen3-32B-AWQ, 129) on four servers, N = 3 demonstrations (D = pool[:3]), at most 10 rounds,
 # one attempt per task. GUIDE_b2cf.md is the runbook.
 #
-# Config (ver1/boost_cf.py flags): cf3 = --alpha_sum_cap 1 --sampled_policy --thought_samples 8 (clip: the default 1/3)
+# Configs (ver1/boost_cf.py flags; both --alpha_sum_cap 1 --min_gain 1e-3 --sampled_policy --thought_samples 8):
+#   cf3g  --clip 1/3   the clip fixed before any result
+#   cf1g  --clip 1     cross-fitting alone: only the sum cap bounds a coefficient (the ablation of the clip)
+#   (cf3, the first run on s5090: clip 1/3 without --min_gain; it adopted a note whose alpha was set by noise. cf3g
+#    takes the cf3 group files that the --min_gain rule leaves unchanged; see GUIDE_b2cf.md)
 #
 #   server  STAGE          vLLM (scripts/serve_vllm.sh)                work
 #   s5090   alf (default)  alf2: 8B :8004 :8006                        ALFWorld, 4 rooms, 134 tasks
@@ -18,10 +23,11 @@
 #   r4090   web            wa_tp: 32B tp2 :8000, sets a b              WebArena gitlab (30)
 #
 # The site of each server is the one it had in the b2ts run, so its b2ts `fewshot` result is on the same server.
-# ALFWorld: the rooms' boostings spread over the vLLM servers, then one worker per vLLM server takes the next unclaimed
-# job of the queue (ens in two halves, held-out; fewshot only when it is not reused).
-# WebArena: per site, boosting (the class set of a demonstration step: the policy's own action, 5 samples, the expert
-# action, and every sampled thought's action), then a free container set takes the site's next unclaimed arm and
+# ALFWorld: the (config, room) boostings spread over the vLLM servers, then one worker per vLLM server takes the next
+# unclaimed job of the queue (per config: ens in two halves, held-out; fewshot only when it is not reused).
+# WebArena: per (site, config), boosting (the class set of a demonstration step: the policy's own action, 5 samples, the
+# expert action, and every sampled thought's action), then a free container set takes the site's next unclaimed
+# (config, arm) and
 # restores the site before it (no backup container is kept); one job = one arm on all tasks of one site, in order on
 # one set. The held-out report runs beside the arms. Finished work is skipped (group files with status 'complete', task
 # files, .complete markers), so the same command resumes a stopped run.
@@ -37,7 +43,7 @@
 #   status         progress of this stage's jobs
 #   summary        boosting, held-out and success tables (analysis/b2_report.py)
 #   export         compact results for git: data/b2cf_boost/, docs/results/b2cf_<server>.json
-# env: RUNS=runs/b2cf  SHARDS (ALFWorld; s5090 8, others 6)  SITES="<site> ..." (WebArena, instead of the server's)
+# env: RUNS=runs/b2cf  CFGS="cf3g cf1g"  SHARDS (ALFWorld; s5090 8, others 6)  SITES="<site> ..." (WebArena, instead of the server's)
 #      FEWSHOT=reuse|run (reuse: copy the b2ts fewshot result of this server, run it when there is none)
 #      FEWSHOT_FROM=runs/b2ts  SKIP_RESTORE=0  MIN_FREE_GB=50
 set -euo pipefail
@@ -65,8 +71,23 @@ ALF_DEMOS=data/alfworld_room_demos.json  # groups = room types, D = pool[:3], he
 WEB_DEMOS=data/webarena_demos.json       # groups = sites, same split
 RESTORE=$JITRL_RELEASE/experiments/webarena_sd/site_restore.py   # check only (plan); the run restores with ver1/rollouts.py
 ROOMS=(kitchen living_room bedroom bathroom)
-QUEUE=("eval:ens@0" "eval:ens@1" "heldout" "eval:fewshot")   # ALFWorld, the longest first (fewshot: done when reused)
-WEB_ARMS=(ens fewshot)                                        # queue order within a site (fewshot: done when reused)
+read -r -a CFGS <<< "${CFGS:-cf3g cf1g}"
+cfg_flags() {  # cfg_flags <config>: the ver1/boost_cf.py flags of a config
+  case $1 in
+    cf3g) echo --clip 0.3333333333333333 --alpha_sum_cap 1 --min_gain 1e-3 --sampled_policy --thought_samples 8 ;;
+    cf1g) echo --clip 1 --alpha_sum_cap 1 --min_gain 1e-3 --sampled_policy --thought_samples 8 ;;
+    cf3)  echo --clip 0.3333333333333333 --alpha_sum_cap 1 --min_gain 0 --sampled_policy --thought_samples 8 ;;
+    *) return 1 ;;
+  esac
+}
+for c in "${CFGS[@]}"; do cfg_flags "$c" > /dev/null || { echo "unknown config: $c (cf3g | cf1g | cf3)" >&2; exit 1; }; done
+QUEUE=()   # ALFWorld, the longest first: the ens halves of every config, the held-out reports, fewshot (done when reused)
+for c in "${CFGS[@]}"; do QUEUE+=("$c:eval:ens@0" "$c:eval:ens@1"); done
+for c in "${CFGS[@]}"; do QUEUE+=("$c:heldout"); done
+for c in "${CFGS[@]}"; do QUEUE+=("$c:eval:fewshot"); done
+WEB_JOBS=()   # queue order within a site: config:arm (fewshot: done when reused)
+for c in "${CFGS[@]}"; do WEB_JOBS+=("$c:ens"); done
+for c in "${CFGS[@]}"; do WEB_JOBS+=("$c:fewshot"); done
 
 PORTS=(); WA_PORTS=(); SETS=(); WEB_SITES=()
 case "$SERVER" in
@@ -88,8 +109,6 @@ case "$STAGE" in
 esac
 uses_alf() { [[ $STAGE == alf ]]; }
 uses_web() { [[ $STAGE == web ]]; }
-CFG=cf3
-FLAGS=(--alpha_sum_cap 1 --sampled_policy --thought_samples 8)   # --clip: the default of ver1/boost_cf.py, 1/3
 [[ $FEWSHOT == reuse || $FEWSHOT == run ]] || { echo "FEWSHOT=reuse | run" >&2; exit 1; }
 
 LOGS=${LOGS:-logs/b2cf/$SERVER}
@@ -121,49 +140,52 @@ reuse_fewshot() {  # reuse_fewshot <from dir> <to dir> <tasks wanted>: copy a co
 
 # ---- ALFWorld (Qwen3-8B) ----------------------------------------------------------------------------------------------
 ALF=$RUNS/alf
-BOOST=$ALF/boost/$CFG
-boosting() {  # the rooms spread over the vLLM servers
-  local g n=0 pids=() names=() fail=0 i
-  for g in "${ROOMS[@]}"; do
-    n=$((n + 1))
-    complete "$BOOST/$g.json" && continue
-    "${ENV[@]}" "$PY" ver1/boost_cf.py --env alfworld --demos "$ALF_DEMOS" --n_demos "$N_DEMOS" --rounds "$ROUNDS" \
-      --groups "$g" --policy think --port "${PORTS[$(( (n - 1) % ${#PORTS[@]} ))]}" --out "$BOOST" "${FLAGS[@]}" \
-      > "$LOGS/boost_${CFG}_$g.log" 2>&1 &
-    pids+=($!); names+=("$g")
+alf_boost() { echo "$ALF/boost/$1"; }   # alf_boost <config>
+boosting() {  # the (config, room) runs spread over the vLLM servers
+  local c g n=0 pids=() names=() fail=0 i flags
+  for c in "${CFGS[@]}"; do
+    read -r -a flags <<< "$(cfg_flags "$c")"
+    for g in "${ROOMS[@]}"; do
+      n=$((n + 1))
+      complete "$(alf_boost "$c")/$g.json" && continue
+      "${ENV[@]}" "$PY" ver1/boost_cf.py --env alfworld --demos "$ALF_DEMOS" --n_demos "$N_DEMOS" --rounds "$ROUNDS" \
+        --groups "$g" --policy think --port "${PORTS[$(( (n - 1) % ${#PORTS[@]} ))]}" --out "$(alf_boost "$c")" "${flags[@]}" \
+        > "$LOGS/boost_${c}_$g.log" 2>&1 &
+      pids+=($!); names+=("$c/$g")
+    done
   done
-  (( ${#pids[@]} )) && say "start boosting $CFG: ${names[*]}"
+  (( ${#pids[@]} )) && say "start boosting: ${names[*]}"
   for i in "${!pids[@]}"; do
-    if wait "${pids[$i]}"; then say "done  boost $CFG ${names[$i]}"; else say "FAILED boost $CFG ${names[$i]} (see $LOGS/boost_${CFG}_${names[$i]}.log)"; fail=1; fi
+    if wait "${pids[$i]}"; then say "done  boost ${names[$i]}"; else say "FAILED boost ${names[$i]} (see $LOGS/boost_${names[$i]/\//_}.log)"; fail=1; fi
   done
   return $fail
 }
-job_done() {  # job_done <job>
-  local kind arm half=
-  IFS=: read -r kind arm <<< "$1"
-  if [[ $kind == heldout ]]; then [[ -f $ALF/heldout/$CFG/stage1.json ]]; return; fi
+job_done() {  # job_done <config:kind[:arm]>
+  local c kind arm half=
+  IFS=: read -r c kind arm <<< "$1"
+  if [[ $kind == heldout ]]; then [[ -f $ALF/heldout/$c/stage1.json ]]; return; fi
   [[ $arm == *@* ]] && { half=_${arm#*@}; arm=${arm%@*}; }
-  [[ -f $ALF/eval/$CFG/$arm/.complete$half ]]
+  [[ -f $ALF/eval/$c/$arm/.complete$half ]]
 }
-job() {  # job <job> <port>
-  local kind arm half= s n pids=() fail=0 out
-  IFS=: read -r kind arm <<< "$1"
+job() {  # job <config:kind[:arm]> <port>
+  local c kind arm half= s n pids=() fail=0 out
+  IFS=: read -r c kind arm <<< "$1"
   if [[ $kind == heldout ]]; then
-    "${ENV[@]}" "$PY" ver1/stage1.py --env alfworld --boost "$BOOST" --demos "$ALF_DEMOS" --val_from "$N_DEMOS" --n_val 10 \
-      --policy think --port "$2" --out "$ALF/heldout/$CFG" > "$LOGS/heldout_$CFG.log" 2>&1
+    "${ENV[@]}" "$PY" ver1/stage1.py --env alfworld --boost "$(alf_boost "$c")" --demos "$ALF_DEMOS" --val_from "$N_DEMOS" --n_val 10 \
+      --policy think --port "$2" --out "$ALF/heldout/$c" > "$LOGS/heldout_$c.log" 2>&1
     return
   fi
   [[ $arm == *@* ]] && { half=${arm#*@}; arm=${arm%@*}; }
   for s in $(seq 0 $((SHARDS - 1))); do
     if [[ -n $half ]]; then n="$((2 * s + half))/$((2 * SHARDS))"; else n="$s/$SHARDS"; fi
-    "${ENV[@]}" "$PY" ver1/evaluate.py --env alfworld --boost "$BOOST" --demos "$ALF_DEMOS" --arm "$arm" \
-      --eval_demos all --policy think --port "$2" --shard "$n" --out "$ALF/eval/$CFG" \
-      > "$LOGS/eval_${CFG}_${arm}${half:+_h$half}_$s.log" 2>&1 &
+    "${ENV[@]}" "$PY" ver1/evaluate.py --env alfworld --boost "$(alf_boost "$c")" --demos "$ALF_DEMOS" --arm "$arm" \
+      --eval_demos all --policy think --port "$2" --shard "$n" --out "$ALF/eval/$c" \
+      > "$LOGS/eval_${c}_${arm}${half:+_h$half}_$s.log" 2>&1 &
     pids+=($!)
   done
   for s in "${pids[@]}"; do wait "$s" || fail=1; done
   [[ $fail == 0 ]] || return 1
-  out=$ALF/eval/$CFG/$arm
+  out=$ALF/eval/$c/$arm
   touch "$out/.complete${half:+_$half}"
   if [[ -f $out/.complete_0 && -f $out/.complete_1 ]]; then touch "$out/.complete"; fi
 }
@@ -178,25 +200,27 @@ worker() {  # worker <port index>: takes the next unclaimed job until none is le
       claim=$j; break
     done
     [[ -n $claim ]] || return 0
-    say "start $claim $CFG :$port"
-    if job "$claim" "$port"; then say "done  $claim $CFG"; else say "FAILED $claim $CFG (see $LOGS/${claim%%:*}_*.log)"; fi
+    say "start $claim :$port"
+    if job "$claim" "$port"; then say "done  $claim"; else say "FAILED $claim (see $LOGS/)"; fi
   done
 }
 phase_alf() {  # one invocation per server at a time: the claims of an earlier invocation are dropped
-  local i pids=() j fail=0
-  reuse_fewshot "$FEWSHOT_FROM/alf/eval/$FEWSHOT_CFG/fewshot" "$ALF/eval/$CFG/fewshot" 134 || say "fewshot not reused: it is run here"
-  boosting || { say "a boosting FAILED: the held-out report and the arms are not run"; return 1; }
+  local i pids=() j fail=0 c
+  for c in "${CFGS[@]}"; do
+    reuse_fewshot "$FEWSHOT_FROM/alf/eval/$FEWSHOT_CFG/fewshot" "$ALF/eval/$c/fewshot" 134 || say "fewshot $c not reused: it is run here"
+  done
+  boosting || { say "a boosting FAILED: the held-out reports and the arms are not run"; return 1; }
   rm -rf "$CLAIMS"; mkdir -p "$CLAIMS"
   for i in "${!PORTS[@]}"; do worker "$i" & pids+=($!); sleep 2; done
   for i in "${pids[@]}"; do wait "$i" || fail=1; done
-  for j in "${QUEUE[@]}"; do job_done "$j" || { say "NOT DONE $j $CFG"; fail=1; }; done
+  for j in "${QUEUE[@]}"; do job_done "$j" || { say "NOT DONE $j"; fail=1; }; done
   return $fail
 }
 
 # ---- WebArena (Qwen3-32B-AWQ) ----------------------------------------------------------------------------------------
 WEB=$RUNS/web
-WEB_WORK=$WEB/boost_work/$CFG   # boosting work folder (cache, log)
-WEB_PUB=$WEB/boost/$CFG         # a site's group file is copied here when it is complete: the arms read this folder
+web_work() { echo "$WEB/boost_work/$1"; }   # web_work <config>: boosting work folder (cache, log)
+web_pub() { echo "$WEB/boost/$1"; }         # web_pub <config>: a site's group file is copied here when complete; the arms read it
 site_url() {
   local base off
   case $1 in shopping) base=7770 ;; shopping_admin) base=7780 ;; gitlab) base=8023 ;; reddit) base=9999 ;; esac
@@ -208,72 +232,75 @@ web_restore() {  # web_restore <site> <set> <port> <log>: from the baseline imag
   "$PYW" ver1/rollouts.py restore --site "$1" --site_set "$2" --port "$3" > "$4" 2>&1 || return 1
   say "restored $1 set $2 (disk free on /: $before GB -> $(free_gb) GB)"
 }
-web_boost_one() {  # web_boost_one <site> <port>
+web_boost_one() {  # web_boost_one <config> <site> <port>
+  local flags; read -r -a flags <<< "$(cfg_flags "$1")"
   "${WA_ENV[@]}" "$PYW" ver1/boost_cf.py --env webarena --demos "$WEB_DEMOS" --n_demos "$N_DEMOS" --rounds "$ROUNDS" \
-    --groups "$1" --policy think --port "$2" --out "$WEB_WORK" "${FLAGS[@]}" > "$LOGS/boost_${CFG}_$1.log" 2>&1 || return 1
-  mkdir -p "$WEB_PUB"
-  cp "$WEB_WORK/$1.json" "$WEB_PUB/.$1.json.tmp" && mv "$WEB_PUB/.$1.json.tmp" "$WEB_PUB/$1.json"
+    --groups "$2" --policy think --port "$3" --out "$(web_work "$1")" "${flags[@]}" > "$LOGS/boost_${1}_$2.log" 2>&1 || return 1
+  mkdir -p "$(web_pub "$1")"
+  cp "$(web_work "$1")/$2.json" "$(web_pub "$1")/.$2.json.tmp" && mv "$(web_pub "$1")/.$2.json.tmp" "$(web_pub "$1")/$2.json"
 }
-web_heldout() {  # the sites of this server whose group file is in $WEB_PUB
-  [[ -f $WEB/heldout/$CFG/stage1.json ]] && return 0
-  say "start heldout web $CFG"
-  if "${WA_ENV[@]}" "$PYW" ver1/stage1.py --env webarena --boost "$WEB_PUB" --demos "$WEB_DEMOS" --val_from "$N_DEMOS" --n_val 10 \
-       --policy think --port "$(wa_port 1)" --out "$WEB/heldout/$CFG" > "$LOGS/heldout_web_$CFG.log" 2>&1; then say "done  heldout web $CFG"
-  else say "FAILED heldout web $CFG (a report only; see $LOGS/heldout_web_$CFG.log)"; return 1; fi
+web_heldout() {  # web_heldout <config>: the sites of this server whose group file is in its web_pub folder
+  [[ -f $WEB/heldout/$1/stage1.json ]] && return 0
+  say "start heldout web $1"
+  if "${WA_ENV[@]}" "$PYW" ver1/stage1.py --env webarena --boost "$(web_pub "$1")" --demos "$WEB_DEMOS" --val_from "$N_DEMOS" --n_val 10 \
+       --policy think --port "$(wa_port 1)" --out "$WEB/heldout/$1" > "$LOGS/heldout_web_$1.log" 2>&1; then say "done  heldout web $1"
+  else say "FAILED heldout web $1 (a report only; see $LOGS/heldout_web_$1.log)"; return 1; fi
 }
-web_boosting() {  # then the held-out report (it needs every site of this server; the arms do not wait for it)
-  local i pids=() fail=0 site
+web_boosting() {  # then the held-out reports (each needs every site of this server; the arms do not wait for them)
+  local i=0 pids=() fail=0 site c
   rm -f "$LOGS/web_boost.failed"
-  for i in "${!WEB_SITES[@]}"; do
-    site=${WEB_SITES[$i]}
-    complete "$WEB_PUB/$site.json" && { say "boosting of $site is done already"; continue; }
-    say "start boost $CFG $site :$(wa_port "$i")"
-    ( web_boost_one "$site" "$(wa_port "$i")" && say "done  boost $CFG $site" || { say "FAILED boost $CFG $site (see $LOGS/boost_${CFG}_$site.log)"; exit 1; } ) &
-    pids+=($!)
-  done
+  for site in "${WEB_SITES[@]}"; do for c in "${CFGS[@]}"; do
+    if complete "$(web_pub "$c")/$site.json"; then say "boosting of $c $site is done already"; continue; fi
+    say "start boost $c $site :$(wa_port "$i")"
+    ( web_boost_one "$c" "$site" "$(wa_port "$i")" && say "done  boost $c $site" || { say "FAILED boost $c $site (see $LOGS/boost_${c}_$site.log)"; exit 1; } ) &
+    pids+=($!); i=$((i + 1))
+  done; done
   for i in "${pids[@]}"; do wait "$i" || fail=1; done
   [[ $fail == 0 ]] || { touch "$LOGS/web_boost.failed"; return 1; }
-  web_heldout
+  for c in "${CFGS[@]}"; do web_heldout "$c" || fail=1; done
+  return $fail
 }
-web_job_dir() { echo "$WEB/eval/$CFG/$1/$2"; }   # web_job_dir <arm> <site>
+web_job_dir() { echo "$WEB/eval/$1/$2/$3"; }   # web_job_dir <config> <arm> <site>
 WEB_CLAIMS=$LOGS/web_claims
-web_set_worker() {  # web_set_worker <site index> <set index>: this set takes the site's next unclaimed arm
-  local site=${WEB_SITES[$1]} set=${SETS[$2]} p arm claim waiting
+web_set_worker() {  # web_set_worker <site index> <set index>: this set takes the site's next unclaimed config:arm
+  local site=${WEB_SITES[$1]} set=${SETS[$2]} p j c arm claim waiting
   p=$(wa_port $(($1 + $2)))
   while :; do
     waiting=0; claim=
-    for arm in "${WEB_ARMS[@]}"; do
-      [[ -f $(web_job_dir "$arm" "$site")/.complete ]] && continue
-      [[ -d $WEB_CLAIMS/$site/$arm ]] && continue
-      if ! complete "$WEB_PUB/$site.json"; then waiting=1; continue; fi   # every arm reads the site's group file
-      mkdir "$WEB_CLAIMS/$site/$arm" 2>/dev/null || continue             # another set took it
-      claim=$arm; break
+    for j in "${WEB_JOBS[@]}"; do
+      IFS=: read -r c arm <<< "$j"
+      [[ -f $(web_job_dir "$c" "$arm" "$site")/.complete ]] && continue
+      [[ -d $WEB_CLAIMS/$site/$c.$arm ]] && continue
+      if ! complete "$(web_pub "$c")/$site.json"; then waiting=1; continue; fi   # every arm reads the site's group file
+      mkdir "$WEB_CLAIMS/$site/$c.$arm" 2>/dev/null || continue                 # another set took it
+      claim=$j; break
     done
     if [[ -z $claim ]]; then
       (( waiting )) || return 0
       [[ -f $LOGS/web_boost.failed ]] && { say "web $site set $set: boosting failed, its arms are not run"; return 1; }
       sleep "${POLL_SECONDS:-60}"; continue
     fi
+    IFS=: read -r c arm <<< "$claim"
     if [[ $SKIP_RESTORE != 1 ]]; then
-      say "restore $site set $set before $claim"
+      say "restore $site set $set before $c $arm"
       web_restore "$site" "$set" "$p" "$LOGS/restore_${site}_${set}.log" \
         || { say "FAILED restore $site set $set (see $LOGS/restore_${site}_${set}.log)"; return 1; }
     fi
-    say "start web $claim $CFG $site set $set :$p"
-    if "${WA_ENV[@]}" "$PYW" ver1/evaluate.py --env webarena --boost "$WEB_PUB" --demos "$WEB_DEMOS" --arm "$claim" --policy think \
-         --site "$site" --site_set "$set" --port "$p" --out "$WEB/eval/$CFG" >> "$LOGS/web_${CFG}_${claim}_${site}.log" 2>&1; then
-      mkdir -p "$(web_job_dir "$claim" "$site")"; touch "$(web_job_dir "$claim" "$site")/.complete"
-      say "done  web $claim $CFG $site"
-    else say "FAILED web $claim $CFG $site (see $LOGS/web_${CFG}_${claim}_${site}.log)"; return 1; fi
+    say "start web $c $arm $site set $set :$p"
+    if "${WA_ENV[@]}" "$PYW" ver1/evaluate.py --env webarena --boost "$(web_pub "$c")" --demos "$WEB_DEMOS" --arm "$arm" --policy think \
+         --site "$site" --site_set "$set" --port "$p" --out "$WEB/eval/$c" >> "$LOGS/web_${c}_${arm}_${site}.log" 2>&1; then
+      mkdir -p "$(web_job_dir "$c" "$arm" "$site")"; touch "$(web_job_dir "$c" "$arm" "$site")/.complete"
+      say "done  web $c $arm $site"
+    else say "FAILED web $c $arm $site (see $LOGS/web_${c}_${arm}_${site}.log)"; return 1; fi
   done
 }
 phase_web() {  # one invocation per server at a time: the claims of an earlier invocation are dropped
-  local s i pids=() fail=0 b arm
+  local s i pids=() fail=0 b j c arm
   rm -rf "${WEB_CLAIMS:?}"
-  for s in "${WEB_SITES[@]}"; do
-    reuse_fewshot "$FEWSHOT_FROM/web/eval/$FEWSHOT_CFG/fewshot/$s" "$(web_job_dir fewshot "$s")" "$(lite_count "$s")" \
-      || say "fewshot $s not reused: it is run here"
-  done
+  for s in "${WEB_SITES[@]}"; do for c in "${CFGS[@]}"; do
+    reuse_fewshot "$FEWSHOT_FROM/web/eval/$FEWSHOT_CFG/fewshot/$s" "$(web_job_dir "$c" fewshot "$s")" "$(lite_count "$s")" \
+      || say "fewshot $c $s not reused: it is run here"
+  done; done
   ( web_boosting ) & b=$!
   for s in "${!WEB_SITES[@]}"; do
     mkdir -p "$WEB_CLAIMS/${WEB_SITES[$s]}"
@@ -281,10 +308,59 @@ phase_web() {  # one invocation per server at a time: the claims of an earlier i
   done
   wait $b || { say "WebArena boosting or held-out FAILED"; fail=1; }
   for i in "${pids[@]}"; do wait "$i" || fail=1; done
-  for s in "${WEB_SITES[@]}"; do for arm in "${WEB_ARMS[@]}"; do
-    [[ -f $(web_job_dir "$arm" "$s")/.complete ]] || { say "NOT DONE web $arm $CFG $s"; fail=1; }
+  for s in "${WEB_SITES[@]}"; do for j in "${WEB_JOBS[@]}"; do
+    IFS=: read -r c arm <<< "$j"
+    [[ -f $(web_job_dir "$c" "$arm" "$s")/.complete ]] || { say "NOT DONE web $c $arm $s"; fail=1; }
   done; done
   return $fail
+}
+
+phase_from_cf3() {  # s5090 only, once, before `all`: cf3g takes each cf3 room whose every round the --min_gain rule leaves unchanged
+  [[ -d $ALF/boost/cf3 ]] || { say "no $ALF/boost/cf3: nothing to take"; return 0; }
+  [[ -f $ALF/eval/cf3/ens/.complete ]] || { say "cf3 ens is not complete: wait for it"; return 1; }
+  "$PY" - "$ALF" <<'PYEOF'
+import glob, json, os, shutil, sys
+sys.path.insert(0, 'ver1')
+from boost_cf import choose
+alf, gain = sys.argv[1], 1e-3
+src, dst = f'{alf}/boost/cf3', f'{alf}/boost/cf3g'
+os.makedirs(dst, exist_ok=True)
+kept = []
+for f in sorted(glob.glob(f'{src}/*.json')):
+    r = json.load(open(f))
+    if r.get('status') != 'complete' or r.get('variant') != 'crossfit':
+        continue
+    old = [next((i for i, c in enumerate(x['candidates']) if c['chosen']), None) for x in r['rounds']]
+    new = [choose(x['candidates'], gain) for x in r['rounds']]
+    if old != new:
+        print(f"{r['group']}: the rule changes round {next(k for k, (a, b) in enumerate(zip(old, new), 1) if a != b)}: run again")
+        continue
+    r['params']['min_gain'] = gain
+    for x in r['rounds']:
+        for c in x['candidates']:
+            if c['alpha'] > 0:
+                c['below_min_gain'] = c['reduction_per_step'] < gain
+    r['derived_from'] = dict(run=src, why='every adopted candidate of cf3 is eligible under --min_gain 1e-3 and every '
+                             'round keeps its choice: a cf3g run on the same LLM outputs gives this record')
+    json.dump(r, open(f'{dst}/{os.path.basename(f)}', 'w'), indent=1)
+    kept.append(r['group'])
+    print(f"{r['group']}: unchanged under the rule, taken")
+if not os.path.exists(f'{dst}/cache.sqlite'):
+    shutil.copyfile(f'{src}/cache.sqlite', f'{dst}/cache.sqlite')   # base forwards and sampled thoughts: same prompts
+e_src, e_dst = f'{alf}/eval/cf3/ens', f'{alf}/eval/cf3g/ens'
+os.makedirs(e_dst, exist_ok=True)
+n = 0
+for f in sorted(glob.glob(f'{e_src}/task_*.json')):
+    if json.load(open(f))['group'] in kept and not os.path.exists(f'{e_dst}/{os.path.basename(f)}'):
+        shutil.copyfile(f, f'{e_dst}/{os.path.basename(f)}'); n += 1
+open(f'{e_dst}/TAKEN_FROM', 'w').write(f'task files of the rooms {kept} copied from {e_src}\n')
+print(f'ens task files of {kept} copied: {n}')
+for c in ('cf1g',):   # the same base forwards and round-1 thought samples
+    os.makedirs(f'{alf}/boost/{c}', exist_ok=True)
+    if not os.path.exists(f'{alf}/boost/{c}/cache.sqlite'):
+        shutil.copyfile(f'{src}/cache.sqlite', f'{alf}/boost/{c}/cache.sqlite')
+PYEOF
+  say "from_cf3 done"
 }
 
 # ---- serve, check, smoke ---------------------------------------------------------------------------------------------
@@ -365,14 +441,14 @@ PYEOF
   fi
   if uses_alf; then
     f=$FEWSHOT_FROM/alf/eval/$FEWSHOT_CFG/fewshot
-    if [[ -f $ALF/eval/$CFG/fewshot/.complete ]]; then say "ok   fewshot alf already in place"
+    if [[ -f $ALF/eval/${CFGS[0]}/fewshot/.complete ]]; then say "ok   fewshot alf already in place"
     elif [[ $FEWSHOT == reuse && -f $f/.complete && $(n_tasks "$f") == 134 ]]; then say "ok   fewshot alf to reuse: $f (134 tasks)"
     else say "note fewshot alf is run here (FEWSHOT=$FEWSHOT; $f: $(n_tasks "$f") task files)"; fi
   fi
   if uses_web; then
     for site in "${WEB_SITES[@]}"; do
       f=$FEWSHOT_FROM/web/eval/$FEWSHOT_CFG/fewshot/$site
-      if [[ -f $(web_job_dir fewshot "$site")/.complete ]]; then say "ok   fewshot $site already in place"
+      if [[ -f $(web_job_dir "${CFGS[0]}" fewshot "$site")/.complete ]]; then say "ok   fewshot $site already in place"
       elif [[ $FEWSHOT == reuse && -f $f/.complete && $(n_tasks "$f") == $(lite_count "$site") ]]; then say "ok   fewshot $site to reuse: $f ($(n_tasks "$f") tasks)"
       else say "note fewshot $site is run here (FEWSHOT=$FEWSHOT; $f: $(n_tasks "$f") task files)"; fi
     done
@@ -381,7 +457,8 @@ PYEOF
     CUDA_VISIBLE_DEVICES= "$PY" "$f" > "$LOGS/check_$(basename "$f" .py).log" 2>&1 || { say "unit test $f FAILED (see $LOGS)"; bad=1; }
   done
   bash -n scripts/run_b2cf.sh || bad=1
-  [[ $bad == 0 ]] && say "check passed ($STAGE $CFG: ${FLAGS[*]})" || { say "check FAILED"; return 1; }
+  for c in "${CFGS[@]}"; do say "config $c: $(cfg_flags "$c")"; done
+  [[ $bad == 0 ]] && say "check passed ($STAGE ${CFGS[*]})" || { say "check FAILED"; return 1; }
 }
 
 phase_smoke_offline() {  # no GPU (CUDA hidden), no vLLM, no site
@@ -404,12 +481,15 @@ phase_smoke_offline() {  # no GPU (CUDA hidden), no vLLM, no site
   say "smoke_offline done (fake LLM; outputs in $out)"
 }
 
-phase_smoke() {  # live: one round of boosting on one group (3 cross-fitted candidates), then one fewshot task; outputs in runs/b2cf_smoke
-  local out=runs/b2cf_smoke site last t0
+phase_smoke() {  # live: one round of boosting (the last config of CFGS) on one group (3 cross-fitted candidates), then one fewshot task; outputs in runs/b2cf_smoke
+  local out=runs/b2cf_smoke site last t0 flags c=${CFGS[${#CFGS[@]}-1]}
+  read -r -a flags <<< "$(cfg_flags "$c")"
+  rm -rf "$out"
+  say "smoke with config $c: ${flags[*]}"
   t0=$(date +%s)
   if uses_alf; then
     "${ENV[@]}" "$PY" ver1/boost_cf.py --env alfworld --demos "$ALF_DEMOS" --n_demos "$N_DEMOS" --rounds 1 --groups living_room \
-      --policy think --port "${PORTS[0]}" --out "$out/alf/boost" "${FLAGS[@]}" > "$LOGS/smoke_boost.log" 2>&1 \
+      --policy think --port "${PORTS[0]}" --out "$out/alf/boost" "${flags[@]}" > "$LOGS/smoke_boost.log" 2>&1 \
       || { say "smoke boost FAILED (see $LOGS/smoke_boost.log)"; return 1; }
     say "smoke boosting round 1 of living_room took $(( ($(date +%s) - t0) / 60 )) min"
     "${ENV[@]}" "$PY" ver1/evaluate.py --env alfworld --boost "$out/alf/boost" --demos "$ALF_DEMOS" --arm fewshot \
@@ -419,7 +499,7 @@ phase_smoke() {  # live: one round of boosting on one group (3 cross-fitted cand
   if uses_web; then
     site=${WEB_SITES[0]}; last=${SETS[${#SETS[@]}-1]}
     "${WA_ENV[@]}" "$PYW" ver1/boost_cf.py --env webarena --demos "$WEB_DEMOS" --n_demos "$N_DEMOS" --rounds 1 --groups "$site" \
-      --policy think --port "${WA_PORTS[0]}" --out "$out/web/boost" "${FLAGS[@]}" > "$LOGS/smoke_boost.log" 2>&1 \
+      --policy think --port "${WA_PORTS[0]}" --out "$out/web/boost" "${flags[@]}" > "$LOGS/smoke_boost.log" 2>&1 \
       || { say "smoke boost FAILED (see $LOGS/smoke_boost.log)"; return 1; }
     say "smoke boosting round 1 of $site took $(( ($(date +%s) - t0) / 60 )) min"
     if [[ $SKIP_RESTORE != 1 ]]; then
@@ -457,35 +537,36 @@ PYEOF
 
 # ---- status, summary, export -----------------------------------------------------------------------------------------
 phase_status() {
-  "$PY" - "$RUNS" "$CFG" "$STAGE" "${WEB_SITES[*]:-}" <<'PYEOF'
+  "$PY" - "$RUNS" "${CFGS[*]}" "$STAGE" "${WEB_SITES[*]:-}" <<'PYEOF'
 import collections, glob, json, os, sys
-runs, c, stage, sites = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4].split()
+runs, cfgs, stage, sites = sys.argv[1], sys.argv[2].split(), sys.argv[3], sys.argv[4].split()
 def cell(f, g):
     if not os.path.exists(f):
         return f'{g}:-'
     r = json.load(open(f))
     b = [x.get('bound') for x in r['feedbacks']]
     return (f"{g}:{r['status']}({len(r['feedbacks'])} feedbacks, sum {sum(x['alpha'] for x in r['feedbacks']):.2f}, "
-            f"at clip {b.count('clip')}, round {len(r['rounds'])})")
+            f"at clip {b.count('clip')}, at cap {b.count('cap')}, round {len(r['rounds'])})")
 def tasks(d):
     return [json.load(open(f)) for f in glob.glob(f'{d}/task_*.json')]
-if stage == 'alf':
-    print(f'alf boost   {c:9s} ' + ' '.join(cell(f'{runs}/alf/boost/{c}/{g}.json', g) for g in ['kitchen', 'living_room', 'bedroom', 'bathroom']))
-    print(f"alf heldout {c:9s} {'done' if os.path.exists(f'{runs}/alf/heldout/{c}/stage1.json') else '-'}")
-    for arm in ('ens', 'fewshot'):
-        d = f'{runs}/alf/eval/{c}/{arm}'
-        fs = tasks(d)
-        print(f"alf eval    {c:9s} {arm:8s} {len(fs):3d}/134 success {sum(t['success'] for t in fs):3d}" + ('  complete' if os.path.exists(f'{d}/.complete') else ''))
-else:
-    lite = collections.Counter(r['site'] for r in json.load(open('data/webarena_lite_129.json'))['splits']['lite'])
-    for s in sites:
-        print(f'web boost   {c:9s} ' + cell(f'{runs}/web/boost_work/{c}/{s}.json', s))
-    print(f"web heldout {c:9s} {'done' if os.path.exists(f'{runs}/web/heldout/{c}/stage1.json') else '-'}")
-    for s in sites:
+for c in cfgs:
+    if stage == 'alf':
+        print(f'alf boost   {c:9s} ' + ' '.join(cell(f'{runs}/alf/boost/{c}/{g}.json', g) for g in ['kitchen', 'living_room', 'bedroom', 'bathroom']))
+        print(f"alf heldout {c:9s} {'done' if os.path.exists(f'{runs}/alf/heldout/{c}/stage1.json') else '-'}")
         for arm in ('ens', 'fewshot'):
-            d = f'{runs}/web/eval/{c}/{arm}/{s}'
+            d = f'{runs}/alf/eval/{c}/{arm}'
             fs = tasks(d)
-            print(f"web eval    {c:9s} {s:15s} {arm:8s} {len(fs):3d}/{lite[s]} success {sum(t['success'] for t in fs):3d}" + ('  complete' if os.path.exists(f'{d}/.complete') else ''))
+            print(f"alf eval    {c:9s} {arm:8s} {len(fs):3d}/134 success {sum(t['success'] for t in fs):3d}" + ('  complete' if os.path.exists(f'{d}/.complete') else ''))
+    else:
+        lite = collections.Counter(r['site'] for r in json.load(open('data/webarena_lite_129.json'))['splits']['lite'])
+        for s in sites:
+            print(f'web boost   {c:9s} ' + cell(f'{runs}/web/boost_work/{c}/{s}.json', s))
+        print(f"web heldout {c:9s} {'done' if os.path.exists(f'{runs}/web/heldout/{c}/stage1.json') else '-'}")
+        for s in sites:
+            for arm in ('ens', 'fewshot'):
+                d = f'{runs}/web/eval/{c}/{arm}/{s}'
+                fs = tasks(d)
+                print(f"web eval    {c:9s} {s:15s} {arm:8s} {len(fs):3d}/{lite[s]} success {sum(t['success'] for t in fs):3d}" + ('  complete' if os.path.exists(f'{d}/.complete') else ''))
 PYEOF
 }
 phase_summary() { "$PY" analysis/b2_report.py "$RUNS"; }
@@ -493,8 +574,8 @@ phase_export() { "$PY" analysis/b2_export.py "$SERVER" "$RUNS" b2cf; }
 
 phase_all() {
   phase_check || return 1
-  if "phase_$STAGE"; then say "COMPLETE $SERVER $STAGE $CFG"
-  else say "NOT COMPLETE $SERVER $STAGE $CFG (see the FAILED / NOT DONE lines above; the same command resumes)"; return 1; fi
+  if "phase_$STAGE"; then say "COMPLETE $SERVER $STAGE ${CFGS[*]}"
+  else say "NOT COMPLETE $SERVER $STAGE ${CFGS[*]} (see the FAILED / NOT DONE lines above; the same command resumes)"; return 1; fi
 }
 
 for ph in "${PHASES[@]}"; do

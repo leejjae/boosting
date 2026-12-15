@@ -37,14 +37,14 @@ def headers(envmod, demos_path, group, N=3):
     return [envmod.writer_header(envmod.demo_steps(d)[0][0]) for d in data['groups'][group][:N]]
 
 
-def run(env, out, demos, group, extra=(), eval_extra=(), clip=1 / 3):
+def run(env, out, demos, group, extra=(), eval_extra=(), clip=1 / 3, min_gain=1e-3):
     from boost.envs import load as load_env
     envmod = load_env(env)
     B, St, E = S.load('boost_cf'), S.load('stage1'), S.load('evaluate')
-    d = out / 'boost_cf'
+    d = out / f'boost_cf_clip{clip:.3f}'
     S.FAKE.writer_prompts.clear()
     S.run(B, '--env', env, '--demos', demos, '--n_demos', 3, '--rounds', 5, '--groups', group, '--workers', 2, '--policy', 'think',
-          '--sampled_policy', '--thought_samples', 4, '--clip', clip, '--out', d, *extra)
+          '--sampled_policy', '--thought_samples', 4, '--clip', clip, '--min_gain', min_gain, '--out', d, *extra)
     rec = json.loads((d / f'{group}.json').read_text())
     assert rec['status'] == 'complete' and rec['method'] == 'boost2' and rec['variant'] == 'crossfit' and rec['policy'] == 'think'
     heads = headers(envmod, demos, group)
@@ -66,8 +66,10 @@ def run(env, out, demos, group, extra=(), eval_extra=(), clip=1 / 3):
         for s in r['scoring_steps']:  # the round's shown candidate is scored on its own demonstration only
             assert s['demo'] == r['scored_demo'], (s, r['scored_demo'])
         if r['adopted']:
-            best = max(c['reduction_per_step'] for c in r['candidates'] if c['alpha'] > 0)
-            assert r['reduction_per_step'] == best
+            best = max(c['reduction_per_step'] for c in r['candidates'] if c['alpha'] > 0 and c['reduction_per_step'] >= min_gain)
+            assert r['reduction_per_step'] == best and best >= min_gain
+        for c in r['candidates']:
+            assert c.get('below_min_gain', False) == (c['alpha'] > 0 and c['reduction_per_step'] < min_gain), c
     a = [f['alpha'] for f in rec['feedbacks']]
     assert all(0 < x <= clip + 1e-12 for x in a) and sum(a) <= 1 + 1e-9, a
     assert sum(rec['final']['bound'].values()) == len(a)
@@ -88,12 +90,14 @@ def run(env, out, demos, group, extra=(), eval_extra=(), clip=1 / 3):
 
 
 def alfworld(out):
-    run('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room')
+    for clip in (1 / 3, 1.0):   # cf3g, cf1g
+        run('alfworld', out, ROOT / 'data/alfworld_room_demos.json', 'living_room', clip=clip)
 
 
 def webarena(out):
     pool = S.web_fixture(out)
-    run('webarena', out, pool, 'reddit', extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1))
+    for clip in (1 / 3, 1.0):   # cf3g, cf1g
+        run('webarena', out, pool, 'reddit', extra=('--proposals', 1), eval_extra=('--site', 'reddit', '--proposals', 1), clip=clip)
 
 
 if __name__ == '__main__':

@@ -16,10 +16,22 @@ Round k (N = --n_demos demonstrations, N >= 2):
   3. alpha^(j) = argmin over [0, b_k] of L_j(F_{k-1} + alpha h^(j)),  b_k = min(c, cap - sum_{i < k} alpha_i)
      Delta^(j) = L_j(F_{k-1}) - L_j(F_{k-1} + alpha^(j) h^(j))      (per-step reduction: the T_j differ in size)
      h^(j) is computed on T_j only: the note is never scored on a demonstration it was written from.
-  4. j* = argmax_j Delta^(j); if Delta^(j*) > 0 (equivalently alpha^(j*) > 0): f_k = f^(j*), alpha_k = alpha^(j*), not
-     fit again (fitting it on all of T would score the note on the demonstrations it read). h_k is then also computed
-     on T \\ T_j* for the next round's p_F.
-  Stops when no candidate has alpha > 0, when b_{k+1} = 0 (the sum reached the cap), or after --rounds rounds.
+  4. Candidate j is eligible when alpha^(j) > 0 and Delta^(j) >= delta (--min_gain, nats per scored step).
+     j* = argmax over eligible j of Delta^(j): f_k = f^(j*), alpha_k = alpha^(j*), not fit again (fitting it on all of
+     T would score the note on the demonstrations it read). h_k is then also computed on T \\ T_j* for the next
+     round's p_F.
+  Stops when no candidate is eligible, when b_{k+1} = 0 (the sum reached the cap), or after --rounds rounds.
+
+Why delta (fixed before the cf3g / cf1g runs, from the cf3 run): when the note changes no sampled thought's action on
+D_j (every one of the n thoughts names the same action with and without the note, at every step of D_j), h^(j) on T_j
+is numerical noise (1e-6 or smaller) and L_j is flat in alpha. The sign of the noise then sends alpha^(j) to the bound
+b_k: alpha is not identified by D_j, yet it was adopted (cf3, bedroom round 2: alpha = 1/3, Delta = 1.7e-7 per step).
+One thought that turns to the expert action where none named it raises the expert's probability from eps/|A| to
+1/(n+1) + eps/|A|, so the loss of that step falls by about alpha * log(1 + |A|) (0.1 nats or more at alpha >= 0.05
+when |A| >= 7); per step of D_j that is 1e-3 or more for |T_j| up to about 30 and alpha above 0.01. delta = 1e-3 lies
+between the two (cf3: noise 2e-12 and 1.7e-7; the other candidates 4.6e-4 to 0.53).
+
+--clip c = --alpha_sum_cap (cf1g) is cross-fitting without the clip: b_k = cap - sum_{i < k} alpha_i only.
 
 Report of the clip (--clip c, chosen before any result: c = 1/3 means at least three feedbacks share the policy): every
 adopted alpha is labelled 'clip' (alpha = c), 'cap' (alpha = b_k < c, the remaining budget) or 'interior'; final.bound
@@ -61,9 +73,14 @@ def bound_of(alpha, c, b):
     return 'interior'
 
 
-def choose(cands):
-    """Index of the candidate to adopt: the largest per-step reduction among those with alpha > 0 (earlier j on ties)."""
-    ok = [i for i, c in enumerate(cands) if c['alpha'] > 0]
+def eligible(cand, min_gain=0.0):
+    """alpha > 0 and the per-step reduction on the held-out demonstration at least min_gain (alpha identified)."""
+    return cand['alpha'] > 0 and cand['reduction_per_step'] >= min_gain
+
+
+def choose(cands, min_gain=0.0):
+    """Index of the candidate to adopt: the largest per-step reduction among the eligible ones (earlier j on ties)."""
+    ok = [i for i, c in enumerate(cands) if eligible(c, min_gain)]
     return max(ok, key=lambda i: (cands[i]['reduction_per_step'], -i)) if ok else None
 
 
@@ -125,7 +142,8 @@ def run_group(args, envmod, group, pool, policy, log):
     record = dict(status='running', version='ver1', method='boost2', variant='crossfit', env=args.env, group=group, K=N,
                   prompt_mode=mode, demos=ids,
                   params=dict(n_demos=N, rounds=args.rounds, seed=args.seed, writer_temperature=args.writer_temperature,
-                              clip=args.clip, alpha_sum_cap=args.alpha_sum_cap, candidates=N, adopt='per-step reduction',
+                              clip=args.clip, alpha_sum_cap=args.alpha_sum_cap, min_gain=args.min_gain, candidates=N,
+                              adopt='per-step reduction',
                               line_search_iters=LINE_SEARCH_ITERS, smooth=0.0, score_unit='held-out demonstration'),
                   stage0=stage0(view.P, view.P.scores(), positions), feedbacks=[], rounds=[], started_utc=now())
     if think:
@@ -171,12 +189,14 @@ def run_group(args, envmod, group, pool, policy, log):
             entry['reduction_per_step'] = entry['reduction'] / len(idx)
             if entry['alpha'] > 0:
                 entry['bound'] = bound_of(entry['alpha'], args.clip, b)
+                entry['below_min_gain'] = entry['reduction_per_step'] < args.min_gain
             cands.append(dict(base, **entry))
             evs.append(dict(view=v, q_rows=q_rows, scoring_steps=sc_steps))
-            log(f"[{group}] round {k} candidate {j} (scored on {ids[j]}, {len(idx)} steps): check={entry['check']:+.3f} "
+            log(f"[{group}] round {k} candidate {j} (scored on {ids[j]}, {len(idx)} steps): check={entry['check']:+.3g} "
                 f"alpha={entry['alpha']:.3f}{' (' + entry['bound'] + ')' if 'bound' in entry else ''} "
-                f"reduction/step={entry['reduction_per_step']:.4f} well_formed={well} | {text[:100]!r}")
-        pick = choose(cands)
+                f"reduction/step={entry['reduction_per_step']:.3g}{' BELOW min_gain' if entry.get('below_min_gain') else ''} "
+                f"well_formed={well} | {text[:100]!r}")
+        pick = choose(cands, args.min_gain)
         rnd['candidates'] = [dict(c, chosen=(i == pick)) for i, c in enumerate(cands)]
         show = pick if pick is not None else max(range(len(cands)), key=lambda i: (cands[i]['reduction_per_step'], -i))
         rnd.update({x: y for x, y in cands[show].items() if x not in ('candidate',)},
@@ -186,9 +206,9 @@ def run_group(args, envmod, group, pool, policy, log):
         if pick is None:
             rnd['mean_loss_after'] = rnd['mean_loss']
             record['rounds'].append(rnd)
-            stop = 'no candidate with alpha > 0'
+            stop = 'no eligible candidate (alpha > 0 and reduction per step >= min_gain)'
             atomic_json(out_path, record)
-            log(f'[{group}] round {k}: no candidate with alpha > 0; stop')
+            log(f'[{group}] round {k}: {stop}; stop')
             break
         c, ev = cands[pick], evs[pick]
         j = c['candidate']
@@ -255,6 +275,8 @@ def main():
     p.add_argument('--rounds', type=int, default=10)
     p.add_argument('--clip', type=float, default=1 / 3, help='upper bound of one coefficient (fixed before any result)')
     p.add_argument('--alpha_sum_cap', type=float, default=1.0, help='upper bound of the sum of the coefficients')
+    p.add_argument('--min_gain', type=float, default=1e-3,
+                   help='least loss reduction per scored step for a candidate to be adopted (alpha is not identified below it)')
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--writer_temperature', type=float, default=1.0)
     p.add_argument('--sampled_policy', action='store_true',

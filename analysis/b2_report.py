@@ -41,6 +41,10 @@ def boosting(d):
                   + (f' | {edge} rounds rejected by the edge rule' if edge else '') + (f' | GUARANTEE BROKEN in rounds {bad}' if bad else '')
                   + (f" | cross-fitted, clip {r['params']['clip']:.3f}: bounds {fin['bound']} (at the clip {fin['alpha_at_clip']})"
                      if r.get('variant') == 'crossfit' and 'bound' in fin else ''))
+            if r.get('variant') == 'crossfit':
+                low = sum(c.get('below_min_gain', False) for x in r['rounds'] for c in x.get('candidates', []))
+                if low:
+                    print(f"   {'':15s} candidates with alpha > 0 below min_gain {r['params'].get('min_gain')}: {low} (not eligible)")
             if r.get('variant') == 'crossfit' and 't0' in fin:
                 t = fin['t0']
                 print(f"   {'':15s} T = 0 policy on the training steps: loss {t['mean_step_loss_before']:.2f} -> {t['mean_step_loss']:.2f}, "

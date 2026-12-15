@@ -30,6 +30,16 @@ class TestPieces(unittest.TestCase):
         self.assertIsNone(CF.choose([dict(alpha=0.0, reduction_per_step=0.0)] * 3))
         self.assertEqual(CF.choose([dict(alpha=0.1, reduction_per_step=0.2)] * 2), 0)  # ties: the earlier
 
+    def test_choose_min_gain(self):
+        # cf3 bedroom round 2: the note changed no sampled action on its 5 steps, alpha went to the bound on noise
+        cands = [dict(alpha=0.0, reduction_per_step=0.0), dict(alpha=0.0, reduction_per_step=0.0),
+                 dict(alpha=1 / 3, reduction_per_step=1.66e-7)]
+        self.assertEqual(CF.choose(cands), 2)
+        self.assertIsNone(CF.choose(cands, 1e-3))
+        cands.append(dict(alpha=0.05, reduction_per_step=2e-3))
+        self.assertEqual(CF.choose(cands, 1e-3), 3)
+        self.assertTrue(CF.eligible(dict(alpha=0.1, reduction_per_step=1e-3), 1e-3))
+
     def test_writer_view(self):
         self.assertEqual(writer.cf_mark(0.9, 'x', 0.05), '[model: 0.90]')
         self.assertEqual(writer.cf_mark(0.1, 'x', 0.7), '[model: 0.10; preferred x (0.70)]')
