@@ -100,6 +100,32 @@ def b2_prompt(step_texts, fmt='rule_evidence'):
             + B2_RULES.format(n=len(labels), s='' if len(labels) == 1 else 's'))
 
 
+# --writer_context trajectory (ver1/boost2.py): the marked steps of B_k with the whole trajectory of their tasks -----------
+B2_TRAJ_HEAD = """You are studying expert demonstrations in an environment. A model that imitates the expert failed to predict the expert's action at the MARKED steps below. For each task that has a marked step you see its whole expert trajectory (the steps before and after the marked one), and then the details of each marked step. Your note will be put in the model's prompt at EVERY step of OTHER tasks of the same environment.
+
+{trajectories}
+
+{steps}
+
+"""
+
+
+def b2_trajectory_text(i, header, steps, marked):
+    """One task: its head and every expert step (text whose first line is the action); `marked` = {position in steps:
+    the number of the marked step}, shown as '>>> MARKED STEP m'."""
+    lines = [f'### Task {i}', header]
+    for t, text in enumerate(steps):
+        lines.append((f'>>> MARKED STEP {marked[t]}\n' if t in marked else '') + text)
+    return '\n'.join(lines)
+
+
+def b2_traj_prompt(trajectory_texts, step_texts, fmt='rule_evidence'):
+    body, labels = B2_FORMATS[fmt]
+    return (B2_TRAJ_HEAD.format(trajectories='\n\n'.join(trajectory_texts),
+                                steps='\n\n'.join(t.replace('### Step', '### Marked step', 1) for t in step_texts)) + body
+            + B2_RULES.format(n=len(labels), s='' if len(labels) == 1 else 's'))
+
+
 def b2_well_formed(text, fmt='rule_evidence'):
     """The labels of the format, each at the start of a line and in order."""
     labels = B2_FORMATS[fmt][1]

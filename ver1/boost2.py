@@ -69,6 +69,28 @@ Revisions after the first four-server run (scripts/run_b2fix.sh; all off by defa
                               one). Adoption is unchanged. With --alpha_sum_cap the cap still bounds the sum, so a
                               feedback that alone would take the whole budget leaves room for later rounds.
 
+  --learning_rate NU          the same as --shrink (the name used from 2026-12-15 on).
+
+Revisions of 2026-12-15 (scripts/run_b2lr.sh; off by default):
+  --alpha_rule min            T = every training step, U = the steps of the demonstrations with no step in B_k (the
+                              writer read nothing of them, whatever --writer_context shows). Per candidate:
+                                alpha_all    = argmin over [0, b_k] of L_T(F_{k-1} + alpha h)
+                                alpha_unseen = argmin over [0, b_k] of L_U(F_{k-1} + alpha h)
+                                alpha        = NU * min(alpha_all, alpha_unseen)
+                              L_T and L_U are convex in alpha, so every alpha between 0 and the minimizer of either one
+                              lowers it: the training loss L_T and the loss L_U on the unread demonstrations both fall at
+                              each adoption. What the writer read can only make alpha_all large; alpha_unseen bounds it. A
+                              candidate is eligible when alpha > 0 and its loss reduction on U is at least --min_gain per
+                              step of U (below it alpha_unseen is set by noise, see ver1/boost_cf.py); the largest
+                              reduction of L_T among the eligible ones is adopted. The round loop stops when U is empty.
+  --writer_context trajectory the writer also sees, for each step of B_k, the whole expert trajectory of its demonstration
+                              (every step before and after it, ALFWorld with the observation each action returned,
+                              WebArena with the page path and title and the action's element); the steps of B_k are
+                              marked there and detailed as before.
+  --freeze_classes            (WebArena, --policy think) the class set of a step is the one of stage 0 for the whole run
+                              (no teacher's own action is added), so the loss of one round and the next are on the same
+                              classes and the adopted coefficient lowers the training loss as measured.
+
 Output: <out>/<group>.json. The file keeps the keys ver1/evaluate.py and ver1/stage1.py read (version 'ver1',
 K = number of demonstrations, prompt_mode, demos, params.smooth, policy, feedbacks[{text, alpha}]) and adds
 method 'boost2' and the per-round logs of 6.5. Forward results are cached in <out>/cache.sqlite; a group file with
@@ -161,6 +183,38 @@ def sampled_edge(policy, positions, idxs, text, n, temperature, seed, workers):
                 teacher_mean=float(np.mean([np.mean(q) for _, q in res])) if res else None, samples=n, temperature=temperature)
 
 
+def min_rule(v, q_rows, alphas, sel_unseen, hi, nu, min_gain):
+    """--alpha_rule min for one candidate, on its view v and its rows on every step: alpha_all on all steps, alpha_unseen
+    on the unread demonstrations, alpha = nu * min(both); the reductions of L_T and of L_U (per step) at that alpha."""
+    P = v.P
+    F = P.scores(v.hs, alphas)
+    h = h_matrix(P, v.base_rows, q_rows)
+
+    def search(sel):
+        return P.line_search(F, h, sel, hi=hi, iters=LINE_SEARCH_ITERS, tol=0.0) if P.directional(F, h, sel) > 0 else 0.0
+    a_all, a_un = search(None), search(sel_unseen)
+    a = nu * min(a_all, a_un)
+    before, after = P.losses(F), P.losses(F + a * h)
+    red_all = float(before.sum() - after.sum())
+    red_un = float(before[sel_unseen].sum() - after[sel_unseen].sum()) / int(sel_unseen.sum())
+    assert red_all >= -1e-7 * max(1.0, float(before.sum())) and red_un >= -1e-7, (red_all, red_un)  # convexity
+    return dict(alpha_all=float(a_all), alpha_unseen=float(a_un), alpha_rule=float(a), reduction_all=red_all,
+                reduction_unseen_per_step=red_un, unseen_steps=int(sel_unseen.sum()),
+                eligible=bool(a > 0 and red_un >= min_gain))
+
+
+def trajectory_blocks(envmod, positions, A, responses):
+    """--writer_context trajectory: the whole trajectory of each demonstration with a step in A, A's steps marked."""
+    out = []
+    for i in sorted({positions[j]['i'] for j in A}):
+        steps = sorted((p['t'], k) for k, p in enumerate(positions) if p['i'] == i)
+        marked = {pos: A.index(k) + 1 for pos, (_t, k) in enumerate(steps) if k in A}
+        head = envmod.writer_header(positions[steps[0][1]]['state'])
+        texts = [envmod.writer_step(positions[k]['state'], positions[k]['action'], responses[(i, t)]) for t, k in steps]
+        out.append(writer.b2_trajectory_text(len(out) + 1, head, texts, marked))
+    return out
+
+
 def per_demo_means(losses, positions, ids):
     return {ids[i]: float(np.mean([losses[j] for j, p in enumerate(positions) if p['i'] == i])) for i in range(len(ids))}
 
@@ -219,7 +273,7 @@ def run_group(args, envmod, group, pool, policy, log):
     unit = 'step' if (N == 1 or args.score_unit == 'step') else 'demo'
     assert unit == 'step' or args.B < N, f'B = {args.B} must be below N = {N} (3.5: N - B scoring demonstrations are left)'
     think = policy.form == 'think'
-    grows = think and args.env == 'webarena'  # a class set also takes each teacher's own action (boost/think.py)
+    grows = think and args.env == 'webarena' and not args.freeze_classes  # a class set also takes each teacher's own action
     t0 = time.time()
     positions = (think_positions(policy, envmod, D, mode, args.proposals, args.proposal_temperature, args.workers) if think
                  else build_positions(envmod, D, mode))
@@ -233,7 +287,9 @@ def run_group(args, envmod, group, pool, policy, log):
                   params=dict(n_demos=N, B=args.B, rounds=args.rounds, seed=args.seed, writer_temperature=args.writer_temperature,
                               format=args.format, show_wrong_action=not args.no_wrong_action, score_unit=unit,
                               probes=args.probes, refit=args.refit, line_search_iters=LINE_SEARCH_ITERS, smooth=0.0,
-                              alpha_sum_cap=args.alpha_sum_cap, shrink=args.shrink, no_repick=args.no_repick, candidates=args.candidates, adopt=args.adopt,
+                              alpha_sum_cap=args.alpha_sum_cap, shrink=args.shrink, learning_rate=args.shrink, alpha_rule=args.alpha_rule,
+                              min_gain=args.min_gain, writer_context=args.writer_context, freeze_classes=args.freeze_classes,
+                              no_repick=args.no_repick, candidates=args.candidates, adopt=args.adopt,
                               **(dict(thought_samples=args.thought_samples, thought_temperature=args.thought_temperature,
                                       edge_z=args.edge_z) if args.adopt == 'sedge' else {})),
                   stage0=stage0(view.P, view.P.scores(), positions), feedbacks=[], rounds=[], started_utc=now())
@@ -264,6 +320,13 @@ def run_group(args, envmod, group, pool, policy, log):
             log(f'[{group}] round {k}: {stop}; stop')
             break
         sel, read = scoring_mask(positions, A, unit)
+        if args.alpha_rule == 'min':  # line searches on every step (T) and on the unread demonstrations (U)
+            unseen = np.array([p['i'] not in read for p in positions], dtype=bool)
+            if not unseen.any():
+                stop = 'no unread demonstration (U is empty)'
+                log(f'[{group}] round {k}: {stop}; stop')
+                break
+            sel = np.ones(n, dtype=bool)
         outside = [j for j in range(n) if sel[j]]
         if not outside:
             stop = 'no scoring step left'
@@ -282,7 +345,10 @@ def run_group(args, envmod, group, pool, policy, log):
         def steps_text(show_wrong):
             return [writer.b2_step_text(i, s, a, r, w if show_wrong else None) for i, (s, a, r, w) in enumerate(sit, 1)]
         seed = random.Random(f'{args.seed}:{group}:{k}').randrange(2 ** 30)
-        wprompt = writer.b2_prompt(steps_text(not args.no_wrong_action), args.format)
+        if args.writer_context == 'trajectory':
+            wprompt = writer.b2_traj_prompt(trajectory_blocks(envmod, positions, A, responses), steps_text(not args.no_wrong_action), args.format)
+        else:
+            wprompt = writer.b2_prompt(steps_text(not args.no_wrong_action), args.format)
         rnd = dict(round=k, B=shown, read_demos=[ids[i] for i in read],
                    scoring=dict(unit=unit, demos=sorted({positions[j]['demo_id'] for j in outside}), n_steps=len(outside)),
                    mean_loss=float(losses.mean()), top1_rate=float(P.top1(F).mean()), per_demo_loss=per_demo_means(losses, positions, ids),
@@ -295,6 +361,9 @@ def run_group(args, envmod, group, pool, policy, log):
             if not text or text in [x['feedback'] for x in cands]:
                 continue
             entry, sc_steps, v, q_rows = line_search_eval(view, policy, text, texts, alphas, outside, sel, args.workers, grows, hi)
+            if args.alpha_rule == 'min':  # alpha = nu * min(alpha_all, alpha_unseen); not eligible -> alpha 0 for the choice
+                mr = min_rule(v, q_rows, alphas, unseen, hi, args.shrink, args.min_gain)
+                entry.update(mr, alpha=mr['alpha_rule'] if mr['eligible'] else 0.0, reduction=mr['reduction_all'] if mr['eligible'] else 0.0)
             if args.adopt == 'sedge':  # the edge with sampled thoughts; the T = 0 edge stays in the log
                 entry['edge_t0'] = entry['edge']
                 entry['edge'] = (sampled_edge(policy, v.positions, outside, text, args.thought_samples, args.thought_temperature,
@@ -305,6 +374,10 @@ def run_group(args, envmod, group, pool, policy, log):
                 cand['greedy'] = greedy_moves(policy, v.positions, outside, text, args.workers)
             cands.append(cand)
             evs.append(dict(view=v, q_rows=q_rows, scoring_steps=sc_steps))
+            if args.alpha_rule == 'min':
+                log(f"[{group}] round {k} candidate {c}: alpha_all={entry['alpha_all']:.3f} alpha_unseen={entry['alpha_unseen']:.3f} "
+                    f"-> alpha={entry['alpha_rule']:.3f} reduction on T={entry['reduction_all']:.4f}, on U per step="
+                    f"{entry['reduction_unseen_per_step']:.4g} ({entry['unseen_steps']} steps) eligible={entry['eligible']}")
             log(f"[{group}] round {k} candidate {c} B={[(s['demo'], s['t']) for s in shown]} check={entry['check']:+.3f} "
                 f"alpha={entry['alpha']:.3f} reduction={entry['reduction']:.4f} edge={entry['edge']['value']:+.3g} "
                 f"(+{entry['edge']['to_expert']} -{entry['edge']['off_expert']}"
@@ -349,17 +422,22 @@ def run_group(args, envmod, group, pool, policy, log):
             rnd['rejected_by'] = 'edge'  # --adopt edge / sedge: a positive alpha but no candidate passes the edge rule
         if adopted:
             rest = [j for j in range(n) if not sel[j]]
-            view, q_rest, _ = ev['view'].with_teacher(policy, text, texts, rest, args.workers, grows)
+            if rest:
+                view, q_rest, _ = ev['view'].with_teacher(policy, text, texts, rest, args.workers, grows)
+            else:  # --alpha_rule min: the teacher is already scored on every step
+                view, q_rest = ev['view'], {}
             view.adopt({**ev['q_rows'], **q_rest})
             P = view.P
             before = P.losses(P.scores(view.hs[:-1], alphas))
-            a_k = args.shrink * ev['alpha']  # --shrink: the line search's alpha scaled by nu (shrinkage)
+            # --shrink / --learning_rate: the line search's alpha scaled by nu (--alpha_rule min: nu * min, already in alpha)
+            a_k = ev['alpha'] if args.alpha_rule == 'min' else args.shrink * ev['alpha']
             texts.append(text)
             alphas.append(a_k)
             sels.append(sel)
             rnd['alpha_used'] = a_k
             record['feedbacks'].append(dict(text=text, alpha=a_k, alpha_line_search=ev['alpha'], round=k, read_demos=rnd['read_demos'],
-                                            B=[(s['demo'], s['t']) for s in shown]))
+                                            B=[(s['demo'], s['t']) for s in shown],
+                                            **({x: ev[x] for x in ('alpha_all', 'alpha_unseen')} if args.alpha_rule == 'min' else {})))
             if args.refit and len(alphas) > 1:
                 new = P.refit(view.hs, alphas, sels, list(range(len(alphas))))
                 rnd['refit'] = dict(before=list(alphas), after=list(new))
@@ -370,6 +448,11 @@ def run_group(args, envmod, group, pool, policy, log):
             rnd['read_loss'] = dict(n_steps=len(rest), before=float(before[rest].sum()), after=float(after[rest].sum()))  # diagnostic
             rnd['mean_loss_after'] = float(after.mean())
             rnd['per_demo_loss_after'] = per_demo_means(after, view.positions, ids)
+            if args.alpha_rule == 'min':
+                lb = float(before.sum())
+                assert after.sum() <= lb + 1e-7 * max(1.0, abs(lb)), ('the training loss rose', lb, float(after.sum()))
+                rnd['unseen_loss'] = dict(demos=[ids[i] for i in range(N) if i not in read], n_steps=int(unseen.sum()),
+                                          before=float(before[unseen].sum()), after=float(after[unseen].sum()))
             if args.no_repick:
                 taken.update(A)
         else:
@@ -380,7 +463,8 @@ def run_group(args, envmod, group, pool, policy, log):
         record['rounds'].append(rnd)
         atomic_json(out_path, record)
         log(f"[{group}] round {k}: " + (f"adopted alpha={rnd['alpha_used']:.3f}"
-                                        + (f" (line search {ev['alpha']:.3f} x {args.shrink:g})" if args.shrink != 1.0 else '')
+                                        + (f" (min({ev['alpha_all']:.3f}, {ev['alpha_unseen']:.3f}) x {args.shrink:g})" if args.alpha_rule == 'min'
+                                           else f" (line search {ev['alpha']:.3f} x {args.shrink:g})" if args.shrink != 1.0 else '')
                                         + f", mean loss {rnd['mean_loss']:.4f} -> {rnd['mean_loss_after']:.4f}"
                                         if adopted else f"not adopted ({rnd.get('rejected_by', 'alpha = 0')}), {len(A)} steps leave the candidates ({len(excluded)} excluded)"))
 
@@ -440,8 +524,14 @@ def main():
     p.add_argument('--thought_samples', type=int, default=8, help='--adopt sedge: thoughts sampled per scoring step and prompt')
     p.add_argument('--thought_temperature', type=float, default=0.7, help='--adopt sedge')
     p.add_argument('--edge_z', type=float, default=2.0, help='--adopt sedge: a candidate needs edge > edge_z * se')
-    p.add_argument('--shrink', type=float, default=1.0,
-                   help='shrinkage nu in (0, 1]: an adopted feedback gets nu times the alpha of its line search')
+    p.add_argument('--shrink', '--learning_rate', dest='shrink', type=float, default=1.0,
+                   help='learning rate (shrinkage) nu in (0, 1]: an adopted feedback gets nu times the alpha of its line search')
+    p.add_argument('--alpha_rule', default='scoring', choices=('scoring', 'min'),
+                   help='scoring: the line search on the scoring steps; min: nu * min(alpha on every step, alpha on the unread demonstrations)')
+    p.add_argument('--min_gain', type=float, default=0.0, help='--alpha_rule min: least loss reduction per step of the unread demonstrations')
+    p.add_argument('--writer_context', default='steps', choices=('steps', 'trajectory'),
+                   help='trajectory: the writer also sees the whole trajectory of each read step')
+    p.add_argument('--freeze_classes', action='store_true', help='WebArena: the class sets of stage 0 for the whole run')
     p.add_argument('--sampled_policy', action='store_true',
                    help='--policy think: boosting on the mean over --thought_samples sampled thoughts (evaluation stays T = 0)')
     p.add_argument('--policy', default='score', choices=('score', 'think'),
@@ -459,6 +549,8 @@ def main():
     assert args.adopt != 'sedge' or (args.policy == 'think' and args.thought_samples >= 2), '--adopt sedge: --policy think, >= 2 thoughts'
     assert 0.0 < args.shrink <= 1.0, '--shrink: nu in (0, 1]'
     assert args.shrink == 1.0 or not args.refit, '--shrink with --refit: not defined'
+    assert args.alpha_rule == 'scoring' or (args.adopt == 'loss' and not args.refit and args.alpha_sum_cap), \
+        '--alpha_rule min: with --adopt loss, --alpha_sum_cap, no --refit'
     assert not args.sampled_policy or (args.policy == 'think' and args.adopt != 'sedge'), '--sampled_policy: --policy think, not with --adopt sedge'
 
     envmod = load_env(args.env)
