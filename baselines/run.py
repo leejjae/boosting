@@ -33,7 +33,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.append(str(ROOT / 'ver1'))  # after ROOT: ver1/boost.py must not shadow the boost package
+sys.path.append(str(ROOT / 'ver1'))  # after ROOT, so the boost package comes first
 
 from v1common import group_key, load_demos, select_D  # noqa: E402
 from boost.envs import load as load_env  # noqa: E402

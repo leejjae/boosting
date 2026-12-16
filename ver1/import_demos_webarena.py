@@ -1,6 +1,6 @@
 """WebArena demonstrations for ver1 from published trajectories of stronger agents (no API, no site needed).
 
-Why: pi_theta's own successes (ver1/gen_demos_webarena.py) are trajectories pi_theta already reproduces, so the loss
+Why: pi_theta's own successes (the removed ver1/gen_demos_webarena.py) are trajectories pi_theta already reproduces, so the loss
 on them is close to 0 and there is nothing to boost. Here the demonstrator is a stronger model. Both sources are
 BrowserGym runs (accessibility-tree object + bid actions), i.e. the observation and action format of
 boost/envs/webarena.py; the tree text is produced by the local flatten_axtree_to_str.
@@ -24,7 +24,7 @@ the source is rewritten to the local one of --site_set, so pages look like the o
   2) assemble the pool: per site the first K are D (distinct intent templates, most trusted source first), the rest is
      ordered for stage 1 (pool[K:K+10]): one demonstration per not-yet-used template first.
      /workspace/venvs/webarena/bin/python ver1/import_demos_webarena.py assemble --work runs/web_demos_ext --out data/webarena_demos.json
-  3) class sets: pi_theta's proposals at every demonstration step (the same call as gen_demos_webarena.py collect;
+  3) class sets: pi_theta's proposals at every demonstration step (the same call as the removed gen_demos_webarena.py collect;
      needs a pi_theta server, chat requests only). Without this step a class set is the expert action alone (loss 0).
      /workspace/venvs/webarena/bin/python ver1/import_demos_webarena.py propose --demos data/webarena_demos.json --port 8000
 """

@@ -1,4 +1,4 @@
-"""rl2: Setting 2 boosting with one feedback per instruction (GUIDE_rl2.md). ALFWorld, rollouts only.
+"""rl2: Setting 2 boosting with one feedback per instruction (finished; ver1/rl3.py builds on it, GUIDE_rl3.md). ALFWorld, rollouts only.
 
 Data (data/alf_rollouts_pibar_v2.json, `export`): per room 3 train instructions x 8 attempts sampled from pi_bar, every
 instruction with at least one success: the first instruction with a success, in pool order, of each of the room's 3 task

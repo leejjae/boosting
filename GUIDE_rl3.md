@@ -1,6 +1,6 @@
 # rl3 (ALFWorld): rollout을 3번 반복하는 RL boosting — 서버별 실행 안내
 
-이 문서는 각 서버의 Claude Code가 읽고 그대로 따라 하는 runbook입니다. 실행 스크립트는 `scripts/run_rl3.sh`(a3090, b3090, r4090)와 `scripts/run_lora3.sh`(s5090)이고, 구현은 `ver1/rl3.py`, `baselines/run.py`(`--train_rollouts --train_rounds`), `ver1/lora_rl.py`(`--rollouts --init_adapter --tag`)입니다. 여기 없는 규칙(실패했을 때, 하지 않는 것)은 `GUIDE_rl2.md`를 그대로 따릅니다.
+이 문서는 각 서버의 Claude Code가 읽고 그대로 따라 하는 runbook입니다. 실행 스크립트는 `scripts/run_rl3.sh`(a3090, b3090, r4090)와 `scripts/run_lora3.sh`(s5090)이고, 구현은 `ver1/rl3.py`, `baselines/run.py`(`--train_rollouts --train_rounds`), `ver1/lora_rl.py`(`--rollouts --init_adapter --tag`)입니다. 여기 없는 규칙(시작 전 점검, 실패했을 때, 하지 않는 것)은 `guideline.md` 4절의 공통 규칙을 따릅니다.
 
 ## 0. 무엇을 하나
 - **actor:** rl2와 같습니다. 우리 방법은 thought 8개 평균(π̄), baseline은 ReAct actor(thought 1개, JitRL은 `--policy think`), LoRA는 thought 1개를 쓰고 thought와 action token을 학습합니다. prompt에 demonstration은 없습니다.
@@ -19,7 +19,7 @@
 | `s5090` | 8B 두 대를 내리고 LoRA 전용 | LoRA 4방(`scripts/run_lora3.sh all`), arm `lora_grpo1`, `lora_grpo8` |
 
 ## 2. 시작 전 점검 (아무것도 바꾸지 않음)
-`GUIDE_rl2.md` 2절과 같습니다: `git pull` 뒤 `git log --oneline -1`, `git status --short`에 고친 파일 없음, 다른 `scripts/run_*.sh` 작업이 돌고 있으면 시작하지 않고 묻기, 다른 폴더의 실험이 쓰는 vLLM에는 요청을 보내지 않기, `df -h /` 보고.
+점검 항목: `git pull` 뒤 `git log --oneline -1`, `git status --short`에 고친 파일 없음, 다른 `scripts/run_*.sh` 작업이 돌고 있으면 시작하지 않고 묻기, 다른 폴더의 실험이 쓰는 vLLM에는 요청을 보내지 않기, `df -h /` 보고.
 
 ## 3. 실행 순서 (a3090, b3090, r4090)
 ```bash

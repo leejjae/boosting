@@ -1,5 +1,5 @@
 """End-to-end smoke of boosting2 with the learning rate and the min rule (ver1/boost2.py --learning_rate 0.9
---alpha_rule min --min_gain 1e-3), with and without --writer_context trajectory, in the ReAct form on sampled thoughts,
+--min_gain 1e-3, the defaults), with and without --writer_context trajectory, in the ReAct form on sampled thoughts,
 with no GPU, no vLLM and no WebArena site (tests/fake_llm.FakeLLM): boost2 -> stage1 -> evaluate (ens). Checks:
   - alpha = 0.9 * min(alpha_all, alpha_unseen) for every adopted feedback, sum <= 1
   - the training loss (every step) falls at every adoption, and the next round starts from it (fixed class sets)
@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-import smoke_think_offline as S  # noqa: E402  (puts ROOT on sys.path, loads the fake LLM shim)
+import offline_harness as S  # noqa: E402  (puts ROOT on sys.path, loads the fake LLM shim)
 
 
 class Fake(S.Fake):
@@ -35,15 +35,14 @@ class Fake(S.Fake):
 
 S.FAKE = Fake(model='fake')
 S.SHIM.from_port = lambda port, **kw: S.FAKE
-FLAGS = ['--n_demos', 3, '--B', 2, '--score_unit', 'step', '--alpha_sum_cap', 1, '--no_repick', '--candidates', 3,
-         '--sampled_policy', '--thought_samples', 4, '--learning_rate', 0.9, '--alpha_rule', 'min', '--min_gain', 1e-3]
+FLAGS = ['--thought_samples', 4]  # the rest are the defaults of ver1/boost2.py (N 3, B 2, 3 candidates, nu 0.9, min_gain 1e-3)
 
 
 def run(env, out, demos, group, context, extra=(), eval_extra=()):
     B, St, E = S.load('boost2'), S.load('stage1'), S.load('evaluate')
     d = out / f'b2lr_{context}'
     S.FAKE.writer_prompts.clear()
-    S.run(B, '--env', env, '--demos', demos, '--rounds', 5, '--groups', group, '--workers', 2, '--policy', 'think',
+    S.run(B, '--env', env, '--demos', demos, '--rounds', 5, '--groups', group, '--workers', 2,
           *FLAGS, '--writer_context', context, '--out', d, *extra)
     rec = json.loads((d / f'{group}.json').read_text())
     assert rec['status'] == 'complete' and rec['params']['alpha_rule'] == 'min' and rec['params']['learning_rate'] == 0.9
@@ -71,8 +70,8 @@ def run(env, out, demos, group, context, extra=(), eval_extra=()):
           f"writer prompt {len(S.FAKE.writer_prompts[0])} chars")
     if context == 'trajectory':
         print('--- writer prompt of round 1 (head) ---\n' + S.FAKE.writer_prompts[0][:2500] + '\n---')
-    S.run(St, '--env', env, '--boost', d, '--demos', demos, '--val_from', 3, '--n_val', 2, '--workers', 2, '--policy', 'think')
-    S.run(E, '--env', env, '--boost', d, '--demos', demos, '--arm', 'ens', '--limit', 1, '--policy', 'think', '--out', d / 'eval', *eval_extra)
+    S.run(St, '--env', env, '--boost', d, '--demos', demos, '--val_from', 3, '--n_val', 2, '--workers', 2)
+    S.run(E, '--env', env, '--boost', d, '--demos', demos, '--arm', 'ens', '--limit', 1, '--out', d / 'eval', *eval_extra)
     t = json.loads(sorted((d / 'eval' / 'ens').rglob('task_*.json'))[0].read_text())
     assert all(len(s['greedy']) == 1 + len(a) for s in t['steps'])
     print(f'{env} ens ({context}) steps={len(t["steps"])}')
@@ -86,7 +85,7 @@ def alfworld(out):
 def webarena(out):
     pool = S.web_fixture(out)
     for context in ('steps', 'trajectory'):
-        run('webarena', out, pool, 'reddit', context, extra=('--proposals', 1, '--freeze_classes'),
+        run('webarena', out, pool, 'reddit', context, extra=('--proposals', 1),
             eval_extra=('--site', 'reddit', '--proposals', 1))
 
 

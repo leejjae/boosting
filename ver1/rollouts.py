@@ -1,5 +1,5 @@
 """Rollouts on the instructions of the expert-demonstration pools: K = 8 attempts per instruction, to see how many of
-the 8 succeed (GUIDE_rollouts.md). The evaluation sets (WebArena-Lite, ALFWorld valid_unseen) are never touched.
+the 8 succeed (finished; scripts/run_b2lr.sh still uses `restore`). The evaluation sets (WebArena-Lite, ALFWorld valid_unseen) are never touched.
 
   WebArena  data/webarena_demos.json      71 non-Lite tasks (per site: shopping 24, shopping_admin 19, gitlab 18,
                                           reddit 10), Qwen3-32B-AWQ (BOOST_MODEL=qwen3-32b), venvs/webarena

@@ -1,8 +1,17 @@
-# Self-teacher boosting (ver1 / ver2)
+# boosting
 
-spec_ver1(K-shot demonstration → policy boosting)과 spec_ver2(trial 간 world model boosting)를 ALFWorld와 WebArena-Lite에서 구현한 저장소.
-- 세 서버에서 ver1 K=3 실행: [GUIDE_v1_K3.md](GUIDE_v1_K3.md), ver2 실행: [GUIDE_v2.md](GUIDE_v2.md)
-- 네 서버에서 ver1 K=3 + K-shot baseline(ALFWorld Qwen3-8B, WebArena Qwen3-32B): [GUIDE_v1_4s.md](GUIDE_v1_4s.md), baseline 구현: [docs/BASELINES.md](docs/BASELINES.md), Claude Code용 runbook: [GUIDE_v1_4s_agent.md](GUIDE_v1_4s_agent.md), 데이터 규칙: [GUIDE_DEMOS.md](GUIDE_DEMOS.md)
-- boosting2(`spec_boosting2.md`: 모든 step의 gradient, round마다 feedback 하나)를 네 서버에서: [GUIDE_b2.md](GUIDE_b2.md)
-- boosting2 수정안(넓은 채점 범위, 계수 합 ≤ 1, 다시 읽지 않기, 첫 선택 기준의 채택)을 네 서버에서: [GUIDE_b2fix.md](GUIDE_b2fix.md)
-- 파일 구성·명령·구현 결정: [docs/REFERENCE.md](docs/REFERENCE.md)
+LLM 정책 위의 training-free gradient boosting을 ALFWorld와 WebArena-Lite에서 실험하는 저장소입니다. feedback 문장 f_j의 log-ratio를 약한 학습기로 씁니다.
+
+- **Setting 1 (b2lr):** expert demonstration 3개로 boosting합니다. 구현은 `ver1/boost2.py`, runbook은 `GUIDE_b2lr.md`입니다.
+- **LoRA SFT baseline:** 같은 데이터로 학습한 LoRA입니다. 구현은 `ver1/lora_sft.py`, 실행은 `scripts/run_lora_sft.sh`입니다.
+- **Setting 2 (rl3):** rollout과 성공 여부만으로 boosting합니다. 구현은 `ver1/rl3.py`, runbook은 `GUIDE_rl3.md`입니다.
+
+**처음이면 [guideline.md](guideline.md)를 읽습니다.** 거기에 다음이 있습니다.
+- 방법의 정의
+- 현재 구성과 결과
+- 실행 명령
+- 서버 공통 규칙
+- 결과 위치
+- 코드 지도와 문서 목록
+
+의존성: `third_party/jitrl`(ALFWorld와 WebArena 환경, 사이트 복원), venv `/workspace/venvs/{jitrl,webarena,vllm,lora}`

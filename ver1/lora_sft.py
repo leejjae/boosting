@@ -36,7 +36,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))  # before ver1/ (the script's folder, already on the path): 'boost' is the package, not ver1/boost.py
+sys.path.insert(0, str(ROOT))  # before ver1/ (the script's folder, already on the path)
 END_TOKEN = '<|im_end|>'
 BASES = {'alfworld': ('Qwen/Qwen3-8B', 'b968826d9c46dd6066d109eabc6255188de91218')}  # the revision serve_vllm.sh serves
 TAG = 'sft'

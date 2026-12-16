@@ -1,10 +1,9 @@
-"""Offline tests of ver1/rollouts.py and analysis/rollouts.py (no LLM, no site, no GPU): the assignment, the WebArena
-scheduler on fake attempts (restore per attempt for database-changing tasks, one restore and parallel attempts
-otherwise, the per-port bound, resume, retry, timeout, a failed restore), the ALFWorld claims, export and report.
+"""Offline tests of ver1/rollouts.py (no LLM, no site, no GPU): the assignment, the WebArena scheduler on fake attempts
+(restore per attempt for database-changing tasks, one restore and parallel attempts otherwise, the per-port bound,
+resume, retry, timeout, a failed restore) and the ALFWorld claims. scripts/run_b2lr.sh uses its `restore`.
 
   /workspace/venvs/jitrl/bin/python tests/test_rollouts.py
 """
-import gzip
 import json
 import os
 import subprocess
@@ -103,7 +102,7 @@ def test_scheduler():
     print('scheduler ok')
 
 
-def test_alf_and_report():
+def test_alf_claims():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         log = d / 'fake.log'
@@ -115,41 +114,11 @@ def test_alf_and_report():
         assert all(p.wait(timeout=300) == 0 for p in ps)
         c = Counter((x['id'], x['k']) for x in events(log) if x['ev'] == 'one')
         assert len(c) == 3 * 8 and set(c.values()) == {1}, 'every (game, k) exactly once'
-        # a web item too, then export and report
-        web = R.owned('webarena', ['r4090'])[:1]
-        run(['run', '--server', 'r4090', '--runs', str(d / 'runs'), '--data', str(d / 'data'), '--logs', str(d / 'logs'),
-             '--fake', '--fake_seconds', '0.05', '--sets', 'a', '--ports', '8000', '--only', web[0]['id']])
-        a = subprocess.run([PY, str(ROOT / 'analysis/rollouts.py'), 'export', '--server', 'r4090', '--runs', str(d / 'runs'),
-                            '--data', str(d / 'data')], capture_output=True, text=True, check=True)
-        assert 'exported 4 instructions' in a.stdout, a.stdout
-        obj = json.loads(gzip.open(R.export_path(web[0], d / 'data')).read())
-        assert obj['n'] == 8 and 'axtree' not in json.dumps(obj) and obj['rollouts'][0]['steps'][0]['url'] == 'http://x/'
-        assert R.pending(web[0], d / 'runs', d / 'data') == []
-        rep = subprocess.run([PY, str(ROOT / 'analysis/rollouts.py'), 'report', '--runs', str(d / 'nothing'),
-                              '--data', str(d / 'data'), '--json', str(d / 'rep.json')], capture_output=True, text=True, check=True)
-        r = json.loads((d / 'rep.json').read_text())
-        assert r['alfworld']['all']['instructions'] == 3 and r['webarena']['all']['instructions'] == 1
-        assert sum(r['alfworld']['all']['hist'].values()) == 3
-        st = subprocess.run([PY, str(ROOT / 'analysis/rollouts.py'), 'status', '--server', 'r4090', '--runs', str(d / 'runs'),
-                             '--data', str(d / 'data')], capture_output=True, text=True, check=True)
-        assert 'alfworld (r4090)' in st.stdout, st.stdout
-    print('alf, export, report ok')
-
-
-def test_pass_at_k():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location('analysis_rollouts', ROOT / 'analysis/rollouts.py')
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    assert abs(m.pass_at_k(8, 2, 1) - 0.25) < 1e-9
-    assert m.pass_at_k(8, 0, 8) == 0.0 and m.pass_at_k(8, 1, 8) == 1.0
-    assert abs(m.pass_at_k(8, 2, 2) - (1 - 15 / 28)) < 1e-9
-    print('pass@k ok')
+    print('alf claims ok')
 
 
 if __name__ == '__main__':
     test_assign()
-    test_pass_at_k()
     test_scheduler()
-    test_alf_and_report()
+    test_alf_claims()
     print('all rollout tests passed')

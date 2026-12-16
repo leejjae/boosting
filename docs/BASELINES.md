@@ -83,8 +83,8 @@ BOOST_MODEL=qwen3-8b /workspace/venvs/jitrl/bin/python -m baselines.run --env al
 - **출력:** task 하나에 JSON 하나를 씁니다(`<out>/<method>/<group>/task_XXXX.json`).
   - 들어가는 것: 성공 여부, step(ReAct는 raw output·think·grounding, JitRL은 상위 option·검색 수·선택 변화), 그 task에서 쓴 guide, method log, `method_state_after`.
 - **재시작:** 끝난 task가 plan 순서의 앞부분(prefix)이어야 합니다. 마지막 파일의 state에서 이어서 돕니다.
-  - WebArena는 사이트를 복원한 뒤에 다시 시작해야 합니다. `scripts/run_v1_4s.sh`는 job을 시작할 때마다 복원합니다.
-- **요약:** `python analysis/summarize.py ver1 runs/v1_4s/{alf,web}_base_K3`
+  - WebArena는 사이트를 복원한 뒤에 다시 시작해야 합니다(`ver1/rollouts.py restore`).
+- **요약:** `python analysis/success.py <--out 폴더>` (method별, 그룹별 성공률)
 - **오프라인 검사(GPU, vLLM, 사이트 없음):**
   - `tests/test_baselines.py`
   - `tests/smoke_baselines_offline.py {alfworld,webarena}`: 가짜 LLM. ALFWorld는 실제 게임, WebArena는 가짜 runner로 돕니다.

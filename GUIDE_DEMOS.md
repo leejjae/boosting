@@ -18,7 +18,7 @@ D가 하나라도 다르면 결과를 합치거나 비교할 수 없습니다. �
 - 시연과 평가 과제는 겹치지 않습니다.
 - ALFWorld 평가는 train에 없는 방에서 합니다. valid_unseen에는 방 종류마다 처음 보는 방이 하나씩 있습니다(kitchen 10, living_room 219, bedroom 308, bathroom 424).
 - 정책 모델 π_θ는 `Qwen/Qwen3-32B-AWQ`(thinking 끔)입니다. baseline도 같은 모델을 씁니다.
-  - **ver1 4서버 재실험(`scripts/run_v1_4s.sh`, GUIDE_v1_4s.md)은 예외입니다:** ALFWorld는 `Qwen/Qwen3-8B`(bf16)로 돌리고, ver1과 모든 baseline이 같은 8B를 씁니다. WebArena는 32B-AWQ 그대로입니다(2026-12-07 결정).
+  - **예외: ALFWorld는 `Qwen/Qwen3-8B`(bf16)입니다**(2026-12-07 결정). b2lr, rl3, LoRA SFT와 모든 baseline이 같은 8B를 씁니다. WebArena는 32B-AWQ 그대로입니다.
 
 ## 2. D 목록
 
@@ -100,9 +100,7 @@ for f in ('data/alfworld_room_demos.json', 'data/webarena_demos.json'):
         print(f'{g:15s} D =', [d['id'] for d in pool[:3]], ' val =', len(pool[3:13]))"
 ```
 
-## 5. 아직 코드에 반영되지 않은 것
+## 5. 코드 반영
 
-- **ver1 4서버 재실험에는 반영했습니다.** `scripts/run_v1_4s.sh`, `ver1/evaluate.py`, `baselines/run.py`는 시연 파일의 `grouping`(`room_type`)을 보고 평가 과제를 나누고, ALFWorld stage 1은 `--val_from 3 --n_val 10`(`pool[3:13]`)으로 돕니다(2026-12-07).
-- **아직 옛 그룹을 쓰는 것:** `scripts/run_v1_K3.sh`, `scripts/run_v2.sh`, `ver2/run.py`는 과제 유형별 그룹과 옛 풀 `data/alfworld_demos.json`을 씁니다.
-- **방 종류별로 돌리려면 고쳐야 할 곳:** 풀 경로, 평가 과제의 그룹(평가 계획 파일의 `room_type`), 서버별 `ALF_GROUPS`, 검증 구간(`ver1/stage1.py --val_from 3`)입니다.
-- **고치기 전에는 ALFWorld 결과를 이 규칙의 결과로 보지 않습니다.**
+- 지금 코드(`scripts/run_b2lr.sh`, `scripts/run_rl3.sh`, `scripts/run_lora_sft.sh`, `baselines/run.py`)는 모두 시연 파일의 `grouping`(`room_type`)으로 평가 과제를 나누고, ALFWorld stage 1은 `--val_from 3 --n_val 10`(`pool[3:13]`)으로 돕니다.
+- 옛 풀 `data/alfworld_demos.json`(과제 유형별 그룹)을 쓰던 코드(ver1 K=3, ver2)는 지웠습니다. 파일은 과거 결과의 출처로 남겨 둡니다.

@@ -379,7 +379,7 @@ def demo_steps(demo):
 
 
 def writer_header(state):
-    """Cross-fitted writer (ver1/boost_cf.py): the head of one demonstration, its task."""
+    """Trajectory writer context (ver1/boost2.py --writer_context trajectory): the head of one demonstration, its task."""
     return f"TASK: {state['goal']}"
 
 
@@ -390,7 +390,7 @@ def writer_action(state, action):
 
 
 def writer_step(state, action, response):
-    """One expert step of a whole demonstration as the cross-fitted writer sees it: the page (path and title) and the
+    """One expert step of a whole demonstration as the trajectory writer context shows it: the page (path and title) and the
     action with its element; what the action did shows in the page of the next step (the page itself is not shown)."""
     return f"[{url_path(state['url'])} | {state['title'][:60]}] {writer_action(state, action)}"
 

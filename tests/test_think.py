@@ -10,7 +10,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tests'))
-sys.path.append(str(ROOT / 'ver1'))  # after ROOT: ver1/boost.py must not shadow the boost package
+sys.path.append(str(ROOT / 'ver1'))  # after ROOT, so the boost package comes first
 from baselines import actors  # noqa: E402
 from boost import think as T  # noqa: E402
 from boost.envs import alfworld as A  # noqa: E402

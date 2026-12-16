@@ -4,14 +4,8 @@
 
 - 실행 스크립트: `scripts/run_b2lr.sh`
 - 구현: `ver1/boost2.py` (`fix1ts`에 옵션 추가)
-- 이 문서에 없는 규칙(실패했을 때, 하지 않는 것)은 `GUIDE_b2.md` 7절과 8절을 그대로 따릅니다.
-
-## 0. 언제 시작하나
-
-**이 서버의 cross-fitting 실험(`scripts/run_b2cf.sh`)이 끝난 뒤에 시작합니다.**
-1. `logs/b2cf/<server>/progress.txt`에 `COMPLETE <server> …`가 찍혔는지 봅니다. 아직 돌고 있으면 기다립니다.
-2. 끝났으면 `GUIDE_b2cf.md` 7절대로 `summary`와 `export`를 하고 결과를 보고합니다. 커밋할지는 사용자에게 묻습니다.
-3. 그다음 `git pull` 하고 이 문서를 따릅니다.
+- 이 문서에 없는 규칙(시작 전 점검, 실패했을 때, 하지 않는 것)은 `guideline.md` 4절의 공통 규칙을 따릅니다.
+- 2026-12-15 ~ 16에 네 서버에서 한 번 돌았고 결과는 `docs/results/b2lr_<server>.json`에 있습니다. 다시 돌릴 때 이 문서를 씁니다.
 
 ## 1. 무엇을, 왜 하나
 
@@ -54,7 +48,7 @@
 
 - 두 구성은 writer 입력만 다릅니다. 둘을 비교하면 writer 입력(history와 future)의 효과를 봅니다.
 - `fix1ts`와 `lr09`를 비교하면 learning rate와 min 규칙의 효과를 봅니다.
-- 평가하는 policy는 그대로라서 baseline은 다시 돌리지 않습니다. **`fewshot` arm은 같은 서버의 b2ts 결과를 그대로 씁니다**(`b2cf`와 같습니다).
+- 평가하는 policy는 그대로라서 baseline은 다시 돌리지 않습니다. **`fewshot` arm은 같은 서버의 b2ts 결과를 그대로 씁니다.**
 
 | 항목 | 값 |
 |---|---|
@@ -68,7 +62,7 @@
 
 ## 2. 이 서버가 맡는 것
 
-`b2cf`와 같습니다.
+서버마다 맡는 일은 아래 표와 같습니다.
 
 | 서버 | vLLM | 맡는 것 | 다시 쓰는 `fewshot` |
 |---|---|---|---|
@@ -81,9 +75,7 @@
 
 ## 3. 시작 전 점검
 
-`GUIDE_b2cf.md` 2절과 같습니다. 코드, 돌고 있는 작업, 포트, 환경, 디스크를 봅니다. 하나라도 어긋나면 멈추고 사용자에게 묻습니다.
-- **`scripts/run_b2cf.sh`가 아직 돌고 있으면 시작하지 않습니다.**
-- 같은 vLLM 서버를 계속 씁니다. 다시 띄울 필요가 없습니다.
+`guideline.md` 4.1절대로 코드, 돌고 있는 작업, 포트, 환경, 디스크를 봅니다. 하나라도 어긋나면 멈추고 사용자에게 묻습니다.
 
 ## 4. 실행 순서
 
@@ -101,7 +93,7 @@ setsid nohup scripts/run_b2lr.sh <server> all > logs/<server>_b2lr.out 2>&1 &
 - `feedback: '…'`: 후보가 쓴 feedback입니다.
 - `restored <site> set <set> (disk free on /: A GB -> B GB)`: A에서 B로 5 GB 넘게 줄었으면 `all`을 시작하지 말고 보고합니다.
 
-**실행 중 규칙** (`GUIDE_b2cf.md`와 같습니다)
+**실행 중 규칙**
 - `all`은 서버에서 한 번에 하나만 실행합니다.
 - 멈췄으면 같은 `all` 명령을 다시 실행합니다. 끝난 것은 건너뜁니다.
 - 멈출 때는 PID를 지정해 `kill -TERM`으로 내립니다.

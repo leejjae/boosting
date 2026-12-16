@@ -6,7 +6,7 @@
 #   line search on the demonstrations with no read step (U); both losses fall at each adoption (convexity). A candidate
 #   needs a loss reduction of at least 1e-3 per step of U; the largest training-loss reduction is adopted; the run stops
 #   when U is empty, when the sum of alpha reaches 1, or after 10 rounds. WebArena: the class sets of stage 0 are kept
-#   for the whole run (--freeze_classes), so the loss of consecutive rounds is on the same classes.
+#   for the whole run, so the loss of consecutive rounds is on the same classes.
 #   lr09       the writer sees the 2 read steps (as fix1ts)
 #   lr09_traj  the writer also sees the whole trajectory (before and after) of the demonstration of each read step
 # The evaluated policy writes ONE T = 0 thought per prompt as before, so the `fewshot` arm of the b2ts run on the SAME
@@ -59,7 +59,7 @@ RESTORE=$JITRL_RELEASE/experiments/webarena_sd/site_restore.py   # check only (p
 ROOMS=(kitchen living_room bedroom bathroom)
 read -r -a CFGS <<< "${CFGS:-lr09 lr09_traj}"
 cfg_flags() {  # cfg_flags <config>: the ver1/boost2.py flags of a config (fix1ts + learning rate + min rule)
-  local base="--n_demos 3 --B 2 --score_unit step --alpha_sum_cap 1 --no_repick --candidates 3 --sampled_policy --thought_samples 8 --learning_rate 0.9 --alpha_rule min --min_gain 1e-3 --freeze_classes"
+  local base="--n_demos 3 --B 2 --candidates 3 --thought_samples 8 --learning_rate 0.9 --min_gain 1e-3"
   case $1 in
     lr09)      echo "$base --writer_context steps" ;;
     lr09_traj) echo "$base --writer_context trajectory" ;;
@@ -135,7 +135,7 @@ boosting() {  # the (config, room) runs spread over the vLLM servers
       n=$((n + 1))
       complete "$(alf_boost "$c")/$g.json" && continue
       "${ENV[@]}" "$PY" ver1/boost2.py --env alfworld --demos "$ALF_DEMOS" --rounds "$ROUNDS" \
-        --groups "$g" --policy think --port "${PORTS[$(( (n - 1) % ${#PORTS[@]} ))]}" --out "$(alf_boost "$c")" "${flags[@]}" \
+        --groups "$g" --port "${PORTS[$(( (n - 1) % ${#PORTS[@]} ))]}" --out "$(alf_boost "$c")" "${flags[@]}" \
         > "$LOGS/boost_${c}_$g.log" 2>&1 &
       pids+=($!); names+=("$c/$g")
     done
@@ -158,14 +158,14 @@ job() {  # job <config:kind[:arm]> <port>
   IFS=: read -r c kind arm <<< "$1"
   if [[ $kind == heldout ]]; then
     "${ENV[@]}" "$PY" ver1/stage1.py --env alfworld --boost "$(alf_boost "$c")" --demos "$ALF_DEMOS" --val_from "$N_DEMOS" --n_val 10 \
-      --policy think --port "$2" --out "$ALF/heldout/$c" > "$LOGS/heldout_$c.log" 2>&1
+      --port "$2" --out "$ALF/heldout/$c" > "$LOGS/heldout_$c.log" 2>&1
     return
   fi
   [[ $arm == *@* ]] && { half=${arm#*@}; arm=${arm%@*}; }
   for s in $(seq 0 $((SHARDS - 1))); do
     if [[ -n $half ]]; then n="$((2 * s + half))/$((2 * SHARDS))"; else n="$s/$SHARDS"; fi
     "${ENV[@]}" "$PY" ver1/evaluate.py --env alfworld --boost "$(alf_boost "$c")" --demos "$ALF_DEMOS" --arm "$arm" \
-      --eval_demos all --policy think --port "$2" --shard "$n" --out "$ALF/eval/$c" \
+      --port "$2" --shard "$n" --out "$ALF/eval/$c" \
       > "$LOGS/eval_${c}_${arm}${half:+_h$half}_$s.log" 2>&1 &
     pids+=($!)
   done
@@ -221,7 +221,7 @@ web_restore() {  # web_restore <site> <set> <port> <log>: from the baseline imag
 web_boost_one() {  # web_boost_one <config> <site> <port>
   local flags; read -r -a flags <<< "$(cfg_flags "$1")"
   "${WA_ENV[@]}" "$PYW" ver1/boost2.py --env webarena --demos "$WEB_DEMOS" --rounds "$ROUNDS" \
-    --groups "$2" --policy think --port "$3" --out "$(web_work "$1")" "${flags[@]}" > "$LOGS/boost_${1}_$2.log" 2>&1 || return 1
+    --groups "$2" --port "$3" --out "$(web_work "$1")" "${flags[@]}" > "$LOGS/boost_${1}_$2.log" 2>&1 || return 1
   mkdir -p "$(web_pub "$1")"
   cp "$(web_work "$1")/$2.json" "$(web_pub "$1")/.$2.json.tmp" && mv "$(web_pub "$1")/.$2.json.tmp" "$(web_pub "$1")/$2.json"
 }
@@ -229,7 +229,7 @@ web_heldout() {  # web_heldout <config>: the sites of this server whose group fi
   [[ -f $WEB/heldout/$1/stage1.json ]] && return 0
   say "start heldout web $1"
   if "${WA_ENV[@]}" "$PYW" ver1/stage1.py --env webarena --boost "$(web_pub "$1")" --demos "$WEB_DEMOS" --val_from "$N_DEMOS" --n_val 10 \
-       --policy think --port "$(wa_port 1)" --out "$WEB/heldout/$1" > "$LOGS/heldout_web_$1.log" 2>&1; then say "done  heldout web $1"
+       --port "$(wa_port 1)" --out "$WEB/heldout/$1" > "$LOGS/heldout_web_$1.log" 2>&1; then say "done  heldout web $1"
   else say "FAILED heldout web $1 (a report only; see $LOGS/heldout_web_$1.log)"; return 1; fi
 }
 web_boosting() {  # then the held-out reports (each needs every site of this server; the arms do not wait for them)
@@ -273,7 +273,7 @@ web_set_worker() {  # web_set_worker <site index> <set index>: this set takes th
         || { say "FAILED restore $site set $set (see $LOGS/restore_${site}_${set}.log)"; return 1; }
     fi
     say "start web $c $arm $site set $set :$p"
-    if "${WA_ENV[@]}" "$PYW" ver1/evaluate.py --env webarena --boost "$(web_pub "$c")" --demos "$WEB_DEMOS" --arm "$arm" --policy think \
+    if "${WA_ENV[@]}" "$PYW" ver1/evaluate.py --env webarena --boost "$(web_pub "$c")" --demos "$WEB_DEMOS" --arm "$arm" \
          --site "$site" --site_set "$set" --port "$p" --out "$WEB/eval/$c" >> "$LOGS/web_${c}_${arm}_${site}.log" 2>&1; then
       mkdir -p "$(web_job_dir "$c" "$arm" "$site")"; touch "$(web_job_dir "$c" "$arm" "$site")/.complete"
       say "done  web $c $arm $site"
@@ -427,23 +427,23 @@ phase_smoke() {  # live: one round of boosting (the last config of CFGS) on one 
   t0=$(date +%s)
   if uses_alf; then
     "${ENV[@]}" "$PY" ver1/boost2.py --env alfworld --demos "$ALF_DEMOS" --rounds 1 --groups living_room \
-      --policy think --port "${PORTS[0]}" --out "$out/alf/boost" "${flags[@]}" > "$LOGS/smoke_boost.log" 2>&1 \
+      --port "${PORTS[0]}" --out "$out/alf/boost" "${flags[@]}" > "$LOGS/smoke_boost.log" 2>&1 \
       || { say "smoke boost FAILED (see $LOGS/smoke_boost.log)"; return 1; }
     say "smoke boosting round 1 of living_room took $(( ($(date +%s) - t0) / 60 )) min"
     "${ENV[@]}" "$PY" ver1/evaluate.py --env alfworld --boost "$out/alf/boost" --demos "$ALF_DEMOS" --arm fewshot \
-      --eval_demos all --policy think --port "${PORTS[${#PORTS[@]}-1]}" --limit 1 --out "$out/alf/eval" \
+      --port "${PORTS[${#PORTS[@]}-1]}" --limit 1 --out "$out/alf/eval" \
       > "$LOGS/smoke_eval.log" 2>&1 || { say "smoke eval FAILED (see $LOGS/smoke_eval.log)"; return 1; }
   fi
   if uses_web; then
     site=${WEB_SITES[0]}; last=${SETS[${#SETS[@]}-1]}
     "${WA_ENV[@]}" "$PYW" ver1/boost2.py --env webarena --demos "$WEB_DEMOS" --rounds 1 --groups "$site" \
-      --policy think --port "${WA_PORTS[0]}" --out "$out/web/boost" "${flags[@]}" > "$LOGS/smoke_boost.log" 2>&1 \
+      --port "${WA_PORTS[0]}" --out "$out/web/boost" "${flags[@]}" > "$LOGS/smoke_boost.log" 2>&1 \
       || { say "smoke boost FAILED (see $LOGS/smoke_boost.log)"; return 1; }
     say "smoke boosting round 1 of $site took $(( ($(date +%s) - t0) / 60 )) min"
     if [[ $SKIP_RESTORE != 1 ]]; then
       web_restore "$site" "$last" "${WA_PORTS[0]}" "$LOGS/smoke_restore.log" || { say "smoke restore FAILED (see $LOGS/smoke_restore.log)"; return 1; }
     fi
-    "${WA_ENV[@]}" "$PYW" ver1/evaluate.py --env webarena --boost "$out/web/boost" --demos "$WEB_DEMOS" --arm fewshot --policy think \
+    "${WA_ENV[@]}" "$PYW" ver1/evaluate.py --env webarena --boost "$out/web/boost" --demos "$WEB_DEMOS" --arm fewshot \
       --site "$site" --site_set "$last" --port "${WA_PORTS[${#WA_PORTS[@]}-1]}" --limit 1 --out "$out/web/eval" \
       > "$LOGS/smoke_eval.log" 2>&1 || { say "smoke eval FAILED (see $LOGS/smoke_eval.log)"; return 1; }
   fi

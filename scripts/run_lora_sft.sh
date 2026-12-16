@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # LoRA SFT baseline of b2lr on ALFWorld, s5090 (2 x RTX 5090): one adapter per room (ver1/lora_sft.py), trained on the
 # same 3 demonstrations, prompts and sampled thoughts as boosting (read from runs/b2lr/alf/boost/lr09/cache.sqlite),
-# merged into the bf16 base, served by vLLM as a plain model and evaluated with ver1/evaluate.py --arm fewshot --policy
-# think (the fewshot arm's policy on the adapted model), on the room's test tasks only.
+# merged into the bf16 base, served by vLLM as a plain model and evaluated with ver1/evaluate.py --arm fewshot (the
+# fewshot arm's policy on the adapted model), on the room's test tasks only.
 #
 #   scripts/run_lora_sft.sh <phase ...>
 #   samples  training samples from the boosting cache (venvs/jitrl; no GPU, no LLM call when every thought is cached)
@@ -65,7 +65,7 @@ eval_room() {   # gpu port room shards: serve the room's merged model, evaluate 
   say "vLLM :$port up (lora_sft_$r, pid $spid), eval $r in $n shards"
   for s in $(seq 0 $((n - 1))); do
     ( env BOOST_MODEL="lora_sft_$r" PYTHONUNBUFFERED=1 "$PY" ver1/evaluate.py --env alfworld --boost "$RUNS/ref/$r" --demos "$DEMOS" \
-        --arm fewshot --policy think --port "$port" --out "$RUNS/eval" --shard "$s/$n" > "$LOGS/eval_${r}_$s.log" 2>&1 ) &
+        --arm fewshot --port "$port" --out "$RUNS/eval" --shard "$s/$n" > "$LOGS/eval_${r}_$s.log" 2>&1 ) &
     pids+=($!)
   done
   for p in "${pids[@]}"; do wait "$p" || rfail=1; done

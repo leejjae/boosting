@@ -1,9 +1,9 @@
-"""Compact results of one server's boosting2 runs (scripts/run_b2.sh), small enough for git:
-  data/b2_boost/<env>/<config>/<group>.json   the boosting group files (feedbacks, coefficients, per-round logs)
-  docs/results/b2_<server>.json               per case and task: success, steps, changed steps, the actions;
-                                              per config: the held-out report (ver1/stage1.py)
+"""Compact results of one server's b2lr runs (scripts/run_b2lr.sh), small enough for git:
+  data/<tag>_boost/<env>/<config>/<group>.json   the boosting group files (feedbacks, coefficients, per-round logs)
+  docs/results/<tag>_<server>.json               per case and task: success, steps, changed steps, the actions;
+                                                 per config: the held-out report (ver1/stage1.py)
 
-  python analysis/b2_export.py <server> runs/b2 [tag]     tag (default b2) names the outputs: scripts/run_b2fix.sh uses b2fix
+  python analysis/b2_export.py <server> runs/b2lr b2lr
 """
 import glob
 import json
